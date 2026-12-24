@@ -168,6 +168,23 @@ input,select,option{background:#161616;color:white}
 .answer{background:#fff;color:black}
 .dots .past{background:#888}
 :focus-visible{outline:3px dashed #aaa;outline-offset:2px}
+.zoom{padding:22px;background:white;color:black;font-size:clamp(22px,6vw,34px);font-weight:800;line-height:1.2;letter-spacing:-.03em;overflow-wrap:anywhere;border-radius:16px}
+.hand:not(.choices) .card{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-height:clamp(54px,7.7dvh,76px);box-shadow:0 3px #bdbdbd,0 5px 6px #0003}
+.hand .card[aria-pressed=true]{box-shadow:inset 0 0 0 2px white,inset 0 0 0 5px black,0 3px #999;transform:translateY(-2px)}
+.hand .card:active{transform:translateY(1px) scale(.98)}
+@media(max-height:755px),(max-width:365px){.hand:not(.choices){gap:7px}.hand:not(.choices) .card{padding:9px 10px;min-height:50px;font-size:14px}.hand:not(.choices) .dense{line-height:1.22}}
+@media(prefers-reduced-motion:no-preference){.hand .card.picked{animation:lift .16s ease-out}.inserted{animation:ink .2s ease-out}
+@keyframes lift{from{transform:translateY(2px) scale(.975)}60%{transform:translateY(-3px)}}
+@keyframes ink{from{opacity:.4}}}
+[data-urgency]:not([data-urgency=""]){position:relative;display:inline-block;overflow:visible;font-variant-numeric:tabular-nums}
+[data-urgency]:not([data-urgency=""])::after{content:"";position:absolute;left:0;bottom:-5px;width:100%;height:3px;border-radius:4px;background:linear-gradient(to right,white var(--remaining),#ffffff35 var(--remaining))}
+[data-urgency="last"]{transform:scale(1.13);outline:2px solid white;outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){[data-urgency="soon"],[data-urgency="last"]{animation:pressure 1s ease-out infinite}
+@keyframes pressure{0%{box-shadow:0 0 0 1px white}75%,100%{box-shadow:0 0 0 6px transparent}}}
+#readTV{display:none;min-height:44px;gap:6px;font-size:14px;border-radius:15px;color:#111;background:white;padding:8px 10px;line-height:1.1}
+#tvTools.linked #readTV{display:flex}
+#tvTools.linked .brand{display:none}
+@media(max-width:370px),(max-height:450px){#tvTools.linked #readTV{font-size:0;gap:0;width:44px}}
 </style>
 <main id="app"></main><dialog id="sheet"></dialog><div id="toast" role="status"></div><div id="offline" role="status"></div>
 <script src="cards.js"></script>
@@ -242,7 +259,7 @@ function sentence(s,fill){
   return esc(part)+(value==null?(parts.length>2?'__'+(i+1)+'__':'_____'):'<em>'+esc(text)+'</em>')
  }).join('')
 }
-const GRACE=45000, EXPIRE=6*3600000
+const GRACE=90000, EXPIRE=6*3600000
 const uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),i=>i.toString(36)).join('')
 const me=localStorage.getItem('pl5id')||'p'+uid()
 localStorage.setItem('pl5id',me)
@@ -290,7 +307,7 @@ function add(s,id,name,pub,now){
   check(p.pub===pub,'Open the original browser to recover this seat.')
   p.seen=now
   if(s.players[s.host]?.away)s.host=id
-  if(p.away){p.away=false;p.queued=!['lobby','paused'].includes(s.phase)}
+  if(p.away){p.away=false;p.queued=!s.plays?.[id]&&!['lobby','paused'].includes(s.phase)}
   return
  }
  check(ids(s).length<8,'Eight seats are taken. Ask the host to remove an inactive player.')
@@ -310,7 +327,7 @@ function nextId(s,seat){
  return list.find(k=>s.players[k].seat>seat)||list[0]
 }
 function clearPlays(s){
- for(const k of ['plays','choices','winner','best','winnerName','authors','winnerSeat','shown','cursor','sequence','resultAt','skipped','previous','deadline'])delete s[k]
+ for(const k of ['readVoice','plays','choices','winner','best','winnerName','authors','winnerSeat','shown','cursor','sequence','resultAt','skipped','previous','deadline'])delete s[k]
  for(const p of Object.values(s.players)){delete p.staged;delete p.own}
 }
 function available(s,n){
@@ -338,16 +355,22 @@ async function deal(s,seat,recover=false,at=Date.now()){
   await Promise.all(active(s).map(async k=>{const p=s.players[k];p.hand=await seal(p,available(s,s.rules.size))}))
  }
 }
+const responders=s=>ids(s).filter(k=>k!==s.judge&&!s.skipped?.[k]&&(s.plays?.[k]||(!s.players[k].away&&!s.players[k].queued)))
+const quietHost=(s,t)=>t-s.players[s.host]?.seen>45000
 async function recoverRoster(s,removed=[],at=Date.now()){
  const gone=ids(s).filter(k=>s.players[k].away).concat(removed)
  if(!s.players[s.host]||s.players[s.host].away)s.host=ids(s).find(k=>!s.players[k].away)||ids(s)[0]
  if(['lobby','paused','result','end'].includes(s.phase))return
  const judgeGone=gone.includes(s.judge)
- if(active(s).filter(k=>k!==s.judge&&!s.skipped?.[k]).length<2||judgeGone||active(s).length<3||gone.some(k=>s.plays?.[k])){
+ if(responders(s).length<2||judgeGone||removed.some(k=>s.plays?.[k])){
   await deal(s,s.judgeSeat,true,at)
  }else ready(s)
 }
 async function maintain(s,now){
+ if(quietHost(s,now)){
+  const here=ids(s).filter(k=>!s.players[k].away&&now-s.players[k].seen<=45000)
+  s.host=here.find(k=>!s.players[k].queued)||here[0]||s.host
+ }
  const stale=ids(s).filter(k=>!s.players[k].away&&now-s.players[k].seen>GRACE)
  if(!stale.length)return
  for(const k of stale)s.players[k].away=true
@@ -387,7 +410,7 @@ async function start(s,value,at){
  const rules=config(value.rules||{goal:value.goal})
  s.packs=value.packs;s.rules=rules;s.capacity=pool(s,'answer').length
  check(questions(s).length&&s.capacity>=ids(s).length*rules.size,'Add more packs. You need an eligible prompt and '+ids(s).length*rules.size+' unique answers.')
- resetGame(s);s.match=uid();s.goal=rules.goal
+ resetGame(s);delete s.preview;s.match=uid();s.goal=rules.goal
  await deal(s,s.players[s.host].seat-1,false,at)
 }
 function ready(s){
@@ -454,6 +477,11 @@ async function act(s,id,action,value,turn,at){
  if(s.frozen)check(['unfreeze','leave','remove','transfer','finish','reset'].includes(action),'Game paused.')
  if(timedOut(s,at)&&['play','pick','undo'].includes(action))throw Error('Time is up. The host can extend the clock.')
  switch(action){
+ case 'speak':{
+  check(judge&&canRead(s,at),'Connect a TV with voice enabled to read the question.')
+  check(!s.readVoice||at-s.readVoice.at>=1700,'Wait a moment before reading again.')
+  s.readVoice={id:uid(),turn:s.turn,to:readerFor(s,at),by:id,at}
+  break}
  case 'start':
   check(host&&s.phase==='lobby');await start(s,value,at);break
  case 'restart':
@@ -482,6 +510,12 @@ async function act(s,id,action,value,turn,at){
    s.draw=(s.draw||[]).concat((await openPacket(p.staged)).filter(v=>!original.includes(v)))
   }
   delete s.plays[id];delete p.own;delete p.staged;delete p.elapsed;break}
+ case 'closeplay':
+  check(host&&s.phase==='play'&&keys(s.plays).length>=2,'Two locked answers are needed.')
+  s.phase='opening';s.deadline=0;break
+ case 'rescue':
+  check(host&&livePhase(s)&&!s.frozen)
+  await deal(s,s.judgeSeat,true,at);break
  case 'timeout':
   check(s.phase==='play'&&timedOut(s,at)&&keys(s.plays).length>=2)
   s.phase='opening';s.deadline=0;break
@@ -526,7 +560,7 @@ async function act(s,id,action,value,turn,at){
  case 'pass':{
   check(host&&s.phase==='play'&&active(s).includes(value)&&value!==s.judge&&!s.plays?.[value])
   s.skipped??={};s.skipped[value]=true
-  check(active(s).filter(k=>k!==s.judge&&!s.skipped[k]).length>=2,'Keep at least two answers in play.')
+  check(responders(s).length>=2,'Keep at least two answers in play.')
   ready(s);break}
  case 'skip':
  case 'change':{
@@ -582,7 +616,7 @@ function home(){
  ${btn('demo','Play a practice game →')}
  ${rulesPanel()}
  ${packPicker()}
- <details><summary>How to play</summary><p>Choose from your hand. Tap the black question card to read it in full. Fill each blank in order. Drag your numbered picks or tap one to move it to the front. Lock in when ready.</p><p>The judge picks a favourite anonymously. When revealing one by one, the judge taps through the anonymous answers, then compares the complete set. Practice uses two random computer players and your chosen settings.</p><p>Adults only. Play with people you trust. Keep this browser open. A seat goes away after 45 seconds without contact.</p></details>
+ <details><summary>How to play</summary><p>Choose from your hand. Tap the black question card to read it in full. Hold a card to enlarge it or move it to the front. Fill each blank in order. Drag your numbered picks or tap one to move it to the front. Lock in when ready.</p><p>The judge picks a favourite anonymously. When revealing one by one, the judge taps through the anonymous answers, then compares the complete set. Practice uses two random computer players and your chosen settings.</p><p>Adults only. Play with people you trust. Keep this browser open. Hosting transfers after 45 seconds without contact. Your seat is marked away after 90 seconds. Reopen this browser to return.</p></details>
  <div class="row"><a class="flat" href="tv.html" target="_blank" rel="noopener noreferrer">TV display ↗</a><a class="flat" href="library.html">Card library ↗</a></div></div>`
  $('name').value=localStorage.getItem('mlt_name')||'';$('code').value=invite
 }
@@ -653,17 +687,25 @@ function board(){
  const rows=s.phase==='end'?s.final:standings(s)
  return rows.map(p=>{
   const k=p.id,q=s.players[k],lobby=s.phase==='lobby'
-  const status=!q?'Left':q.away?'Away':q.queued?'Next round':s.skipped?.[k]?'Skipped':s.phase==='play'&&s.plays?.[k]?'Locked':!practice&&now()-q.seen>25000?'Quiet':'Here'
+  const status=!q?'Left':q.away?(s.plays?.[k]&&livePhase(s)?'Away · answer kept':'Away'):q.queued?'Next round':s.skipped?.[k]?'Skipped':s.phase==='play'&&s.plays?.[k]?'Locked':!practice&&now()-q.seen>25000?'No recent contact':'Here'
   const ahead=s.rules?.mode==='points'&&s.goal-p.score===1&&s.phase!=='end'&&!lobby
   const moved=(s.previous?.[k]||p.rank)-p.rank
   const streak=p.streak>1?' · '+p.streak+' in a row':''
   return `<div class="line score" style="--rise:${moved*28}px">${lobby?'':'<small>#'+p.rank+'</small>'}${face(p.seat)}<strong>${esc(p.name)}${k===me?' (you)':''}<br><span class="${ahead||['Away','Quiet'].includes(status)?'away':'live'}">${s.phase==='end'?p.entries+' plays':status+(k===s.host?' · Host':'')+(k===s.judge?' · Judge':'')}${ahead?' · Match point':''}${streak}</span></strong>${lobby?'':`<b>${moved>0?'<span class="live">↑'+moved+' </span>':''}${p.score} pts</b>`}</div>`
  }).join('')
 }
+function recovery(s){
+ const locked=keys(s.plays).length
+ const message=s.phase==='opening'?'Waiting for the judge’s phone. Ask them to reopen this room in the original browser.':s.phase==='play'?locked+' locked. You need two answers to continue.':'The judge can reconnect using the original browser.'
+ return '<details><summary>Recover round</summary><div class="stack"><p>'+message+'</p>'+
+ btn('sync','Refresh room')+(s.phase==='play'&&locked>=2?btn('closeplay','Judge locked answers now'):'')+
+ '<p>If the judge cannot return, deal a new question with another judge. This discards this round’s answers. Scores stay the same.</p>'+
+ btn('rescue','Redeal with next judge')+'</div></details>'
+}
 function controls(s){
  const live=livePhase(s),f=s.frozen,host=s.host===me
  if(!host||inSuspense(s))return ''
- return `<div class="stack tools"><small>Host controls</small>
+ return `<div class="stack tools"><small>Host controls</small>${live&&!f&&!practice?recovery(s):''}
  ${live?btn(f?'unfreeze':'freeze',f?'Resume game':'Pause game'):''}
  ${live&&!f?'<div class="row">'+btn('skip','Skip prompt')+(s.deadline?btn('extend','+30 sec'):'')+'</div>':''}
  ${ids(s).map(k=>{
@@ -760,8 +802,29 @@ function promptCard(s){
  const text=promptText(s)
  return `<button class="prompt" data-do="prompt" aria-label="Read full prompt. ${esc(text.replace(/<[^>]+>/g,''))}"><span class="between"><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Pick ${picks(s)} · ${esc(groups.prompt[s.prompt].pack)}</small><b>↗</b></span><span class="copy ${text.length>125?'long':''}">${text}</span></button>`
 }
+function readerFor(s,t){
+ return Object.keys(s.readers||{}).sort().find(k=>{
+  const r=s.readers[k]
+  return r?.room===s.created&&Math.abs(t-r.seen)<16000
+ })
+}
+function canRead(s,t){
+ return !practice&&s.judge===me&&!s.frozen&&['play','reveal','judge'].includes(s.phase)&&!timedOut(s,t)&&!!readerFor(s,t)
+}
+function speaker(s){
+ if(practice||s.judge!==me||!['play','reveal','judge'].includes(s.phase))return '<div class="brand">Punchline!</div>'
+ return '<div id="tvTools"><div class="brand">Punchline!</div><button type="button" data-do="speak" id="readTV" aria-label="Read the question aloud on TV" title="Read the question aloud on TV"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Read on TV</button></div>'
+}
+function syncSpeaker(){
+ const tools=$('tvTools')
+ if(!tools?.classList||!state)return
+ const t=now()
+ tools.classList.toggle('linked',canRead(state,t))
+ $('readTV').disabled=!!(state.readVoice&&t-state.readVoice.at<1700)
+}
+
 function gameHeader(s){
- return `<header><div class="brand">Punchline!</div><small><span id="clock" class="${s.deadline?'timer':''}">${s.deadline?clockText(s):practice?'Practice':code}</span></small>${btn('room',face(s.players[me].seat)+(s.phase==='lobby'?'Players':inSuspense(s)?'Room':s.players[me].score+' pts')+' ☰','pill')}</header>`
+ return `<header>${speaker(s)}<small><span id="clock" class="${s.deadline?'timer':''}">${s.deadline?clockText(s):practice?'Practice':code}</span></small>${btn('room',face(s.players[me].seat)+(s.phase==='lobby'?'Players':inSuspense(s)?'Room':s.players[me].score+' pts')+' ☰','pill')}</header>`
 }
 function render(fresh=false){
  const s=state,host=s.host===me,judge=s.judge===me,p=s.players[me],voted=!!s.plays?.[me]
@@ -791,7 +854,7 @@ function render(fresh=false){
   const waiting=active(s).filter(k=>k!==s.judge&&!s.plays?.[k]&&!s.skipped?.[k])
   html+=`<div class="stack"><small>Round ${s.round} · ${target(s)}</small>${promptCard(s)}
    <section class="stack panel"><h2>${s.phase==='opening'?'Shuffling answers…':judge?'Read it aloud!':s.skipped?.[me]?'Sitting this round out':'Answer locked in'}</h2>
-    <progress max="${active(s).length-1-keys(s.skipped).length}" value="${keys(s.plays).length}"></progress>
+    <progress max="${responders(s).length}" value="${keys(s.plays).length}"></progress>
     ${s.phase==='play'&&voted&&s.rules.changes&&!timedOut(s,now())?btn('undo','Change my answer'):''}
     <p>${waiting.length?'Waiting for '+waiting.map(k=>esc(s.players[k].name)).join(', '):'Waiting for '+esc(s.players[s.judge].name)+' to open the answers.'}</p>
    </section><div class="panel">${board()}</div></div>`
@@ -799,7 +862,7 @@ function render(fresh=false){
   game=true
   const judging=s.phase==='judge',canPick=!judging||judge,n=picks(s)
   const cards=judging?s.choices:hand
-  const label=judging?(judge?'Pick your favourite':esc(s.players[s.judge].name)+' is judging'):'Your hand · '+hand.length+' <span id="playedCount" style="font-weight:500;color:var(--dim)"> · '+keys(s.plays).length+'/'+(active(s).length-1-keys(s.skipped).length)+' in</span>'
+  const label=judging?(judge?'Pick your favourite':esc(s.players[s.judge].name)+' is judging'):'Your hand · '+hand.length+' <span id="playedCount" style="font-weight:500;color:var(--dim)"> · '+keys(s.plays).length+'/'+(responders(s).length)+' in</span>'
   html+=promptCard(s)+`<div class="between bar"><b>${label}</b><small>R${s.round} · ${target(s)}</small></div>
    <div id="hand" aria-label="Cards" class="hand ${judging?'choices':''} ${fresh?'deal':''}">`
   html+=cards.map((item,i)=>{
@@ -820,7 +883,9 @@ function render(fresh=false){
   game=false
  }
  document.body.className=game?'playing':''
- app.innerHTML=html
+ app.innerHTML=html;syncSpeaker()
+ if(s.deadline&&$('clock'))countdown($('clock'),s,s.frozen||now())
+ if(game&&s.phase==='play')arrange()
  if($('hand'))$('hand').scrollTop=fresh?0:old
  if(!fresh&&focusCard)app.querySelector?.('[data-do="'+focusCard+'"]')?.focus({preventScroll:true})
  if(keepRules&&$('rules'))$('rules').open=true
@@ -839,7 +904,7 @@ async function request(url,options={}){
   check(![401,403].includes(response.status),'Firebase denied room access. Check the room permissions.')
   check(response.ok,'Room service returned '+response.status+'. Please retry.')
   const time=Date.parse(response.headers.get('date'))
-  if(Number.isFinite(time))serverOffset=time-Date.now()
+  if(Number.isFinite(time)&&(!room||Math.abs(time-Date.now()-serverOffset)>1500))serverOffset=time-Date.now()
   return {data:await response.json(),tag:response.headers.get('etag')}
  }catch(e){
   if(e.name==='AbortError'||e instanceof TypeError)throw Error('Connection lost. Check your network and retry.')
@@ -852,6 +917,7 @@ async function transact(url,change){
   check(tag,'Could not verify room version. Try a direct browser connection.')
   const next=await change(data)
   if(next===undefined)return data
+  if(next?.readers)for(const [id,r] of Object.entries(next.readers))if(!r||Math.abs(now()-r.seen)>30000)delete next.readers[id]
   const saved=await request(url,{method:'PUT',headers:{'If-Match':tag,'Content-Type':'application/json'},body:JSON.stringify(next)})
   if(!saved.conflict)return saved.data
   await new Promise(resolve=>setTimeout(resolve,50+Math.random()*200))
@@ -874,6 +940,7 @@ function stats(s){
 }
 function path(url){if(location.protocol.startsWith('http'))try{history.replaceState(null,'',url)}catch{}}
 function closeRoom(){
+ pinned=[];cancelHold()
  clearTimeout(watchTimer);clearTimeout(botTimer);clearTimeout(winnerTimer);serial++
  if(!practice){localStorage.removeItem('pl6room');path(location.pathname)}
  if(sheet.open)sheet.close()
@@ -893,16 +960,17 @@ async function accept(s){
   try{const draft=JSON.parse(sessionStorage.getItem('pl6selection')||'{}');if(draft.turn===s.turn)selected=draft.items.filter(i=>hand.includes(i)).slice(0,picks(s))}catch{}
  }
  const handsFree=!fresh&&s.phase==='play'&&!s.frozen&&!s.plays?.[me]&&!state?.plays?.[me]&&!s.skipped?.[me]&&!s.players[me].queued&&s.judge!==me&&!sheet.open&&$('playedCount')&&s.host===state?.host&&s.deadline===state?.deadline
- if(handsFree)$('playedCount').textContent=' · '+keys(s.plays).length+'/'+(active(s).length-1-keys(s.skipped).length)+' in'
+ if(handsFree)$('playedCount').textContent=' · '+keys(s.plays).length+'/'+(responders(s).length)+' in'
  const repaint=fresh||(s.winner&&s.resultAt<=now()&&shownWin!==s.turn)||s.deadline!==state?.deadline||s.shown!==state?.shown||JSON.stringify(s.skipped)!==JSON.stringify(state?.skipped)||ids(s).length!==Object.keys(state?.players||{}).length||s.host!==state?.host||JSON.stringify(s.plays)!==JSON.stringify(state?.plays)||ids(s).some(k=>s.players[k].away!==state?.players[k]?.away||s.players[k].queued!==state?.players[k]?.queued||s.players[k].name!==state?.players[k]?.name)
  state=s;stats(s);delayedResult(s)
- if(repaint&&!handsFree)render(fresh)
+ if(repaint&&!handsFree)render(fresh);else syncSpeaker()
  $('offline').textContent=''
 }
 function clockUpdate(){
+ if(state?.judge===me&&!practice)syncSpeaker()
  if(!state||state.frozen||!state.deadline)return
  const el=$('clock')
- if(el)el.textContent=clockText(state)
+ if(el){const clock=clockText(state);if(el.textContent!==clock)el.textContent=clock;countdown(el,state,now())}
  if(!timedOut(state,now())||busy)return
  const marker=state.turn+'-'+state.phase+'-'+state.deadline
  if(marker===lastTimeout)return
@@ -959,6 +1027,9 @@ async function simulate(s){
  }
 }
 const expired=s=>!s||!ids(s).length||ids(s).every(k=>now()-s.players[k].seen>EXPIRE)
+function lobbyInfo(){
+ return {size:settings.size,mode:settings.mode,goal:settings.goal,rounds:settings.rounds,seconds:settings.seconds,packs:chosen.size,pack:[...chosen][0]||''}
+}
 async function connect(host){
  const name=$('name').value.trim()
  check(name,'Enter your name first.')
@@ -969,7 +1040,7 @@ async function connect(host){
  if(host){searchTerm='';code=Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[n%24]).join('')}
  const url=database+'rooms/punch52-'+code+'.json'
  const current=await transact(url,async s=>{
-  if(host){check(expired(s),'Code taken. Tap Host again.');return create(me,name,pair.pub,now())}
+  if(host){check(expired(s),'Code taken. Tap Host again.');return {...create(me,name,pair.pub,now()),preview:lobbyInfo()}}
   check(!expired(s),'Room missing or expired. Check the four-letter code.')
   add(s,me,name,pair.pub,now());await maintain(s,now());return s
  })
@@ -994,11 +1065,12 @@ async function poll(){
   if(epoch!==serial||busy)return
   if(expired(s)||!s.players[me]){closeRoom();notice('The room expired or your seat was released.');return}
   if(s.version!==deckVersion){closeRoom();notice('Deck changed. Refresh the game to rejoin.');return}
-  if(s.players[me].away||now()-s.players[me].seen>12000||ids(s).some(k=>!s.players[k].away&&now()-s.players[k].seen>GRACE)||!s.frozen&&s.phase==='opening'&&s.judge===me||s.phase==='play'&&timedOut(s,now())&&keys(s.plays).length>=2){
+  if(quietHost(s,now())||s.players[me].away||now()-s.players[me].seen>12000||ids(s).some(k=>!s.players[k].away&&now()-s.players[k].seen>GRACE)||!s.frozen&&s.phase==='opening'&&s.judge===me||s.phase==='play'&&timedOut(s,now())&&keys(s.plays).length>=2){
    s=await transact(url,async live=>{
     if(!live?.players?.[me]||expired(live)||epoch!==serial)return undefined
     add(live,me,live.players[me].name,identity.pub,now())
     await maintain(live,now())
+    if(live.phase==='lobby'&&live.host===me)live.preview=lobbyInfo()
     if(live.phase==='play'&&timedOut(live,now())&&keys(live.plays).length>=2)await act(live,me,'timeout',null,live.turn,now())
     if(!live.frozen&&live.phase==='opening'&&live.judge===me)await act(live,me,'open',null,live.turn,now())
     return live
@@ -1006,12 +1078,46 @@ async function poll(){
   }
   if(epoch===serial&&!busy)await accept(s)
  }catch(e){
-  if(epoch===serial){$('offline').textContent='Reconnecting… '+e.message;delay=3000}
+  if(epoch===serial){$('offline').textContent=state?.phase==='opening'&&state.judge===me&&e.name==='OperationError'?'Cannot open answers. Ask the host to use Recover round.':'Reconnecting… '+e.message;delay=3000}
  }finally{polling=false;if(url===room)schedule(delay)}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(watchTimer);else schedule(10)})
 window.addEventListener('online',()=>schedule(10))
 window.addEventListener('offline',()=>{if(room)$('offline').textContent='Offline · Trying to reconnect…'})
+function countdown(el,s,t){
+ if(!el?.style)return
+ const n=Math.max(0,Math.ceil((s.deadline-t)/1000))
+ const key=n+'-'+!!s.frozen
+ if(el.dataset.seconds===key)return
+ el.dataset.seconds=key
+ el.style.setProperty('--remaining',Math.min(100,n*100/15)+'%')
+ el.dataset.urgency=s.frozen||!n?'':n<=5?'last':n<=10?'soon':n<=15?'bar':''
+}
+let pinned=[],peek=null,holding=null,ignoreCard=0
+function arrange(){
+ const tray=$('hand')
+ if(!tray?.prepend)return
+ pinned=pinned.filter(i=>hand.includes(i))
+ for(const id of [...pinned].reverse()){
+  const el=tray.querySelector('[data-do="card-'+hand.indexOf(id)+'"]')
+  if(el)tray.prepend(el)
+ }
+}
+function cancelHold(){clearTimeout(holding?.timer);holding=null}
+function holdCard(e){
+ cancelHold()
+ const el=e.target.closest('.hand .card[data-do]')
+ if(!el||state?.phase!=='play'||busy||e.button!==0||!e.isPrimary)return
+ const id=hand[+el.dataset.do.split('-')[1]]
+ holding={x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
+  holding=null
+  if(!el.isConnected||sheet.open||busy||document.hidden||!hand.includes(id))return
+  peek=id;currentSheet='';ignoreCard=Date.now()+400
+  sheet.innerHTML='<div class="stack"><div class="between"><small>Your card</small>'+btn('close','Done','flat')+'</div><p class="zoom">'+esc(answers[id])+'</p>'+btn('pin','Move to front','primary')+'</div>'
+  sheet.showModal()
+ },460)}
+}
+
 function remember(){
  if(!practice)try{sessionStorage.setItem('pl6selection',JSON.stringify({turn:state.turn,items:selected}))}catch{}
  if(buzz)navigator.vibrate?.(12)
@@ -1023,18 +1129,21 @@ function movePick(from,to){
 }
 let drag=null,suppressTap=0
 app.onpointerdown=e=>{
+ holdCard(e)
  const slot=e.target.closest('[data-slot]')
  if(!slot||slot.disabled)return
  drag={slot,from:+slot.dataset.slot,x:e.clientX,y:e.clientY}
  slot.setPointerCapture(e.pointerId)
 }
 app.onpointermove=e=>{
+ if(holding&&Math.hypot(holding.x-e.clientX,holding.y-e.clientY)>8)cancelHold()
  if(!drag)return
  const over=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-slot]')
  document.querySelectorAll('[data-slot]').forEach(el=>el.classList.toggle('target',el===over))
 }
-app.onpointercancel=()=>{drag=null;document.querySelectorAll('[data-slot]').forEach(el=>el.classList.remove('target'))}
+app.onpointercancel=()=>{cancelHold();drag=null;document.querySelectorAll('[data-slot]').forEach(el=>el.classList.remove('target'))}
 app.onpointerup=e=>{
+ cancelHold()
  if(!drag)return
  const {from,x,y}=drag;drag=null
  document.querySelectorAll('[data-slot]').forEach(el=>el.classList.remove('target'))
@@ -1075,6 +1184,9 @@ document.onclick=async e=>{
  try{
   if(action==='saveprefs'){localStorage.setItem('pl6settings',JSON.stringify({rules:settings,packs:[...chosen]}));notice('Saved on this device.');return}
   if(action==='preset'){settings=config(presets[n]);updateSettings();notice(n+' settings applied.');return}
+  if(action==='sync'){sheet.close();schedule(10);notice('Refreshing room…');return}
+  if(action==='rescue'&&!confirm('Discard this round and rotate the judge? Scores stay the same.'))return
+  if(action==='closeplay'&&!confirm('Close submissions now? Only locked answers will be judged.'))return
   if(action==='close')return sheet.close()
   if(action==='room'||action==='prompt')return modal(action)
   if(action==='buzz'){buzz=!buzz;localStorage.setItem('pl5buzz',buzz?'1':'0');if(buzz)navigator.vibrate?.(15);return modal('room')}
@@ -1096,14 +1208,23 @@ document.onclick=async e=>{
    if(action==='share'&&navigator.share)return await navigator.share({title:'Punchline!',text:'Join room '+code,url:location.href})
    await navigator.clipboard.writeText(location.href);return notice('Invite copied')
   }
+  if(action==='pin'){pinned=[peek,...pinned.filter(i=>i!==peek)].slice(0,12);sheet.close();render();$('hand').scrollTop=0;return}
   if(action==='card'){
+   if(Date.now()<ignoreCard||sheet.open)return
    if(state.phase==='judge'){vote=+n;render();return}
    const i=hand[+n]
    if(selected.includes(i))selected=selected.filter(v=>v!==i)
    else if(selected.length<picks(state))selected.push(i)
    else if(picks(state)===1)selected=[i]
    else return notice('Tap a chosen card to remove it first.')
-   remember();return
+   remember()
+   const item=app.querySelector?.('[data-do="card-'+n+'"]')
+   if(item&&selected.includes(i)){
+    item.classList.add('picked')
+    item.scrollIntoView?.({block:'nearest',inline:'nearest'})
+    app.querySelector?.('.prompt em:last-of-type')?.classList.add('inserted')
+   }
+   return
   }
   if(action==='leave'&&practice)return closeRoom()
   if(action==='reset'&&practice)return closeRoom()
@@ -1118,15 +1239,19 @@ document.onclick=async e=>{
   if(action==='reset'&&state.rules){settings={...state.rules};chosen=new Set(state.packs)}
   if(sheet.open)sheet.close()
   const turn=state.turn
-  const change=s=>act(s,me,action,value,turn,now())
+  const phase=state.phase
+  const change=s=>{
+   if(['rescue','skip','change','pass','extend','closeplay'].includes(action))check(s.phase===phase,'The round moved on. Recheck the room.')
+   return act(s,me,action,value,turn,now())
+  }
   if(practice)return await simulate(await change(structuredClone(state)))
   serial++
-  const text=b.textContent;b.textContent='Saving…';b.disabled=true
+  const text=b.textContent;if(action!=='speak')b.textContent='Saving…';b.disabled=true
   try{
    const saved=await transact(room,change)
    if(action==='leave')closeRoom()
    else await accept(saved)
-  }finally{b.disabled=false;b.textContent=text;schedule(100)}
+  }finally{if(action==='speak'){syncSpeaker()}else{b.disabled=false;b.textContent=text}schedule(100)}
  }catch(err){if(err.name!=='AbortError')notice(err.message)}
  finally{busy=false}
 }

@@ -116,6 +116,23 @@ input,select,option{background:#161616;color:white}
 #level{font-variant-numeric:tabular-nums;min-width:4ch;text-align:right}
 .actions{flex-shrink:0}
 @media(max-width:740px){footer{flex-direction:column;gap:5px}.actions{max-width:100%;flex-wrap:wrap;justify-content:center}#hint{text-align:center}.actions button{min-height:32px;padding:.45em}}
+[data-urgency]:not([data-urgency=""]){position:relative;display:inline-block;overflow:visible;font-variant-numeric:tabular-nums}
+[data-urgency]:not([data-urgency=""])::after{content:"";position:absolute;left:0;bottom:-5px;width:100%;height:3px;border-radius:4px;background:linear-gradient(to right,white var(--remaining),#ffffff35 var(--remaining))}
+[data-urgency="last"]{transform:scale(1.13);outline:2px solid white;outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){[data-urgency="soon"],[data-urgency="last"]{animation:pressure 1s ease-out infinite}
+@keyframes pressure{0%{box-shadow:0 0 0 1px white}75%,100%{box-shadow:0 0 0 6px transparent}}}
+
+.lobby{background:#000;border:1px solid #555;color:#fff;box-shadow:0 .6vmin #101010}
+.lobby small{color:#ccc}.lobby .qr{background:white;border-radius:1vmin;max-height:100%;object-fit:contain}
+.brief{display:grid;gap:.6vh;min-width:0;font-size:clamp(13px,2.2vmin,42px);line-height:1.2}
+.brief span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.88em;color:#ccc}
+.mix{display:flex;flex-wrap:wrap;gap:10px;font-size:.86em}
+.mix label{display:flex;align-items:center;gap:5px;min-height:32px}
+.join .mix input{width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:white}
+@media(prefers-reduced-motion:no-preference){.person.arrived{animation:arrive .25s ease-out}
+@keyframes arrive{from{opacity:.25;transform:translateY(6px)}}}
+.actions{flex-wrap:wrap;justify-content:flex-end;max-width:72vw}
+@media(max-width:900px){footer{flex-direction:column;gap:4px}.actions{max-width:100%;justify-content:center}}
 </style>
 <body>
 <main id="landing">
@@ -127,14 +144,16 @@ input,select,option{background:#161616;color:white}
  <button type="submit" class="primary">Show this room →</button>
  <button type="button" id="tryDemo">Preview a game</button>
  <label class="volume">TV volume <input id="volume" type="range" value="65" min="0" max="100" step="5"><output id="level" for="volume">65%</output></label>
- <p id="problem"  role="alert" hidden></p>
+ <details><summary>Sound effects</summary><div class="mix"><label><input type="checkbox" checked id="timers">Countdown</label><label><input type="checkbox" checked id="playsound">Game</label><label><input type="checkbox" checked id="celebrate">Winner</label></div></details>
+ <div class="mix" id="voiceOption" hidden><label><input type="checkbox" id="allowVoice" checked>Let the judge read prompts aloud on TV</label></div>
+ <p id="problem"   role="alert" hidden></p>
  <details><summary>Using Apple TV?</summary><p>Connect this Mac or iPad and Apple TV to the same Wi-Fi network. In Control Centre, choose Screen Mirroring and select your Apple TV. Keep this tab in front. Use a separate phone for your hand.</p></details>
  <p>This screen only watches. No player slot or login needed.</p></form>
 </main>
 <div id="show" hidden>
 <header><div class="logo">Punchline!</div><div class="right"><small id="tag">Live</small><b id="time" hidden></b><b id="roomKey"></b></div></header>
 <main id="stage" aria-live="polite"></main>
-<footer><span id="hint"></span><div class="actions"><button id="sound">Enable sound</button><button id="step" hidden>Next scene</button><button id="full">Full screen</button><button id="quit">Disconnect</button></div></footer>
+<footer><span id="hint"></span><div class="actions"><button id="reader" hidden>Enable voice</button><button id="sound">Enable sound</button><button id="step" hidden>Next scene</button><button id="full">Full screen</button><button id="quit">Disconnect</button></div></footer>
 </div>
 <script src="cards.js"></script>
 <script>
@@ -244,6 +263,10 @@ function spectator(room){
  })).sort((a,b)=>a.seat-b.seat)
  const out={phase,turn:room.turn,players,round:room.round,judge:safeName(judge?.name),host:safeName(room.players[room.host]?.name),deadline:room.deadline||0,freeze:room.frozen||0,
   target:room.rules?target(room):'',prompt:prompts[room.prompt]||'',total:Object.keys(room.plays||{}).length}
+ if(phase==='lobby'&&room.preview){
+  const p=room.preview
+  out.setup={size:+p.size,mode:p.mode,goal:+p.goal,rounds:+p.rounds,seconds:+p.seconds,packs:+p.packs,pack:String(p.pack||'').slice(0,65)}
+ }
  if(phase==='reveal'){out.shown=room.shown||0;out.cursor=room.cursor;out.picks=out.shown>0?room.choices?.[room.cursor]||[]:[]}
  if(phase==='judge')out.choices=room.choices
  if(settled&&room.winner){
@@ -262,7 +285,7 @@ function roster(s,ranked=false){
  const rows=list.map((p,i)=>{
   const rank=p.rank??list.findIndex(x=>x.score===p.score)+1
   const tag=p.away?'Away':p.queued?'Next round':p.skipped?'Skipped':p.judge?'Judge':lobby?(p.host?'Host':'Ready'):p.locked?'Locked ✓':'Choosing'
-  return `<div class="person ${ranked&&rank===1?'first':''}">${ranked?'<i>'+rank+'</i>':''}${face(p.seat)}<strong>${esc(p.name)}</strong>${ranked?'<b>'+p.score+' pt'+(p.score===1?'':'s')+'</b>':'<span class="badge '+(p.locked||p.host?'ok':'')+'">'+tag+'</span>'}</div>`
+  return `<div class="person ${lobby&&arrivals.has(p.seat)?'arrived ':''}${ranked&&rank===1?'first':''}">${ranked?'<i>'+rank+'</i>':''}${face(p.seat)}<strong>${esc(p.name)}</strong>${ranked?'<b>'+p.score+' pt'+(p.score===1?'':'s')+'</b>':'<span class="badge '+(p.locked||p.host?'ok':'')+'">'+tag+'</span>'}</div>`
  }).join('')
  return `<aside><small>${ranked?'Standings':'Players'}<b>${list.length} / 8</b></small><div class="roster" style="--n:${list.length};--rows:${Math.ceil(list.length/2)}">${rows}</div></aside>`
 }
@@ -270,6 +293,14 @@ function lead(label,right,content,subtitle){
  return `<section class="lead"><small>${label}<b>${right}</b></small>${content}<div class="meta">${subtitle}</div></section>`
 }
 const poster=(text,tone='')=>`<div class="poster ${tone}"><div class="text" data-fit>${text}</div></div>`
+const tips=['Choose an answer on your phone and lock it in.','Hold a card to enlarge it or move it to the front.','Pick two or three? Tap your answers in reading order.','The judge chooses a favourite before names are revealed.']
+let arrivals=new Set(),tipStart=0
+function brief(s){
+ const n=s.players.filter(p=>!p.away).length,p=s.setup
+ const ready=n<3?'Waiting for '+(3-n)+' more'+(n===2?' player':' players'):'Ready for '+esc(s.host)+' to start'
+ const detail=p?[p.size+' cards',p.mode==='points'?'First to '+p.goal:p.mode==='rounds'?p.rounds+' rounds':'Endless',p.seconds?p.seconds+'s':'Untimed',p.packs===1?esc(p.pack):p.packs+' packs'].join(' · '):'Hosted by '+esc(s.host)
+ return '<div class="brief"><b>'+ready+'</b><span>'+detail+'</span></div>'
+}
 function boardFor(s,stamp){
  const phase=s.phase,label='Round '+s.round,judge=esc(s.judge),targetLabel=esc(s.target)
  const hint='Judged by '+judge
@@ -277,10 +308,10 @@ function boardFor(s,stamp){
  if(phase==='lobby'||phase==='paused'){
   const paused=phase==='paused',qr=cachedQR||'<div class="art">'+logo+'</div>'
   const lobby=`<div class="lobby"><div><small>Room code</small><h2>${esc(key)}</h2><p>${demo?'Preview only · No live room':cachedQR?'Scan to join on your phone.':'Enter this code on your phone.'}</p></div>${qr}</div>`
-  return [lead(paused?'Scores saved':'Join the game','18+',lobby,'Hosted by <span>'+esc(s.host)+'</span>')+roster(s,paused),paused?'Three active players needed to resume.':'Keep your phone handy for your cards.']
+  return [lead(paused?'Scores saved':'Join the game','18+',lobby,paused?'Hosted by '+esc(s.host):brief(s))+roster(s,paused),paused?'Three active players needed to resume.':tips[0]]
  }
  if(phase==='play'||phase==='opening'){
-  const n=s.players.filter(p=>!p.judge&&!p.queued&&!p.skipped&&!p.away).length
+  const n=s.players.filter(p=>!p.judge&&!p.queued&&!p.skipped&&(!p.away||p.locked)).length
   const status=phase==='opening'?'Shuffling answers…':s.deadline&&stamp>=s.deadline?'Time’s up':s.total+' of '+n+' locked in'
   const bar='<div class="stars">'+Array.from({length:n},(_,i)=>'<i class="'+(i<s.total?'on':'')+'"></i>').join('')+'</div>'
   return [lead(label+' · Pick '+(s.prompt.split('___').length-1),targetLabel,poster(pickText(s.prompt)),status+bar)+roster(s),hint]
@@ -360,11 +391,14 @@ function activateSound(){
  soundLabel()
 }
 function effect(name,urgent=false){
+ const category=['tick','bell'].includes(name)?'timers':name==='winner'?'celebrate':'playsound'
+ if($(category)?.checked===false)return
  if(!enabled||ctx?.state!=='running'||document.hidden||$('show').hidden||failure)return
  try{
   const t=ctx.currentTime
   const bell=name==='bell',flip=name==='flip'
-  const duration=bell ? .85 : flip ? .125 : .047
+  const profile={join:[1150,3200,.08,.8],deal:[4800,750,.15,.48],lock:[1650,680,.06,.74],ready:[800,4100,.135,.86],pause:[900,450,.09,.65],winner:[700,5300,.159,1.05]}[name]
+  const duration=profile?profile[2]:bell ? .85 : flip ? .125 : .047
   const env=ctx.createGain(),v=bell?ctx.createOscillator():ctx.createBufferSource()
   if(bell){
    // A single resonant strike, with a short pitch transient.
@@ -373,33 +407,51 @@ function effect(name,urgent=false){
   }else{
    v.buffer=noise
    const filter=ctx.createBiquadFilter()
-   filter.type='bandpass';filter.Q.value=flip?1.1:3
-   filter.frequency.setValueAtTime(flip?900:urgent?2950:2400,t)
-   filter.frequency.exponentialRampToValueAtTime(flip?4600:1450,t+duration)
+   filter.type='bandpass';filter.Q.value=profile?1.65:flip?1.1:3
+   filter.frequency.setValueAtTime(profile?profile[0]:flip?900:urgent?2950:2400,t)
+   filter.frequency.exponentialRampToValueAtTime(profile?profile[1]:flip?4600:1450,t+duration)
    v.connect(filter);filter.connect(env)
   }
   env.gain.setValueAtTime(0,t)
-  env.gain.linearRampToValueAtTime(bell ? .31 : flip ? .42 : urgent ? 1.35 : .9,t+(flip ? .038 : .002))
+  env.gain.linearRampToValueAtTime(profile?profile[3]:bell ? .31 : flip ? .42 : urgent ? 1.35 : .9,t+(flip ? .038 : .002))
   env.gain.exponentialRampToValueAtTime(.0001,t+duration)
   env.connect(master);voices.add(v);v.onended=()=>voices.delete(v)
   v.start(t);v.stop(t+duration+.01)
+  if(name==='winner'){
+   // One short burst of scattered claps using the existing noise buffer.
+   for(let i=1;i<12;i++){
+    const src=ctx.createBufferSource(),g=ctx.createGain(),at=t+i*.058+Math.random()*.025
+    src.buffer=noise;src.connect(g);g.connect(master)
+    g.gain.setValueAtTime(.13*(1-i/14),at)
+    g.gain.exponentialRampToValueAtTime(.0001,at+.095)
+    voices.add(src);src.onended=()=>voices.delete(src);src.start(at);src.stop(at+.1)
+   }
+  }
  }catch{cutAudio();enabled=false;soundLabel()}
 }
 $('volume').oninput=volumeChanged
 $('sound').onclick=()=>{
- if(enabled&&ctx?.state==='running'&&Number($('volume').value)>0){enabled=false;cutAudio();soundLabel()}
- else{if(!Number($('volume').value))$('volume').value=65;volumeChanged();enabled=true;activateSound()}
+ if(enabled&&ctx?.state==='running'&&Number($('volume').value)>0){enabled=false;cutAudio();soundLabel();resetReader();offerVoice()}
+ else{if(!Number($('volume').value))$('volume').value=65;volumeChanged();enabled=true;activateSound();unlockReader();if(!demo)queue(10)}
 }
 function silence(){cutAudio();previousCue=null}
 function cues(s,stamp){
- if(failure||document.hidden||s.freeze){if(previousCue)silence();return}
+ if(failure||document.hidden||s.freeze){
+  if(previousCue){silence();if(s.freeze&&!failure&&!document.hidden)effect('pause')}
+  return
+ }
  const prev=previousCue
  const timed=s.deadline&&(s.phase==='play'||s.phase==='judge')
  const left=timed?Math.max(0,Math.ceil((s.deadline-stamp)/1000)):null
  const same=prev&&prev.turn===s.turn&&prev.phase===s.phase&&prev.deadline===s.deadline
- const current={turn:s.turn,phase:s.phase,deadline:s.deadline,shown:s.shown,left,stamp}
+ const current={turn:s.turn,phase:s.phase,deadline:s.deadline,shown:s.shown,left,stamp,count:s.players?.length,total:s.total,secret:s.until>stamp}
  previousCue=current
  if(!prev||stamp-prev.stamp>2200)return
+ if(s.phase==='lobby'&&prev.phase==='lobby'&&current.count>prev.count)effect('join')
+ if(s.phase==='play'&&(!same&&prev.phase!=='play'||prev.turn!==s.turn))effect('deal')
+ if(s.phase==='play'&&same&&s.total>prev.total)effect('lock')
+ if(prev.phase==='play'&&['opening','reveal','judge'].includes(s.phase)&&(prev.left===null||prev.left>1)&&s.total>=2)effect('ready')
+ if(prev.turn===s.turn&&prev.secret&&!current.secret&&s.until&&['result','end'].includes(s.phase))effect('winner')
  if(s.phase==='reveal'&&s.shown>0&&(!same||s.shown>prev.shown))effect('flip')
  if(!same){
   // A timeout can move the room into opening before the next display frame.
@@ -413,15 +465,29 @@ function cues(s,stamp){
  else effect('tick',left<=3)
 }
 
+function countdown(el,s,t){
+ if(!el?.style)return
+ const n=Math.max(0,Math.ceil((s.deadline-t)/1000))
+ const key=n+'-'+!!s.frozen
+ if(el.dataset.seconds===key)return
+ el.dataset.seconds=key
+ el.style.setProperty('--remaining',Math.min(100,n*100/15)+'%')
+ el.dataset.urgency=s.frozen||!n?'':n<=5?'last':n<=10?'soon':n<=15?'bar':''
+}
 function paint(force=false){
  if(!screenData)return
  const stamp=time(),s=screenData
  cues(s,stamp)
  const clock=$('time')
  clock.hidden=!s.deadline
+ if(s.deadline)countdown(clock,s,s.freeze||stamp)
+ if(s.phase==='lobby'&&!force){
+  const tip=tips[Math.floor((Date.now()-tipStart)/5500)%tips.length]
+  if($('hint').textContent!==tip)$('hint').textContent=tip
+ }
  if(s.deadline){
   const n=Math.max(0,Math.ceil((s.deadline-(s.freeze||stamp))/1000))
-  clock.textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
+  const label=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');if(clock.textContent!==label)clock.textContent=label
  }
  const milestone=(s.until>stamp?'secret':s.until&&stamp<=s.until+5000?'winner':'done')+(s.deadline&&stamp>=s.deadline?'out':'')
  if(!force&&milestone===changedAt)return
@@ -435,11 +501,110 @@ function paint(force=false){
 function updateScreen(s){
  const signature=JSON.stringify(s)
  if(signature===latest)return
+ arrivals=new Set()
+ if(s.phase==='lobby'){
+  if(screenData?.phase!=='lobby')tipStart=Date.now()
+  else for(const p of s.players)if(!screenData.players.some(q=>q.seat===p.seat))arrivals.add(p.seat)
+ }
  latest=signature;screenData=s;paint(true)
 }
 function statusTV(text,warn=false){$('tag').textContent=text;$('tag').className=warn?'warn':''}
 function problem(msg){$('problem').hidden=!msg;$('problem').textContent=msg}
+// One short-lived availability entry per display. Never write the game record.
+const synth=window.speechSynthesis
+const supportsVoice=!!(synth&&window.SpeechSynthesisUtterance)
+$('voiceOption').hidden=!supportsVoice
+const readerAllowed=()=>supportsVoice&&$('allowVoice').checked!==false
+let voiceReady=false,lease=null,utterance=null,lastRead='',voiceTurn='',voiceTimer=0,voiceError=''
+function voiceOn(){
+ return readerAllowed()&&voiceReady&&enabled&&Number($('volume').value)>0&&!document.hidden&&!$('show').hidden&&!failure
+}
+function stopVoice(){
+ clearTimeout(voiceTimer)
+ if(utterance){utterance=null;try{synth.cancel()}catch{}}
+}
+function dropLease(){
+ const old=lease
+ lease=null
+ if(!old)return
+ old.abort?.abort()
+ fetch(old.url,{method:'DELETE',credentials:'omit',keepalive:true}).catch(()=>{})
+}
+function resetReader(){
+ dropLease();stopVoice();voiceTurn='';lastRead=''
+}
+function offerVoice(){
+ $('reader').hidden=!supportsVoice
+ if(!readerAllowed())return
+ $('reader').textContent=voiceError||(!voiceReady?'Enable voice':utterance?'Stop voice':demo?'Read prompt':'Test voice')
+}
+function failVoice(){
+ stopVoice();dropLease();voiceReady=false;voiceError='Retry voice';offerVoice()
+}
+function say(text,prime=false){
+ if(!readerAllowed()||!enabled||Number($('volume').value)<=0)return
+ stopVoice()
+ try{
+  const message=new window.SpeechSynthesisUtterance(text.replace(/___/g,' blank ').replace(/,\s*([.?!,])/g,'$1').replace(/\s+/g,' ').trim())
+  message.lang='en-GB'
+  const british=synth.getVoices?.().filter(v=>/^en[-_]GB/i.test(v.lang))||[]
+  const voice=british.find(v=>v.localService)||british[0]
+  if(voice)message.voice=voice
+  message.volume=prime?0:Number($('volume').value)/100
+  message.rate=.95
+  if(prime){message.onend=()=>{};synth.speak(message);return}
+  utterance=message
+  message.onend=()=>{if(utterance===message){utterance=null;clearTimeout(voiceTimer);offerVoice()}}
+  message.onerror=()=>{if(utterance===message)failVoice()}
+  message.onstart=()=>{if(utterance===message)clearTimeout(voiceTimer)}
+  voiceTimer=setTimeout(()=>{if(utterance===message)failVoice()},4500)
+  synth.speak(message)
+  offerVoice()
+ }catch{failVoice()}
+}
+function unlockReader(){
+ if(!readerAllowed()||!enabled||Number($('volume').value)<=0)return
+ voiceReady=true;voiceError=''
+ say('Ready',true)
+ offerVoice()
+}
+$('reader').onclick=()=>{
+ if(utterance){stopVoice();offerVoice();return}
+ if(!readerAllowed()||!enabled||!Number($('volume').value))return
+ voiceReady=true;voiceError=''
+ say(demo&&screenData?.prompt?screenData.prompt:'The judge can now read the question on this screen.')
+ if(!demo)queue(10)
+}
+function readerSync(room,view){
+ if(!readerAllowed())return
+ if(!voiceOn()||view.phase==='end'){dropLease();stopVoice();offerVoice();return}
+ if(lease&&lease.room!==room.created)resetReader()
+ const now=time()
+ if(!lease){
+  const id='v'+Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(36)).join('')
+  lease={id,room:room.created,url:baseURL+key+'/readers/'+id+'.json',next:0}
+ }
+ if(now>=lease.next&&!lease.abort){
+  const current=lease,abort=new AbortController()
+  current.next=now+7000;current.abort=abort
+  const timer=setTimeout(()=>abort.abort(),4000)
+  fetch(current.url,{method:'PUT',body:JSON.stringify({room:room.created,seen:now}),credentials:'omit',signal:abort.signal})
+   .then(res=>{if(!res.ok)throw Error()})
+   .catch(()=>{if(lease===current){voiceError='Retry voice';voiceReady=false;lease=null;offerVoice()}})
+   .finally(()=>{clearTimeout(timer);current.abort=null})
+ }
+ const cmd=room.readVoice
+ const valid=['play','opening','reveal','judge'].includes(view.phase)&&!view.freeze
+ if(voiceTurn&&(voiceTurn!==view.turn||!valid)){stopVoice();voiceTurn='';offerVoice()}
+ if(!cmd||cmd.id===lastRead)return
+ lastRead=cmd.id
+ if(!valid||cmd.to!==lease.id||cmd.turn!==view.turn||cmd.by!==room.judge||Math.abs(now-cmd.at)>5500||!view.prompt)return
+ voiceTurn=view.turn
+ say(view.prompt)
+}
+
 function present(){
+ offerVoice()
  $('landing').hidden=true;$('show').hidden=false;$('step').hidden=!demo
  $('quit').textContent=demo?'Exit preview':'Disconnect'
  $('roomKey').textContent=key
@@ -450,6 +615,7 @@ function present(){
  }).catch(()=>{})
 }
 function stopWatching(msg=''){
+ resetReader()
  silence()
  key='';demo=false;requestId++;controller?.abort();clearTimeout(job);screenData=null;latest='';cachedQR='';offset=0;failure=0
  $('show').hidden=true;$('landing').hidden=false;$('stage').innerHTML=''
@@ -483,11 +649,12 @@ async function refresh(){
   if($('show').hidden)present()
   failure=0;statusTV('Live')
   updateScreen(view)
+  try{readerSync(room,view)}catch{voiceReady=false;voiceError='Retry voice';offerVoice()}
   queue(['reveal','judge','opening'].includes(view.phase)?500:view.phase==='end'||view.freeze?2400:1200)
  }catch(e){
   if(token!==requestId)return
   if(!screenData)return stopWatching('Could not reach the room. Check the connection and retry.')
-  silence();statusTV('Reconnecting',true);failure++;queue(Math.min(10000,1000*2**failure))
+  resetReader();silence();statusTV('Reconnecting',true);failure++;queue(Math.min(10000,1000*2**failure))
  }finally{clearTimeout(timeout)}
 }
 function watch(code){
@@ -506,6 +673,7 @@ function sample(){
  const players=['Rae','Sam','Lou','Alex','Jo','Kit'].map((name,i)=>({name,seat:i,score:[2,3,1,2,4,1][i],judge:i===1,host:!i,locked:i===0||i===2||i===5}))
  const ids=['a traffic cone full of prosecco','a suspiciously warm cucumber','a feral bridesmaid','a handwritten apology from the DJ','a group discount on vasectomies'].map((t,i)=>answers.includes(t)?answers.indexOf(t):i%answers.length)
  const s={players,round:14,host:'Rae',judge:'Sam',total:5,target:'First to 5',prompt:'The wedding was going brilliantly until the best man brought out ___.',phase:'lobby'}
+ if(scene===0)s.setup={size:10,mode:'points',goal:5,seconds:60,packs:1,pack:'Party'}
  if(scene===1)Object.assign(s,{phase:'play',total:3,deadline:time()+11000})
  if(scene>=2&&scene<=6)Object.assign(s,{phase:'reveal',shown:scene-1,cursor:scene-2,picks:[ids[scene-2]]})
  if(scene===7)Object.assign(s,{phase:'judge',choices:ids.map(i=>[i])})
@@ -514,9 +682,9 @@ function sample(){
  updateScreen(s)
  queueDemo()
 }
-function queueDemo(){clearTimeout(job);job=setTimeout(()=>{if(demo&&!$('show').hidden){scene=(scene+1)%10;sample()}},scene===1?12400:scene===8?6800:5200)}
-$('connectForm').onsubmit=e=>{e.preventDefault();activateSound();watch($('entry').value.trim().toUpperCase())}
-$('tryDemo').onclick=()=>{stopWatching();activateSound();key='DEMO';demo=true;scene=0;present();statusTV('Preview');sample()}
+function queueDemo(){clearTimeout(job);job=setTimeout(()=>{if(demo&&!$('show').hidden){scene=(scene+1)%10;sample()}},scene===0?8500:scene===1?12400:scene===8?6800:5200)}
+$('connectForm').onsubmit=e=>{e.preventDefault();activateSound();watch($('entry').value.trim().toUpperCase());if(key)unlockReader()}
+$('tryDemo').onclick=()=>{stopWatching();activateSound();key='DEMO';demo=true;scene=0;unlockReader();present();statusTV('Preview');sample()}
 $('step').onclick=()=>{scene=(scene+1)%10;sample()}
 $('quit').onclick=()=>stopWatching()
 $('full').onclick=async()=>{
@@ -530,9 +698,10 @@ function fullLabel(){$('full').textContent=document.fullscreenElement||document.
 document.addEventListener('fullscreenchange',fullLabel)
 document.addEventListener('webkitfullscreenchange',fullLabel)
 window.addEventListener('resize',()=>requestAnimationFrame(fit))
+window.addEventListener('pagehide',resetReader)
 window.addEventListener('online',()=>{if(screenData&&!demo)queue(10)})
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){silence();return}
+ if(document.hidden){resetReader();silence();return}
  if(!screenData)return
  present();if(!demo)queue(10)
 })
