@@ -440,6 +440,11 @@ async function showChoice(s,index){
  const order=(await openPacket(s.sequence)).map(seat=>ids(s).find(k=>s.players[k].seat===seat))
  return openPacket(s.plays[order[index]])
 }
+function revealDelay(s,t,base){
+ const advance=Math.max(0,...Object.values(s.readers||{}).map(r=>
+  r?.room===s.created&&Math.abs(t-r.seen)<16000&&Number.isFinite(r.advance)?Math.min(5000,r.advance):0))
+ return Math.max(base,advance+600)
+}
 async function award(s,index,at){
  const order=(await openPacket(s.sequence)).map(seat=>ids(s).find(k=>s.players[k].seat===seat)),winner=order[index]
  check(winner&&s.players[winner])
@@ -463,7 +468,7 @@ async function award(s,index,at){
  if(s.rules.authors)s.authors=order.map(k=>s.players[k].name)
  s.history??=[]
  s.history.push({round:s.round,prompt:s.prompt,answer:s.choices[index],name:w.name,seat:w.seat,judge:judge.name,score:w.score})
- s.phase='result';s.resultAt=at+3100;s.deadline=0
+ s.phase='result';s.resultAt=at+revealDelay(s,at,3100);s.deadline=0
  if(s.rules.mode==='points'&&w.score>=s.goal)finishMatch(s,'Target reached')
  if(s.rules.mode==='rounds'&&s.round>=s.rules.rounds)finishMatch(s,'All rounds played')
 }
@@ -805,7 +810,7 @@ function promptCard(s){
 function readerFor(s,t){
  return Object.keys(s.readers||{}).sort().find(k=>{
   const r=s.readers[k]
-  return r?.room===s.created&&Math.abs(t-r.seen)<16000
+  return r?.room===s.created&&r.voice!==false&&Math.abs(t-r.seen)<16000
  })
 }
 function canRead(s,t){
@@ -904,7 +909,7 @@ async function request(url,options={}){
   check(![401,403].includes(response.status),'Firebase denied room access. Check the room permissions.')
   check(response.ok,'Room service returned '+response.status+'. Please retry.')
   const time=Date.parse(response.headers.get('date'))
-  if(Number.isFinite(time)&&(!room||Math.abs(time-Date.now()-serverOffset)>1500))serverOffset=time-Date.now()
+  if(Number.isFinite(time)&&Math.abs(time+500-Date.now()-serverOffset)>1200)serverOffset=time+500-Date.now()
   return {data:await response.json(),tag:response.headers.get('etag')}
  }catch(e){
   if(e.name==='AbortError'||e instanceof TypeError)throw Error('Connection lost. Check your network and retry.')

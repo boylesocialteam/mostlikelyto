@@ -133,7 +133,9 @@ input,select,option{background:#161616;color:white}
 @keyframes arrive{from{opacity:.25;transform:translateY(6px)}}}
 .actions{flex-wrap:wrap;justify-content:flex-end;max-width:72vw}
 @media(max-width:900px){footer{flex-direction:column;gap:4px}.actions{max-width:100%;justify-content:center}}
-</style>
+#flash{border-radius:12px;color:black;background:white;padding:10px;text-align:center;font-weight:900;letter-spacing:.2em}
+ .sync p{margin:6px 0}.sync button{width:100%}.sync .volume{margin:10px 0}
+ </style>
 <body>
 <main id="landing">
  <div class="intro"><div id="illustration"></div><small>Big screen · 2–8 players</small>
@@ -147,6 +149,12 @@ input,select,option{background:#161616;color:white}
  <details><summary>Sound effects</summary><div class="mix"><label><input type="checkbox" checked id="timers">Countdown</label><label><input type="checkbox" checked id="playsound">Game</label><label><input type="checkbox" checked id="celebrate">Winner</label></div></details>
  <div class="mix" id="voiceOption" hidden><label><input type="checkbox" id="allowVoice" checked>Let the host read prompts aloud on TV</label></div>
  <p id="problem"   role="alert" hidden></p>
+ <details class="sync"><summary>AirPlay audio sync</summary>
+ <p>Start mirroring, then test at 0.0 s. If the bell follows the white bar, raise the head start by the gap and test again. Lower it if the bell comes first.</p>
+ <label class="volume">Head start<input type="range" id="lead" min="0" max="5000" step="100" value="0"><output id="leadLabel" for="lead">0.0 s</output></label>
+ <button type="button" id="testSync">Test bell + white bar</button><div id="flash" hidden>NOW</div>
+ <button type="button" id="testSpeech" hidden>Check voice</button>
+ <p id="voiceStatus" role="status"></p><p>For countdowns and celebrations. Larger settings extend the winner reveal on all screens. Live speech can’t be sent ahead of a tap.</p></details>
  <details><summary>Using Apple TV?</summary><p>Connect this Mac or iPad and Apple TV to the same Wi-Fi network. In Control Centre, choose Screen Mirroring and select your Apple TV. Keep this tab in front. Use a separate phone for your hand.</p></details>
  <p>This screen only watches. No player slot or login needed.</p></form>
 </main>
@@ -287,8 +295,8 @@ function sample(){
  const names=['Rae','Sam','Lou','Alex','Jo','Kit']
  const s={phase:['lobby','play','reveal','end'][scene],turn:'demo',players:names.map((name,i)=>({name,seat:i,host:!i,score:[5,2,3,4,9,1][i],locked:scene===1&&i<4})),host:'Rae',round:10,rounds:10,packs:8,seconds:15,total:scene===1?4:0,prompt:question(2),winners:['Jo'],results:[{name:'Jo',count:4},{name:'Kit',count:2}]}
  if(scene===1)s.deadline=time()+11000
- if(scene===2)s.until=time()+1550
- updateScreen(s);clearTimeout(job);job=setTimeout(()=>{if(demo)$('step').onclick()},scene===1?12400:7400)
+ if(scene===2)s.until=time()+Math.max(1550,audioLead+500)
+ updateScreen(s);clearTimeout(job);job=setTimeout(()=>{if(demo)$('step').onclick()},scene===1?12400:scene===2?Math.max(7400,audioLead+4500):7400)
 }
 
 function fit(){
@@ -310,6 +318,42 @@ function fit(){
 }
 // Playback lives entirely on this display. Only a user gesture can start audio.
 let ctx,master,noise,enabled=true,previousCue=null
+// Positive values let predictable sounds enter a delayed output path early.
+let audioLead=0,calibrating=false,flashTimer,resetFlash,winPlayed=''
+function setLead(ms){
+ audioLead=Math.max(0,Math.min(5000,Math.round(Number(ms)/100)*100||0))
+ $('lead').value=String(audioLead)
+ $('leadLabel').textContent=(audioLead/1000).toFixed(1)+' s'
+}
+try{setLead(localStorage.getItem('partyTVLead'))}catch{setLead(0)}
+$('lead').oninput=()=>{
+ setLead($('lead').value)
+ try{localStorage.setItem('partyTVLead',String(audioLead))}catch{}
+}
+function stopTest(){
+ clearTimeout(flashTimer);clearTimeout(resetFlash)
+ calibrating=false;$('flash').hidden=true
+ $('testSync').disabled=false;$('lead').disabled=false
+}
+$('testSync').onclick=async()=>{
+ if(calibrating||!$('show').hidden)return
+ stopVoice();$('voiceStatus').textContent=''
+ if(!Number($('volume').value))return problem('Turn up TV volume to test the bell.')
+ enabled=true;activateSound()
+ try{
+  if(!ctx)throw Error()
+  if(ctx.state!=='running')await ctx.resume()
+  if(ctx.state!=='running'||!$('show').hidden)throw Error()
+  problem('')
+  calibrating=true;$('testSync').disabled=true;$('lead').disabled=true
+  effect('bell',false,true)
+  flashTimer=setTimeout(()=>{
+   $('flash').hidden=false
+   resetFlash=setTimeout(stopTest,600)
+  },audioLead)
+ }catch{stopTest();problem('Audio unavailable. Check this browser’s sound settings.')}
+}
+
 const voices=new Set()
 function cutAudio(){
  for(const v of voices){try{v.stop()}catch{}}
@@ -332,7 +376,7 @@ function activateSound(){
   if(!ctx){
    const Audio=window.AudioContext||window.webkitAudioContext
    if(!Audio){$('sound').hidden=true;return}
-   ctx=new Audio()
+   try{ctx=new Audio({latencyHint:'interactive'})}catch{ctx=new Audio()}
    master=ctx.createGain();master.connect(ctx.destination);volumeChanged()
    noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.16),ctx.sampleRate)
    const samples=noise.getChannelData(0)
@@ -343,10 +387,10 @@ function activateSound(){
  }catch{enabled=false}
  soundLabel()
 }
-function effect(name,urgent=false){
+function effect(name,urgent=false,test=false){
  const category=['tick','bell'].includes(name)?'timers':name==='winner'?'celebrate':'playsound'
- if($(category)?.checked===false)return
- if(!enabled||ctx?.state!=='running'||document.hidden||$('show').hidden||failure)return
+ if(!test&&$(category)?.checked===false)return
+ if(!enabled||ctx?.state!=='running'||document.hidden||(!test&&($('show').hidden||failure)))return
  try{
   const t=ctx.currentTime
   const bell=name==='bell',flip=name==='flip'
@@ -395,20 +439,25 @@ function cues(s,stamp){
  }
  const prev=previousCue
  const timed=s.deadline&&(s.phase==='play'||s.phase==='judge')
- const left=timed?Math.max(0,Math.ceil((s.deadline-stamp)/1000)):null
+ const left=timed?Math.max(0,Math.ceil((s.deadline-stamp-audioLead)/1000)):null
  const same=prev&&prev.turn===s.turn&&prev.phase===s.phase&&prev.deadline===s.deadline
- const current={turn:s.turn,phase:s.phase,deadline:s.deadline,shown:s.shown,left,stamp,count:s.players?.length,total:s.total,secret:s.until>stamp}
+ const current={turn:s.turn,phase:s.phase,deadline:s.deadline,shown:s.shown,left,stamp,count:s.players?.length,total:s.total,secret:s.until>stamp+audioLead}
  previousCue=current
  if(!prev||stamp-prev.stamp>2200)return
  if(s.phase==='lobby'&&prev.phase==='lobby'&&current.count>prev.count)effect('join')
  if(s.phase==='play'&&(!same&&prev.phase!=='play'||prev.turn!==s.turn))effect('deal')
  if(s.phase==='play'&&same&&s.total>prev.total)effect('lock')
  if(prev.phase==='play'&&['opening','reveal','judge'].includes(s.phase)&&(prev.left===null||prev.left>1)&&s.total>=2)effect('ready')
- if(prev.turn===s.turn&&prev.secret&&!current.secret&&s.until&&['reveal','end'].includes(s.phase))effect('winner')
+ if(s.until&&['reveal','end'].includes(s.phase)&&!current.secret&&
+   (prev.secret||prev.phase!==s.phase)&&prev.turn===s.turn&&stamp-s.until<800){
+  const id=s.turn+'@'+s.until
+  if(winPlayed!==id){winPlayed=id;effect('winner')}
+ }
+ 
  
  if(!same){
   // A timeout can move the room into opening before the next display frame.
-  if(prev.turn===s.turn&&prev.phase==='play'&&prev.left===1&&stamp>=prev.deadline&&['opening','reveal','judge'].includes(s.phase))effect('bell')
+  if(prev.turn===s.turn&&prev.phase==='play'&&prev.left===1&&stamp+audioLead>=prev.deadline&&['opening','reveal','judge'].includes(s.phase))effect('bell')
   return
  }
  if(!timed)return
@@ -467,6 +516,23 @@ function problem(msg){$('problem').hidden=!msg;$('problem').textContent=msg}
 const synth=window.speechSynthesis
 const supportsVoice=!!(synth&&window.SpeechSynthesisUtterance)
 $('voiceOption').hidden=!supportsVoice
+$('testSpeech').hidden=!supportsVoice
+$('testSpeech').onclick=()=>{
+ if(!supportsVoice||!$('show').hidden||calibrating)return
+ if(!readerAllowed()||Number($('volume').value)<=0)return problem('Enable voice and turn up the TV volume first.')
+ problem('');enabled=true;stopVoice()
+ const launched=Date.now()
+ $('voiceStatus').textContent='Waiting for the browser…'
+ say('Now. This is the voice timing check.')
+ if(!utterance){$('voiceStatus').textContent='Voice unavailable.';return}
+ const current=utterance,started=current.onstart,failed=current.onerror
+ current.onstart=()=>{
+  if(current!==utterance)return
+  started()
+  $('voiceStatus').textContent='Browser started speaking after '+((Date.now()-launched)/1000).toFixed(2)+' s. If you hear “Now” later, the output adds delay.'
+ }
+ current.onerror=()=>{if(current===utterance){$('voiceStatus').textContent='Speech unavailable. Check the device voice settings.';failed()}}
+}
 const readerAllowed=()=>supportsVoice&&$('allowVoice').checked!==false
 let voiceReady=false,lease=null,utterance=null,lastRead='',voiceTurn='',voiceTimer=0,voiceError=''
 function voiceOn(){
@@ -492,6 +558,7 @@ function offerVoice(){
  $('reader').textContent=voiceError||(!voiceReady?'Enable voice':utterance?'Stop voice':demo?'Read prompt':'Test voice')
 }
 function failVoice(){
+ if($('show').hidden)$('voiceStatus').textContent='Voice did not start in time. Check the device voice settings.'
  stopVoice();dropLease();voiceReady=false;voiceError='Retry voice';offerVoice()
 }
 function say(text,prime=false){
@@ -500,17 +567,20 @@ function say(text,prime=false){
  try{
   const message=new window.SpeechSynthesisUtterance(text.replace(/___/g,' blank ').replace(/,\s*([.?!,])/g,'$1').replace(/\s+/g,' ').trim())
   message.lang='en-GB'
-  const british=synth.getVoices?.().filter(v=>/^en[-_]GB/i.test(v.lang))||[]
-  const voice=british.find(v=>v.localService)||british[0]
+  const english=(synth.getVoices?.()||[]).filter(v=>/^en(?:[-_]|$)/i.test(v.lang))
+  const british=english.filter(v=>/^en[-_]GB/i.test(v.lang))
+  const voice=british.find(v=>v.localService)||english.find(v=>v.localService)||british[0]
   if(voice)message.voice=voice
   message.volume=prime?0:Number($('volume').value)/100
   message.rate=.95
-  if(prime){message.onend=()=>{};synth.speak(message);return}
+  if(prime){synth.speak(message);return}
+  if(synth.pending||synth.speaking)synth.cancel()
+  if(synth.paused)synth.resume?.()
   utterance=message
   message.onend=()=>{if(utterance===message){utterance=null;clearTimeout(voiceTimer);offerVoice()}}
   message.onerror=()=>{if(utterance===message)failVoice()}
   message.onstart=()=>{if(utterance===message)clearTimeout(voiceTimer)}
-  voiceTimer=setTimeout(()=>{if(utterance===message)failVoice()},4500)
+  voiceTimer=setTimeout(()=>{if(utterance===message)failVoice()},2200)
   synth.speak(message)
   offerVoice()
  }catch{failVoice()}
@@ -529,8 +599,9 @@ $('reader').onclick=()=>{
  if(!demo)queue(10)
 }
 function readerSync(room,view){
- if(!readerAllowed())return
- if(!voiceOn()||view.phase==='end'){dropLease();stopVoice();offerVoice();return}
+ const voice=voiceOn()
+ const advance=enabled&&Number($('volume').value)>0&&$('celebrate').checked!==false?audioLead:0
+ if((!voice&&!advance)||view.phase==='end'){dropLease();stopVoice();offerVoice();return}
  if(lease&&lease.room!==room.created)resetReader()
  const now=time()
  if(!lease){
@@ -541,17 +612,18 @@ function readerSync(room,view){
   const current=lease,abort=new AbortController()
   current.next=now+7000;current.abort=abort
   const timer=setTimeout(()=>abort.abort(),4000)
-  fetch(current.url,{method:'PUT',body:JSON.stringify({room:room.created,seen:now}),credentials:'omit',signal:abort.signal})
+  fetch(current.url,{method:'PUT',body:JSON.stringify({room:room.created,seen:now,advance,voice}),credentials:'omit',signal:abort.signal})
    .then(res=>{if(!res.ok)throw Error()})
    .catch(()=>{if(lease===current){voiceError='Retry voice';voiceReady=false;lease=null;offerVoice()}})
    .finally(()=>{clearTimeout(timer);current.abort=null})
  }
+ if(!voice)return
  const cmd=room.readVoice
  const valid=view.phase==='play'&&!view.freeze
  if(voiceTurn&&(voiceTurn!==view.turn||!valid)){stopVoice();voiceTurn='';offerVoice()}
  if(!cmd||cmd.id===lastRead)return
  lastRead=cmd.id
- if(!valid||cmd.to!==lease.id||cmd.turn!==view.turn||cmd.by!==room.host||Math.abs(now-cmd.at)>5500||!view.prompt)return
+ if(!valid||cmd.to!==lease.id||cmd.turn!==view.turn||cmd.by!==room.host||Math.abs(now-cmd.at)>2400||!view.prompt)return
  voiceTurn=view.turn
  say(view.prompt)
 }
@@ -568,6 +640,7 @@ function present(){
  }).catch(()=>{})
 }
 function stopWatching(msg=''){
+ closeStream();retryAt=0;stopTest();winPlayed=''
  resetReader()
  silence()
  key='';demo=false;requestId++;controller?.abort();clearTimeout(job);screenData=null;latest='';cachedQR='';offset=0;failure=0
@@ -578,38 +651,101 @@ function stopWatching(msg=''){
  if(/^https?:$/.test(location.protocol))history.replaceState(null,'',location.pathname)
  problem(msg)
 }
-function queue(delay){clearTimeout(job);job=setTimeout(refresh,delay)}
+// The first snapshot establishes room validity and time. Then listen for writes
+// instead of waiting for the next poll. Only reader leases use nested paths.
+let stream=null,streamRoom=null,streamWatch,heartbeat,retryAt=0,streamReady=false
+function closeStream(){
+ const old=stream
+ stream=null;streamRoom=null;streamReady=false
+ clearTimeout(streamWatch);if(heartbeat!=null)clearInterval(heartbeat)
+ old?.close()
+}
+function displayRoom(room){
+ if(!room){stopWatching('Room closed or not found. Check your four-letter code.');return false}
+ let view
+ try{view=spectator(room)}catch(e){stopWatching(e.message);return false}
+ if($('show').hidden)present()
+ failure=0;statusTV('Live')
+ // Drop obsolete speech before starting a new effect or revealing a winner.
+ if(voiceTurn&&(voiceTurn!==view.turn||view.freeze||!['play','opening','reveal','judge'].includes(view.phase))){
+  stopVoice();voiceTurn='';offerVoice()
+ }
+ updateScreen(view)
+ try{readerSync(room,view)}catch{voiceReady=false;voiceError='Retry voice';offerVoice()}
+ return true
+}
+function listen(){
+ if(stream||!window.EventSource||Date.now()<retryAt||document.hidden||!key||demo)return
+ let src
+ try{src=new EventSource(baseURL+key+'.json')}catch{retryAt=Date.now()+30000;return}
+ stream=src
+ function fallback(){
+  if(stream!==src)return
+  closeStream();retryAt=Date.now()+30000;queue(0)
+ }
+ function watchdog(ms=26000){clearTimeout(streamWatch);streamWatch=setTimeout(fallback,ms)}
+ watchdog(3500)
+ function update(event){
+  if(stream!==src||document.hidden)return
+  try{
+   const {path,data}=JSON.parse(event.data)
+   watchdog()
+   // All game actions are conditional writes of a complete room.
+   // A nested reader write cannot change game state or request speech.
+   if(path?.startsWith('/readers/'))return
+   if(event.type!=='put'||path!=='/')return fallback()
+   const first=!streamReady
+   streamRoom=data
+   if(!displayRoom(data)||stream!==src)return
+   if(first){
+    streamReady=true;clearTimeout(job);requestId++;controller?.abort()
+    heartbeat=setInterval(()=>{
+     if(stream!==src||!streamRoom||!screenData||document.hidden)return
+     try{readerSync(streamRoom,screenData)}catch{failVoice()}
+    },1800)
+   }
+  }catch{fallback()}
+ }
+ for(const type of ['put','patch'])src.addEventListener(type,update)
+ src.addEventListener('keep-alive',()=>{if(stream===src)watchdog()})
+ for(const type of ['cancel','auth_revoked','error'])src.addEventListener(type,fallback)
+}
+function queue(delay){
+ clearTimeout(job)
+ if(streamReady){
+  if(streamRoom&&screenData)readerSync(streamRoom,screenData)
+  return
+ }
+ job=setTimeout(refresh,delay)
+}
 async function refresh(){
- if(demo||document.hidden||!key)return
+ if(demo||document.hidden||!key||streamReady)return
  const token=++requestId
  controller?.abort();controller=new AbortController()
- const abort=controller,timeout=setTimeout(()=>abort.abort(),8000)
+ const abort=controller,timeout=setTimeout(()=>abort.abort(),4000),sent=Date.now()
  try{
   const res=await fetch(baseURL+key+'.json',{method:'GET',cache:'no-store',credentials:'omit',signal:abort.signal})
   if(token!==requestId)return
   if(res.status===401||res.status===403)return stopWatching('Room access denied. Check your Firebase room permissions.')
   if(!res.ok)throw Error('Network')
-  const room=await res.json()
-  if(token!==requestId)return
-  if(!room)return stopWatching('Room closed or not found. Check your four-letter code.')
+  const received=Date.now(),room=await res.json()
+  if(token!==requestId||streamReady||document.hidden)return
   const d=Date.parse(res.headers.get('date'))
-  if(Number.isFinite(d)){
-   const drift=d-Date.now()
-   if(!screenData||Math.abs(drift-offset)>1500)offset=drift
+  if(Number.isFinite(d)&&received-sent<1200){
+   // The HTTP date has second precision. Ignore sub-second differences.
+   const drift=d+500-(sent+received)/2
+   if(Math.abs(drift-offset)>1200)offset=drift
   }
-  let view
-  try{view=spectator(room)}catch(e){return stopWatching(e.message)}
-  if($('show').hidden)present()
-  failure=0;statusTV('Live')
-  updateScreen(view)
-  try{readerSync(room,view)}catch{voiceReady=false;voiceError='Retry voice';offerVoice()}
-  queue(['reveal','judge','opening'].includes(view.phase)?500:view.phase==='end'||view.freeze?2400:1200)
+  if(!displayRoom(room))return
+  listen()
+  queue(screenData.freeze||screenData.phase==='end'?1600:screenData.phase==='lobby'?800:350)
  }catch(e){
-  if(token!==requestId)return
+  if(token!==requestId||streamReady)return
   if(!screenData)return stopWatching('Could not reach the room. Check the connection and retry.')
-  resetReader();silence();statusTV('Reconnecting',true);failure++;queue(Math.min(10000,1000*2**failure))
+  resetReader();silence();statusTV('Reconnecting',true);failure++;queue(Math.min(4500,350*2**failure))
  }finally{clearTimeout(timeout)}
 }
+
 function watch(code){
  if(!/^[A-Z]{4}$/.test(code))return problem('Enter a four-letter room code.')
  stopWatching();key=code;demo=false;problem('')
@@ -637,13 +773,14 @@ function fullLabel(){$('full').textContent=document.fullscreenElement||document.
 document.addEventListener('fullscreenchange',fullLabel)
 document.addEventListener('webkitfullscreenchange',fullLabel)
 window.addEventListener('resize',()=>requestAnimationFrame(fit))
-window.addEventListener('pagehide',resetReader)
+window.addEventListener('pagehide',()=>{closeStream();resetReader();silence()})
+window.addEventListener('pageshow',e=>{if(e.persisted&&key&&!demo)queue(0)})
 window.addEventListener('online',()=>{if(screenData&&!demo)queue(10)})
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){resetReader();silence();return}
- if(!screenData)return
+ if(document.hidden){closeStream();controller?.abort();requestId++;clearTimeout(job);resetReader();silence();return}
+ if(!screenData){if(key&&!demo)queue(10);return}
  present();if(!demo)queue(10)
 })
-setInterval(()=>{if(screenData&&!document.hidden)paint()},100)
+setInterval(()=>{if(screenData&&!document.hidden)paint()},50)
 if(/^#[a-z]{4}$/i.test(location.hash))watch(location.hash.slice(1).toUpperCase())
 </script></body></html>

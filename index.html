@@ -269,7 +269,7 @@ const waiting=s=>voters(s).filter(id=>!s.votes?.[id])
 const rank=s=>roster(s).filter(([,p])=>!p.left||p.points||p.received).sort((a,b)=>b[1].points-a[1].points)
 const check=(v,t='This round has moved on.')=>{if(!v)throw Error(t)}
 const expired=(s,t)=>!s||!vals(s.players).some(p=>!p.ghost&&!p.left&&t-p.seen<21600000)
-const reader=(s,t)=>keys(s.readers).sort().find(k=>s.readers[k]?.room===s.created&&Math.abs(s.readers[k].seen-t)<16000)
+const reader=(s,t)=>keys(s.readers).sort().find(k=>s.readers[k]?.room===s.created&&s.readers[k].voice!==false&&Math.abs(s.readers[k].seen-t)<16000)
 function seat(s,id,name,t,ghost=false){
  name=name.trim().slice(0,16)
  check(name,'Enter a name.')
@@ -296,6 +296,11 @@ function next(s,t,skip=false){
  s.phase='play';s.prompt=s.queue.pop()
  s.deadline=s.options.seconds?t+s.options.seconds*1000:0
 }
+function revealDelay(s,t,base){
+ const advance=Math.max(0,...Object.values(s.readers||{}).map(r=>
+  r?.room===s.created&&Math.abs(t-r.seen)<16000&&Number.isFinite(r.advance)?Math.min(5000,r.advance):0))
+ return Math.max(base,advance+600)
+}
 function reveal(s,t){
  check(s.phase==='play')
  const tally={}
@@ -305,7 +310,7 @@ function reveal(s,t){
  for(const k of winners){s.players[k].points+=winners.length===1?2:1;s.players[k].wins++}
  for(const k of keys(s.votes))s.players[k].cast++
  for(const k of ordered)s.players[k].received+=tally[k]
- s.phase='reveal';s.until=t+1550;delete s.deadline;delete s.readVoice
+ s.phase='reveal';s.until=t+revealDelay(s,t,1550);delete s.deadline;delete s.readVoice
  s.history??=[]
  s.history.push({id:s.turn,ts:t,i:s.prompt,results:ordered.map(k=>({name:s.players[k].name,ghost:s.players[k].ghost,count:tally[k]})),winners:winners.map(k=>s.players[k].name)})
  delete s.votes
@@ -536,7 +541,7 @@ async function request(url,opt={}){
   if(r.status===412)return {conflict:true}
   check(r.ok,r.status===403||r.status===401?'Room access denied. Check Firebase permissions.':'Could not reach the room. Try again.')
   const date=Date.parse(r.headers.get('date'))
-  if(Number.isFinite(date)&&Math.abs(date-now())>1200)offset=date-Date.now()
+  if(Number.isFinite(date)&&Math.abs(date+500-now())>1200)offset=date+500-Date.now()
   return {data:await r.json(),tag:r.headers.get('etag')}
  }finally{clearTimeout(alarm)}
 }
