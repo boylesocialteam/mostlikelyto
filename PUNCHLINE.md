@@ -1,10 +1,10 @@
-# Punchline V5.3 • Phases 1–6 and 8 • 18+
+# Punchline V5.4 • Black and white • 18+
 
 ## Preview or install
 
 For a quick look, open the standalone HTML in a current browser and choose Play a practice game. The standalone copy embeds all 125 packs. Practice runs without a network connection with two random computer players. Host and Join require a connection to the configured Firebase project.
 
-For the complete website, keep these files together and serve over HTTPS. The homepage still offers Most Likely To. If upgrading from V5.2, replace punchline.html and add tv.html alongside your current cards.js. Keep any customised decks. The full ZIP includes the original game and the unchanged V5.2 deck. Refresh all browsers after uploading. Both versions use the same room format. Standalone copies have their own embedded deck.
+For the complete website, keep these files together and serve over HTTPS. The homepage still offers Most Likely To. To upgrade from V5.3, replace punchline.html, tv.html and library.html. The only change in index.html is the Punchline link styling. If you have customised your homepage, keep it and update the link colours separately. Keep your own cards.js if you have edited the packs. The game uses the same room format as V5.3. Refresh each device after deployment. The standalone player and TV files embed the supplied deck.
 
 ## Optional TV display
 
@@ -39,7 +39,7 @@ The score menu includes standings, personal stats and winning combinations for t
 
 Open the score menu to pause, extend a timer by 30 seconds, skip a prompt, restart or end early. Open a player's name to transfer hosting, change the judge, skip a pending player or release a seat. Changing judge or skipping a prompt redeals the unscored round and preserves points. A skip must leave two possible submissions. With an answer timer, two or more submitted answers advance when time expires. If fewer are in, extend or skip. Judging time begins on the comparison screen. An expired judge timer waits for the host to extend or skip and never awards a random point.
 
-On portrait phones, scroll the two-column hand. Tap the pink prompt for the full sentence. Tap cards to preview, tap again to remove, and drag numbered slots to change order or tap a slot to move it first. Lock In commits the cards. A fresh hand is dealt on roster changes that require new cards or when too few replacements remain. The player menu opens scores, seat controls and optional haptics on supported devices. Reduced motion follows system preferences.
+On portrait phones, scroll the two-column hand. Tap the black question card for the full sentence. Tap cards to preview, tap again to remove, and drag numbered slots to change order or tap a slot to move it first. Lock In commits the cards. A fresh hand is dealt on roster changes that require new cards or when too few replacements remain. The player menu opens scores, seat controls and optional haptics on supported devices. Reduced motion follows system preferences.
 
 ## Room behaviour
 

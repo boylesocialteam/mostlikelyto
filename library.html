@@ -1,25 +1,32 @@
 <!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Card library · Punchline!</title>
 <style>
-*{box-sizing:border-box}body{background:#241239;color:#fff7ec;font:16px/1.4 system-ui;margin:0}main{max-width:1040px;margin:auto;padding:20px clamp(14px,3vw,36px) 80px}
+*{box-sizing:border-box}body{background:#191919;color:#f8f8f8;font:16px/1.4 system-ui;margin:0}main{max-width:1040px;margin:auto;padding:20px clamp(14px,3vw,36px) 80px}
 header,.row,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}a{color:#fff;text-decoration:none;font-weight:750}
 h1,h2,p{margin:0}h1{font-size:clamp(32px,6vw,52px);letter-spacing:-.05em}h2{letter-spacing:-.04em}
-small,.tag{font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#ffacd2}
-button,input,select,textarea,.upload{font:inherit;border:1px solid #ffffff40;border-radius:13px;padding:11px 14px;min-height:46px;background:#43295d;color:white;max-width:100%;min-width:0}
-input,textarea{background:#221437}input::placeholder{color:#c5b7d6}button,summary,.upload{cursor:pointer;font-weight:750}button:disabled{opacity:.4;cursor:default}
-.gold{background:#ffda65;color:#301440;border:0;font-weight:850}.rose{background:#ff9cc8;color:#261236;border:0}
-section,details,dialog{padding:18px;border-radius:22px;background:#382050;border:1px solid #ffffff24;color:white}
-details{margin:16px 0}details p{margin:12px 0;color:#eee3ff}section{margin:20px 0}
+small,.tag{font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#c0c0c0}
+button,input,select,textarea,.upload{font:inherit;border:1px solid #ffffff40;border-radius:13px;padding:11px 14px;min-height:46px;background:#323232;color:white;max-width:100%;min-width:0}
+input,textarea{background:#191919}input::placeholder{color:#bcbcbc}button,summary,.upload{cursor:pointer;font-weight:750}button:disabled{opacity:.4;cursor:default}
+.gold{background:#dadada;color:#1d1d1d;border:0;font-weight:850}.rose{background:#b4b4b4;color:#191919;border:0}
+section,details,dialog{padding:18px;border-radius:22px;background:#282828;border:1px solid #ffffff24;color:white}
+details{margin:16px 0}details p{margin:12px 0;color:#e7e7e7}section{margin:20px 0}
 .filters{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:8px;margin:16px 0}
 #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
-article{display:flex;flex-direction:column;gap:14px;background:#fff5df;color:#29153d;padding:18px;border-radius:20px;overflow-wrap:anywhere}
-article.q{background:#ffafd1}article.off{background:#c9bfd2}article small{color:#59376b}article b{font-size:19px;letter-spacing:-.025em;flex:1}
-article button{background:#ffffff52;color:#2b1545;border-color:#39194a40;font-size:14px;padding:9px 12px}
-dialog{width:min(480px,94%)}dialog::backdrop{background:#160920cf}
-form,label{display:grid;gap:8px}form{gap:16px}input[type=checkbox]{width:22px;min-height:22px;accent-color:#ffdc65}
-#message{position:sticky;top:8px;background:#ffdb69;color:#281341;border-radius:12px;z-index:2;font-weight:bold;white-space:pre-wrap}#message:not(:empty){padding:12px}
-#summary{margin:6px 0 16px}#state{margin-top:12px;color:#ffe2ae}#error{color:#ffb8b8}#pages{justify-content:center}
+article{display:flex;flex-direction:column;gap:14px;background:#f6f6f6;color:#1c1c1c;padding:18px;border-radius:20px;overflow-wrap:anywhere}
+article.q{background:#c2c2c2}article.off{background:#c2c2c2}article small{color:#424242}article b{font-size:19px;letter-spacing:-.025em;flex:1}
+article button{background:#ffffff52;color:#1d1d1d;border-color:#23232340;font-size:14px;padding:9px 12px}
+dialog{width:min(480px,94%)}dialog::backdrop{background:#0d0d0dcf}
+form,label{display:grid;gap:8px}form{gap:16px}input[type=checkbox]{width:22px;min-height:22px;accent-color:#dbdbdb}
+#message{position:sticky;top:8px;background:#dbdbdb;color:#1b1b1b;border-radius:12px;z-index:2;font-weight:bold;white-space:pre-wrap}#message:not(:empty){padding:12px}
+#summary{margin:6px 0 16px}#state{margin-top:12px;color:#e4e4e4}#error{color:#c7c7c7}#pages{justify-content:center}
 @media(max-width:700px){#list{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:span 2}.filters select:last-child{grid-column:span 2}.row{gap:6px}article{padding:14px}nav button{flex:1}}
+
+:root{color-scheme:dark}body{background:#202020;color:#fff;font-family:"Helvetica Neue",Arial,sans-serif}
+article,.gold,.rose{background:white;color:#090909}
+article.q{background:black;color:white;border:1px solid #555}
+article.q small{color:#ccc}article.q button{background:#222;color:white;border-color:#666}
+article.off{opacity:.74;border:1px dashed #999}
+:focus-visible{outline:3px dashed #999;outline-offset:2px}
 </style>
 <main>
 <header><a href="punchline.html">← Punchline!</a><small>Local editor</small></header>
