@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#291448">
+<title>Punchline! · Most Likely To</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 5%,#502265,transparent 670px),#241239;color:#fff9ee;font:16px/1.4 system-ui,sans-serif;min-height:100dvh}
+main{max-width:510px;margin:auto;padding:max(12px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom))}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+button,a,input,select,summary{font:inherit;touch-action:manipulation}
+button,a,summary{cursor:pointer;color:inherit;text-decoration:none;font-weight:750;min-height:46px}
+button,a{display:inline-flex;justify-content:center;align-items:center}
+button,select,input{background:#ffffff10;border:1px solid #ffffff42;color:inherit;border-radius:16px;padding:12px 16px}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.48;cursor:default}
+button.primary{background:#ffdc65;color:#291448;box-shadow:0 4px #d98742;border:none;font-weight:900;font-size:18px;min-height:54px;width:100%}
+.flat{background:none;border:none;padding:0 4px;color:#f4dfff}
+h1,h2,p{margin:0}
+h1{font:1000 clamp(43px,13vw,68px)/1 system-ui;letter-spacing:-.065em;transform:rotate(-4deg);text-shadow:0 5px #ad387b;margin:-15px 0 16px}
+h2{font-size:28px;letter-spacing:-1px;line-height:1.12}
+.hero{text-align:center;margin:8px 0 22px}
+.hero svg{width:158px;height:110px}
+small,.label{font-size:12px;font-weight:850;letter-spacing:1.3px;text-transform:uppercase;color:#ffc3e2}
+.stack{display:grid;gap:12px}
+.panel,details{background:#ffffff0d;border:1px solid #ffffff25;padding:18px;border-radius:24px}
+input{width:100%;min-width:0;font-size:18px;background:#1f0f36;color:white}
+input::placeholder{color:#c4b4ce}
+#code{letter-spacing:3px;text-transform:uppercase;font-weight:800;text-align:center}
+#code::placeholder{font-size:14px;letter-spacing:1px}
+.row>*{flex:1}
+.row button{white-space:nowrap}
+summary{display:flex;align-items:center;justify-content:space-between}
+summary:after{content:'＋'}details[open] summary:after{content:'−'}
+details{padding:4px 16px}details p{padding-bottom:14px}
+header{margin-bottom:14px}header b{font-size:21px;letter-spacing:-1px;transform:rotate(-4deg)}
+nav{font-size:14px}
+.prompt{background:#ff96bf;color:#301439;font-weight:880;font-size:clamp(21px,5.7vw,28px);line-height:1.18;letter-spacing:-.6px;border-radius:22px;padding:20px;box-shadow:0 4px #bc4182;margin-bottom:5px;overflow-wrap:anywhere}
+.prompt em{color:#5c165a;text-decoration:underline;text-decoration-thickness:2px}
+.hand{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:#fff6de;border:none;color:#30193c;box-shadow:0 4px #c8b5c7;text-align:left;justify-content:flex-start;font-size:16px;line-height:1.22;padding:14px;min-height:92px;overflow-wrap:anywhere}
+.card[aria-pressed=true]{background:#ffdf70;box-shadow:0 4px #dc843d;outline:3px solid #ffae63;outline-offset:-3px}
+.dock{position:sticky;bottom:0;background:linear-gradient(transparent,#241239 22%);padding:20px 0 max(14px,env(safe-area-inset-bottom))}
+.big{font-size:46px;letter-spacing:7px;color:#ffdc65;text-align:center;font-weight:950}
+.line{display:flex;align-items:center;gap:8px;min-height:44px;overflow-wrap:anywhere}
+.line strong{margin-right:auto}
+.line button{padding:8px 12px}
+#notice:not(:empty){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:14px 20px;background:white;color:#321240;border-radius:16px;width:min(90%,430px);z-index:5;text-align:center;font-weight:bold}
+progress{width:100%;accent-color:#ffdc65}
+option{color:#251539}
+@media(max-height:715px){.hero svg{height:72px}.hero{margin:0 0 12px}.card{min-height:74px;padding:10px}.stack{gap:10px}}
+</style>
+<main id="app"></main><div id="notice" role="status"></div>
+<script src="cards.js"></script>
+<script>
+'use strict'
+const cards=window.PUNCH_CARDS.filter(c=>c.enabled)
+const groups={prompt:cards.filter(c=>c.type==='prompt'),answer:cards.filter(c=>c.type==='answer')}
+const prompts=groups.prompt.map(c=>c.text),answers=groups.answer.map(c=>c.text)
+const packs=[...new Set(cards.map(c=>c.pack))]
+const uk='UK • v3.0'
+const defaults=()=>new Set([packs.includes(uk)?uk:packs[0]])
+let chosen=defaults(),searchTerm=''
+function version(items){
+ const str=JSON.stringify(items);let n=2166136261
+ for(let i=0;i<str.length;i++)n=Math.imul(n^str.charCodeAt(i),16777619)
+ return (n>>>0).toString(36)
+}
+const deckVersion=version(cards)
+const metadata=new Map(),byPack=new Map()
+for(const type of ['prompt','answer'])groups[type].forEach((c,i)=>{
+ if(!metadata.has(c.pack))metadata.set(c.pack,{category:c.category||'My packs',prompt:[],answer:[]})
+ metadata.get(c.pack)[type].push(i)
+})
+for(const p of packs){
+ const cat=metadata.get(p).category
+ if(!byPack.has(cat))byPack.set(cat,[])
+ byPack.get(cat).push(p)
+}
+function pool(s,type){
+ const seen=new Set(),result=[]
+ for(const p of s.packs){
+  for(const i of metadata.get(p)[type]){
+   const key=groups[type][i].text.trim().replace(/\s+/g,' ').toLowerCase()
+   if(!seen.has(key)){seen.add(key);result.push(i)}
+  }
+ }
+ return result
+}
+function totals(){
+ const s={packs:[...chosen]},q=pool(s,'prompt').length,a=pool(s,'answer').length
+ const minimum=(state?ids(state).length:3)*6
+ return (chosen.size===1?[...chosen][0]:chosen.size+' packs')+' · '+q+' prompts · '+a+' answers'+(!q||a<minimum?' · Add more cards':'')
+}
+function packRows(){
+ let html=''
+ for(const [cat,names] of byPack){
+  const visible=names.filter(p=>(cat+' '+p).toLowerCase().includes(searchTerm.toLowerCase()))
+  if(!visible.length)continue
+  html+='<small>'+esc(cat)+'</small>'
+  for(const p of visible){
+   const m=metadata.get(p)
+   html+=`<label class="line"><input type="checkbox" data-pack="${packs.indexOf(p)}" style="width:22px;min-width:22px;height:22px;accent-color:#ffdc65" ${chosen.has(p)?'checked':''}><strong>${esc(p)}</strong><span style="white-space:nowrap;font-size:13px">${m.prompt.length} Q · ${m.answer.length} A</span></label>`
+  }
+ }
+ return html||'No matching packs'
+}
+function packPicker(){
+ return `<details id="packs"><summary>Choose packs</summary><p style="font-size:14px;margin:6px 0">Mix smaller sets with a main deck. Some packs contain only answers or only prompts. All games are 18+.</p>
+ <div class="row">${btn('clear','Clear')}${btn('uk','+ UK')}${btn('originals','Originals')}</div>
+ <input style="margin:10px 0" id="findpack" type="search" placeholder="Find a pack or category…" value="${esc(searchTerm)}" aria-label="Find pack"><div style="max-height:38dvh;overflow:auto" id="options">${packRows()}</div></details>
+ <div id="totals" style="font-size:14px;color:#ffdc65">${esc(totals())}</div>`
+}
+function picks(s){return prompts[s.prompt].split('___').length-1}
+function sentence(s,fill){
+ const parts=prompts[s.prompt].split('___')
+ return parts.map((part,i)=>{
+  if(i===parts.length-1)return esc(part)
+  const value=fill?.[i]
+  const text=value==null?'':answers[value].trim().replace(/\.$/,'')
+  return esc(part)+(value==null?(parts.length>2?'__'+(i+1)+'__':'_____'):'<em>'+esc(text)+'</em>')
+ }).join('')
+}
+function recordRound(s){
+ try{
+  const stats=JSON.parse(localStorage.getItem('punchStats')||'{}')
+  const round=[s.match,code,s.round].join('-')
+  if(stats.last===round)return
+  stats.last=round
+  for(const [player,indices] of Object.entries(s.plays))for(const index of indices){
+   const id=groups.answer[index].id
+   const row=stats[id]??={played:0,won:0}
+   row.played++;if(player===s.winner)row.won++
+  }
+  localStorage.setItem('punchStats',JSON.stringify(stats))
+ }catch{}
+}
+const keys=o=>Object.keys(o||{}), ids=s=>keys(s.players).sort((a,b)=>s.players[a].seat-s.players[b].seat)
+function shuffle(items){
+ const a=[...items]
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a
+}
+function check(test,message='That round has moved on.'){if(!test)throw Error(message)}
+function join(s,id,name){
+ check(s.version===deckVersion,'This room uses a different deck. Refresh your page or start a new room with the same version.')
+ if(s.players[id])return s
+ check(s.phase==='lobby','This game has started. Ask the host to return to the lobby.')
+ check(ids(s).length<8,'This room is full.')
+ check(!ids(s).some(k=>s.players[k].name.toLowerCase()===name.toLowerCase()),'Someone already has that name.')
+ s.players[id]={name,seat:s.serial++,score:0}
+ return s
+}
+function create(id,name){return join({match:Date.now(),version:deckVersion,phase:'lobby',host:id,serial:0,players:{},goal:5,round:0},id,name)}
+function deal(s,judge){
+ s.round++;s.judge=judge;s.phase='play';s.plays={};delete s.winner;delete s.order
+ if(!s.queue?.length)s.queue=shuffle(pool(s,"prompt")).slice(0,100)
+ s.prompt=s.queue.pop()
+ const people=Object.values(s.players)
+ for(const p of people){
+  p.hand??=[]
+  while(p.hand.length<6){
+   if(!s.deck?.length)s.deck=shuffle(pool(s,"answer")).filter(i=>!people.some(q=>q.hand?.includes(i))).slice(0,1200)
+   p.hand.push(s.deck.pop())
+  }
+ }
+}
+function ready(s){
+ if(s.phase==='play'&&keys(s.plays).length===ids(s).length-1){
+  s.order=shuffle(keys(s.plays));s.phase='judge'
+ }
+}
+function lobby(s){
+ s.phase='lobby'
+ for(const k of ['plays','order','judge','winner','prompt','queue','deck'])delete s[k]
+ for(const p of Object.values(s.players)){p.score=0;delete p.hand}
+}
+function act(s,id,action,value,round){
+ check(s?.players[id],'You are no longer in this room.')
+ const host=id===s.host, list=ids(s), next=list[(list.indexOf(s.judge)+1)%list.length]
+ check(s.round===round||action==='leave')
+ switch(action){
+ case 'start':
+  check(host&&s.phase==='lobby'&&list.length>=3&&[3,5,7].includes(value))
+  s.packs=[...chosen]
+  check(pool(s,'prompt').length&&pool(s,'answer').length>=list.length*6,'Select at least one prompt and six answers per player.')
+  s.goal=value;deal(s,s.host);break
+ case 'play':
+  check(s.phase==='play'&&id!==s.judge&&s.plays?.[id]==null&&Array.isArray(value)&&value.length===picks(s)&&new Set(value).size===value.length&&value.every(i=>s.players[id].hand.includes(i)))
+  s.plays??={};s.plays[id]=value
+  s.players[id].hand=s.players[id].hand.filter(i=>!value.includes(i))
+  ready(s);break
+ case 'pick':
+  check(s.phase==='judge'&&s.judge===id&&s.order.includes(value))
+  s.winner=value;s.phase=++s.players[value].score>=s.goal?'end':'result';break
+ case 'next':
+  check(s.phase==='result'&&(host||id===s.judge||id===s.winner));deal(s,next);break
+ case 'reset':check(host);lobby(s);break
+ case 'remove':
+ case 'leave':{
+  const who=action==='leave'?id:value
+  check(s.players[who]&&(who===id||host))
+  delete s.players[who]
+  if(!ids(s).length)return null
+  if(who===s.host)s.host=ids(s)[0]
+  if(ids(s).length<3||who===s.winner)lobby(s)
+  else if(who===s.judge)deal(s,next)
+  else{if(s.plays)delete s.plays[who];if(s.order)s.order=s.order.filter(k=>k!==who);ready(s)}
+  break}
+ default:throw Error('Unknown action')
+ }
+ return s
+}
+const $=id=>document.getElementById(id),app=$('app')
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const btn=(action,title,style='',disabled=false)=>`<button data-do="${action}" class="${style}" ${disabled?'disabled':''}>${title}</button>`
+const me=localStorage.getItem('punchId')||'p'+Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(36)).join('')
+localStorage.setItem('punchId',me)
+let state,room,stop,practice=false,selected=null,code='',busy=false,timer,goal=5
+function notice(t){$('notice').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',3800)}
+function home(){
+ const invite=new URLSearchParams(location.search).get('room')||''
+ app.innerHTML=`<nav><a href="index.html">← Most Likely To</a><small>18+ · 3–8 players</small></nav>
+ <div class="hero"><svg viewBox="0 0 180 120" aria-hidden="true">
+ <g fill="#ffda65"><path d="M16 41l5 11 12 4-12 4-5 12-4-12-12-4 12-4zM153 4l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/>
+ <g transform="rotate(-9 90 60)"><path d="M33 55Q33 9 91 9T149 55Q149 96 93 96L59 110 64 92Q33 85 33 55" stroke="#291448" stroke-width="5"/>
+ <path d="M57 44l15 5-15 5m67-10-15 5 15 5" fill="none" stroke="#291448" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M67 61Q91 67 115 61C109 94 74 94 67 61" fill="#291448"/><path d="M79 80q10-14 23 0-12 9-23 0" fill="#ff79ad"/></g></g>
+ <path d="M25 22l10 9M16 31l12 5m125 41 12 5m-17 3 8 11" stroke="#ff96bf" stroke-width="5" stroke-linecap="round"/></svg>
+ <h1>Punchline!</h1><p>Fill the blank. Make your mates laugh.</p></div>
+ <div class="stack"><div class="panel stack"><label class="label" for="name">Your name</label><input id="name" maxlength="14" autocomplete="nickname" placeholder="Enter a nickname">
+ ${invite?'':btn('host','Host a game','primary')}
+ <div class="row"><input aria-label="Room code" id="code" maxlength="4" autocapitalize="characters" placeholder="Room code">${btn('join','Join game',invite?'primary':'')}</div>
+ ${invite?btn('host','Host a new game','flat'):''}</div>
+ <div class="panel stack">${packPicker()}${btn('demo','Try these packs in practice →','flat')}</div>
+ <a href="library.html" class="flat">Card library ↗</a>
+ <details><summary>How to play</summary><p>Everyone joins on their own phone. One person reads the pink prompt aloud. Everyone else taps the requested number of answers in reading order. Tap again to undo a choice, then lock in.</p><p>The reader picks a favourite without seeing names. The winner scores a point, then the next person reads. First to the target wins.</p><p>Adult humour. Play with people you trust. Practice uses two computer players who choose at random.</p></details></div>`
+ $('name').value=localStorage.getItem('mlt_name')||'';$('code').value=invite
+}
+function update(s){
+ if(!s?.players?.[me]){exitRoom();notice('You are no longer in the room.');return}
+ if(s.phase!==state?.phase||s.round!==state?.round){selected=null;window.scrollTo(0,0)}
+ state=s;render();if(!practice&&s.host===me&&s.winner)recordRound(s)
+}
+function render(){
+ const s=state,host=s.host===me,judge=s.judge===me,people=ids(s),name=k=>esc(s.players[k].name)
+ const board=[...people].sort((a,b)=>s.players[b].score-s.players[a].score).map(k=>`<div class="line"><strong>${name(k)}${k===me?' (you)':''}</strong><small>${k===s.host?'Host ':''}${k===s.judge?'Judge':''}</small><b>${s.phase==='lobby'?'':s.players[k].score}</b>${host&&k!==me&&!practice?btn('remove-'+s.players[k].seat,'Remove','flat'):''}</div>`).join('')
+ const keepOpen=$('packs')?.open,offset=$('options')?.scrollTop||0
+ let html=`<header><b>Punchline!</b><small>${practice?'Practice':code}</small>${btn('leave',practice?'Exit':'Leave','flat')}</header><div class="stack">`
+ if(s.phase==='lobby'){
+  html+=`<div class="panel" style="text-align:center"><small>Room code</small><div class="big">${code}</div><div class="row">${btn('share','Invite friends')}${btn('copy','Copy link')}</div></div>
+  <h2>Players · ${people.length}/8</h2><div class="panel">${board}</div>`
+  if(host)html+=packPicker()+`<label class="row">Play to<select id="goal">${[3,5,7].map(n=>`<option ${goal===n?'selected':''} value="${n}">${n} points</option>`).join('')}</select></label>${btn('start',people.length>=3?'Start game':'Waiting for '+(3-people.length)+' more','primary',people.length<3)}`
+  else html+='<p>Waiting for the host to start…</p>'
+ }else{
+  const result=['result','end'].includes(s.phase),voted=s.plays?.[me]!=null
+  const fill=result?s.plays[s.winner]:s.phase==='play'?(voted?s.plays[me]:selected):selected==null?null:s.plays[selected]
+  const prompt=sentence(s,fill)
+  const waiting=people.filter(k=>k!==s.judge&&s.plays?.[k]==null)
+  html+=`<small>Round ${s.round} · First to ${s.goal} · You have ${s.players[me].score}</small>`
+  if(result)html+=`<h2>${name(s.winner)} ${s.phase==='end'?'wins the game!':'takes the point!'}</h2>`
+  html+='<small>'+esc(groups.prompt[s.prompt].pack)+' · Pick '+picks(s)+'</small><div class="prompt">'+prompt+'</div>'
+  if(result){
+   html+=board
+   if(s.phase==='result')html+=host||judge||me===s.winner?btn('next','Next round →','primary'):'Waiting for the next round…'
+   else if(host)html+=btn('reset',practice?'Play again':'Back to lobby','primary')
+   else html+='Waiting for the host…'
+  }else{
+   const judging=s.phase==='judge'
+   html+=`<h2>${judge?(judging?'Pick your favourite':'Read it aloud!'):judging?name(s.judge)+' is judging…':voted?'Locked in':picks(s)>1?'Tap '+picks(s)+' in order':'Pick your answer'}</h2>`
+   if(!judging&&(judge||voted))html+=`<progress max="${people.length-1}" value="${keys(s.plays).length}"></progress><p>Waiting for ${waiting.map(name).join(', ')}…</p>`
+   else{
+    const cards=judging?s.order:s.players[me].hand,canPick=!judging||judge
+    if(!judging)html+=`<p>${name(s.judge)} is judging · ${keys(s.plays).length}/${people.length-1} in</p>`
+    html+='<div class="hand">'+cards.map((k,i)=>`<${canPick?'button data-do="card-'+i+'" aria-pressed="'+(judging?selected===k:!!selected?.includes(k))+'"':'div'} class="card"><span>${judging?s.plays[k].map((v,n)=>(picks(s)>1?(n+1)+'. ':'')+esc(answers[v])).join('<br>'):(selected?.includes(k)?(selected.indexOf(k)+1)+'. ':'')+esc(answers[k])}</span></${canPick?'button':'div'}>`).join('')+'</div>'
+    if(canPick)html+='<div class="dock">'+btn(judging?'pick':'play',judging?'Award point':'Lock in · '+(selected?.length||0)+'/'+picks(s),'primary',judging?selected==null:selected?.length!==picks(s))+'</div>'
+   }
+   html+='<details '+($('board')?.open?'open':'')+' id="board"><summary>Scores & players</summary>'+board+'</details>'
+  }
+  if(host&&!practice)html+=btn('reset','Restart in lobby','flat')
+ }
+ app.innerHTML=html+'</div>';if(keepOpen&&$('packs')){$('packs').open=true;$('options').scrollTop=offset}
+}
+function demo(){
+ const trial={packs:[...chosen]}
+ check(pool(trial,'prompt').length&&pool(trial,'answer').length>=18,'Select packs with at least one prompt and 18 unique answers for practice.')
+ practice=true
+ let s=create(me,'You');join(s,'bot1','Sam');join(s,'bot2','Lou')
+ act(s,me,'start',3,0);s.judge='bot1';simulate(s)
+}
+function simulate(s){
+ for(const id of ['bot1','bot2']){
+  if(s.phase==='play'&&s.judge!==id&&s.plays?.[id]==null)act(s,id,'play',shuffle(s.players[id].hand).slice(0,picks(s)),s.round)
+ }
+ update(s)
+ if(s.phase==='judge'&&s.judge!==me)setTimeout(()=>{
+  if(state===s&&practice)update(act(structuredClone(s),s.judge,'pick',shuffle(s.order)[0],s.round))
+ },1800)
+}
+function exitRoom(){
+ if(!practice)localStorage.removeItem('punchRoom')
+ stop?.();stop=null;practice=false;state=null;selected=null
+ if(location.protocol.startsWith('http'))try{history.replaceState(null,'',location.pathname)}catch{}
+ home()
+}
+const database='https://most-likely-to-6d930-default-rtdb.europe-west1.firebasedatabase.app/'
+async function request(url,options={}){
+ const controller=new AbortController()
+ const timeout=setTimeout(()=>controller.abort(),10000)
+ try{
+  const response=await fetch(url,{cache:'no-store',signal:controller.signal,...options})
+  if(response.status===412)return {conflict:true}
+  check(![401,403].includes(response.status),'Firebase denied room access. Check the database rules for Punchline rooms.')
+  check(response.ok,'Firebase returned '+response.status+'. Please retry.')
+  return {data:await response.json(),tag:response.headers.get('etag')}
+ }catch(e){
+  if(e.name==='AbortError'||e instanceof TypeError)throw Error('Cannot reach Firebase. Open in Safari or Chrome with internet access, outside the preview.')
+  throw e
+ }finally{clearTimeout(timeout)}
+}
+async function transact(url,change){
+ for(let i=0;i<9;i++){
+  const {data,tag}=await request(url,{headers:{'X-Firebase-ETag':'true'}})
+  check(tag,'The network hid the room version. Try a different browser or network.')
+  const next=change(data)
+  const saved=await request(url,{method:'PUT',headers:{'If-Match':tag,'Content-Type':'application/json'},body:JSON.stringify(next)})
+  if(!saved.conflict)return saved.data
+  await new Promise(resolve=>setTimeout(resolve,40+Math.random()*160))
+ }
+ throw Error('Several people played at once. Please try again.')
+}
+let revision=0
+function watch(url){
+ let ended=false,handle,failed=false
+ async function poll(){
+  if(ended)return
+  const before=revision
+  try{
+   if(!busy&&!document.hidden){
+    const {data}=await request(url)
+    if(!ended&&!busy&&revision===before){
+     failed=false
+     if(JSON.stringify(state)!==JSON.stringify(data))update(data)
+    }
+   }
+  }catch(e){if(!ended&&!failed){notice(e.message);failed=true}}
+  if(!ended)handle=setTimeout(poll,failed?4000:1250)
+ }
+ handle=setTimeout(poll,1000)
+ return ()=>{ended=true;clearTimeout(handle)}
+}
+async function connect(host){
+ const name=$('name').value.trim()
+ check(name,'Enter your name first.')
+ code=$('code').value.trim().toUpperCase()
+ check(host||/^[A-Z]{4}$/.test(code),'Enter a four-letter code.')
+ localStorage.setItem('mlt_name',name)
+ if(host)searchTerm=''
+ if(host)code=Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[n%24]).join('')
+ room=database+'rooms/punch4-'+code+'.json'
+ const current=await transact(room,s=>{
+  if(host){check(!s,'Code taken, try again.');return create(me,name)}
+  check(s,'No Punchline room with that code.')
+  return join(s,me,name)
+ })
+ localStorage.setItem('punchRoom',code)
+ if(location.protocol.startsWith('http'))try{history.replaceState(null,'','?room='+code)}catch{}
+ update(current)
+ stop=watch(room)
+}
+app.oninput=e=>{if(e.target.id==='findpack'){searchTerm=e.target.value;$('options').innerHTML=packRows()}}
+app.onchange=e=>{if(e.target.dataset.pack!=null){const pack=packs[+e.target.dataset.pack];if(e.target.checked)chosen.add(pack);else chosen.delete(pack);$('totals').textContent=totals();return;}if(e.target.id==='goal')goal=+e.target.value}
+app.onclick=async e=>{
+ const b=e.target.closest('[data-do]')
+ if(!b||busy)return
+ let [action,n]=b.dataset.do.split('-')
+ busy=true
+ try{
+  if(['clear','uk','originals'].includes(action)){
+   if(action==='clear')chosen.clear()
+   if(action==='uk'&&packs.includes(uk))chosen.add(uk)
+   if(action==='originals')chosen=new Set(byPack.get('Punchline originals')||[])
+   searchTerm='';$('findpack').value='';$('options').innerHTML=packRows();$('totals').textContent=totals();return
+  }
+  if(action==='demo')return demo()
+  if(action==='join'||action==='host'){
+   b.textContent='Connecting…'
+   try{await connect(action==='host')}finally{b.textContent=action==='join'?'Join game':'Host a game'}
+   return
+  }
+  if(action==='copy'||action==='share'){
+   if(!location.protocol.startsWith('http'))return notice('Open this same game file on each phone and enter code '+code)
+   if(action==='share'&&navigator.share)return await navigator.share({title:'Punchline!',text:'Join my game · '+code,url:location.href})
+   await navigator.clipboard.writeText(location.href);return notice('Invite link copied')
+  }
+  if(action==='card'){
+   if(state.phase==='judge')selected=state.order[+n]
+   else{
+    const i=state.players[me].hand[+n]
+    selected??=[]
+    if(selected.includes(i))selected=selected.filter(v=>v!==i)
+    else if(selected.length<picks(state))selected.push(i)
+    else if(picks(state)===1)selected=[i]
+    else return notice('Tap a selected answer to remove it first.')
+   }
+   render();return
+  }
+  if(action==='leave'&&practice)return exitRoom()
+  if(action==='reset'&&practice)return demo()
+  const value=action==='start'?goal:action==='remove'?ids(state).find(k=>state.players[k].seat===+n):selected
+  if(action==='remove'&&!confirm('Remove '+state.players[value].name+'? Losing the judge skips the round. Fewer than three players or removing the winner resets scores.'))return
+  if(action==='reset'&&state.phase!=='end'&&!confirm('Return everyone to the lobby and clear scores?'))return
+  if(action==='leave'&&!confirm('Leave the game? You can rejoin in the lobby.'))return
+  const round=state.round
+  const change=s=>act(s,me,action,value,round)
+  if(practice)return simulate(change(structuredClone(state)))
+  const saved=await transact(room,change)
+  revision++
+  if(action==='leave'&&state)exitRoom()
+  else update(saved)
+ }catch(err){if(err.name!=='AbortError')notice(err.message)}
+ finally{busy=false}
+}
+home()
+if($('code').value&&$('code').value===localStorage.getItem('punchRoom')&&$('name').value){
+ document.querySelector('[data-do="join"]').click()
+}
+</script>
+</html>
