@@ -110,6 +110,12 @@ input,select,option{background:#161616;color:white}
 .answer{background:#fff;color:black}
 .dots .past{background:#888}
 :focus-visible{outline:3px dashed #aaa;outline-offset:2px}
+
+.join .volume{display:flex;gap:12px;align-items:center;font-size:.88em}
+.join #volume{min-width:64px;flex:1;width:auto;padding:0;margin:0;accent-color:white;cursor:pointer}
+#level{font-variant-numeric:tabular-nums;min-width:4ch;text-align:right}
+.actions{flex-shrink:0}
+@media(max-width:740px){footer{flex-direction:column;gap:5px}.actions{max-width:100%;flex-wrap:wrap;justify-content:center}#hint{text-align:center}.actions button{min-height:32px;padding:.45em}}
 </style>
 <body>
 <main id="landing">
@@ -120,14 +126,15 @@ input,select,option{background:#161616;color:white}
  <label>Room code<input required id="entry" minlength="4" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
  <button type="submit" class="primary">Show this room →</button>
  <button type="button" id="tryDemo">Preview a game</button>
- <p id="problem" role="alert" hidden></p>
+ <label class="volume">TV volume <input id="volume" type="range" value="65" min="0" max="100" step="5"><output id="level" for="volume">65%</output></label>
+ <p id="problem"  role="alert" hidden></p>
  <details><summary>Using Apple TV?</summary><p>Connect this Mac or iPad and Apple TV to the same Wi-Fi network. In Control Centre, choose Screen Mirroring and select your Apple TV. Keep this tab in front. Use a separate phone for your hand.</p></details>
  <p>This screen only watches. No player slot or login needed.</p></form>
 </main>
 <div id="show" hidden>
 <header><div class="logo">Punchline!</div><div class="right"><small id="tag">Live</small><b id="time" hidden></b><b id="roomKey"></b></div></header>
 <main id="stage" aria-live="polite"></main>
-<footer><span id="hint"></span><div class="actions"><button id="step" hidden>Next scene</button><button id="full">Full screen</button><button id="quit">Disconnect</button></div></footer>
+<footer><span id="hint"></span><div class="actions"><button id="sound">Enable sound</button><button id="step" hidden>Next scene</button><button id="full">Full screen</button><button id="quit">Disconnect</button></div></footer>
 </div>
 <script src="cards.js"></script>
 <script>
@@ -235,7 +242,7 @@ function spectator(room){
   name:safeName(p.name),seat:p.seat,score:p.score||0,host:room.host===id,judge:room.judge===id,
   away:!!p.away,queued:!!p.queued,skipped:!!room.skipped?.[id],locked:!!room.plays?.[id]
  })).sort((a,b)=>a.seat-b.seat)
- const out={phase,players,round:room.round,judge:safeName(judge?.name),host:safeName(room.players[room.host]?.name),deadline:room.deadline||0,freeze:room.frozen||0,
+ const out={phase,turn:room.turn,players,round:room.round,judge:safeName(judge?.name),host:safeName(room.players[room.host]?.name),deadline:room.deadline||0,freeze:room.frozen||0,
   target:room.rules?target(room):'',prompt:prompts[room.prompt]||'',total:Object.keys(room.plays||{}).length}
  if(phase==='reveal'){out.shown=room.shown||0;out.cursor=room.cursor;out.picks=out.shown>0?room.choices?.[room.cursor]||[]:[]}
  if(phase==='judge')out.choices=room.choices
@@ -285,7 +292,7 @@ function boardFor(s,stamp){
  if(phase==='judge'){
   const count=s.choices.length,cols=count>4?3:2
   const choices=s.choices.map((items,i)=>`<section class="answer"><b>${i+1}</b><div class="text" data-fit>${items.map(k=>esc(answers[k])).join('<br>')}</div></section>`).join('')
-  return [`<div class="compare"><small>${label} · ${judge} is choosing</small><div class="titleFit"><h2 data-fit>${pickText(s.prompt)}</h2></div><div class="questions" style="--n:${count};--cols:${cols};--rows:${Math.ceil(count/cols)}">${choices}</div></div>`,targetLabel,true]
+  return [`<div class="compare"><small>${label} · ${s.deadline&&stamp>=s.deadline?'Time’s up':judge+' is choosing'}</small><div class="titleFit"><h2 data-fit>${pickText(s.prompt)}</h2></div><div class="questions" style="--n:${count};--cols:${cols};--rows:${Math.ceil(count/cols)}">${choices}</div></div>`,targetLabel,true]
  }
  if(phase==='result'||phase==='end'){
   // Before the author reveal, omit names and standings so the new score cannot give it away.
@@ -317,9 +324,99 @@ function fit(){
   }
  }
 }
+// Playback lives entirely on this display. Only a user gesture can start audio.
+let ctx,master,noise,enabled=true,previousCue=null
+const voices=new Set()
+function cutAudio(){
+ for(const v of voices){try{v.stop()}catch{}}
+ voices.clear()
+}
+function soundLabel(){
+ const on=enabled&&ctx?.state==='running'&&Number($('volume').value)>0
+ $('sound').textContent=on?'Mute':'Enable sound'
+ $('sound').setAttribute?.('aria-label',on?'Mute TV sounds':'Enable TV sounds')
+}
+function volumeChanged(){
+ const level=Number($('volume').value)
+ $('level').textContent=level+'%'
+ if(master)master.gain.value=level/100
+ soundLabel()
+}
+function activateSound(){
+ if(!enabled)return
+ try{
+  if(!ctx){
+   const Audio=window.AudioContext||window.webkitAudioContext
+   if(!Audio){$('sound').hidden=true;return}
+   ctx=new Audio()
+   master=ctx.createGain();master.connect(ctx.destination);volumeChanged()
+   noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.16),ctx.sampleRate)
+   const samples=noise.getChannelData(0)
+   for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+   ctx.onstatechange=soundLabel
+  }
+  if(ctx.state!=='running')ctx.resume().then(soundLabel,soundLabel)
+ }catch{enabled=false}
+ soundLabel()
+}
+function effect(name,urgent=false){
+ if(!enabled||ctx?.state!=='running'||document.hidden||$('show').hidden||failure)return
+ try{
+  const t=ctx.currentTime
+  const bell=name==='bell',flip=name==='flip'
+  const duration=bell ? .85 : flip ? .125 : .047
+  const env=ctx.createGain(),v=bell?ctx.createOscillator():ctx.createBufferSource()
+  if(bell){
+   // A single resonant strike, with a short pitch transient.
+   v.frequency.setValueAtTime(1450,t);v.frequency.exponentialRampToValueAtTime(1190,t+.018)
+   v.connect(env)
+  }else{
+   v.buffer=noise
+   const filter=ctx.createBiquadFilter()
+   filter.type='bandpass';filter.Q.value=flip?1.1:3
+   filter.frequency.setValueAtTime(flip?900:urgent?2950:2400,t)
+   filter.frequency.exponentialRampToValueAtTime(flip?4600:1450,t+duration)
+   v.connect(filter);filter.connect(env)
+  }
+  env.gain.setValueAtTime(0,t)
+  env.gain.linearRampToValueAtTime(bell ? .31 : flip ? .42 : urgent ? 1.35 : .9,t+(flip ? .038 : .002))
+  env.gain.exponentialRampToValueAtTime(.0001,t+duration)
+  env.connect(master);voices.add(v);v.onended=()=>voices.delete(v)
+  v.start(t);v.stop(t+duration+.01)
+ }catch{cutAudio();enabled=false;soundLabel()}
+}
+$('volume').oninput=volumeChanged
+$('sound').onclick=()=>{
+ if(enabled&&ctx?.state==='running'&&Number($('volume').value)>0){enabled=false;cutAudio();soundLabel()}
+ else{if(!Number($('volume').value))$('volume').value=65;volumeChanged();enabled=true;activateSound()}
+}
+function silence(){cutAudio();previousCue=null}
+function cues(s,stamp){
+ if(failure||document.hidden||s.freeze){if(previousCue)silence();return}
+ const prev=previousCue
+ const timed=s.deadline&&(s.phase==='play'||s.phase==='judge')
+ const left=timed?Math.max(0,Math.ceil((s.deadline-stamp)/1000)):null
+ const same=prev&&prev.turn===s.turn&&prev.phase===s.phase&&prev.deadline===s.deadline
+ const current={turn:s.turn,phase:s.phase,deadline:s.deadline,shown:s.shown,left,stamp}
+ previousCue=current
+ if(!prev||stamp-prev.stamp>2200)return
+ if(s.phase==='reveal'&&s.shown>0&&(!same||s.shown>prev.shown))effect('flip')
+ if(!same){
+  // A timeout can move the room into opening before the next display frame.
+  if(prev.turn===s.turn&&prev.phase==='play'&&prev.left===1&&stamp>=prev.deadline&&['opening','reveal','judge'].includes(s.phase))effect('bell')
+  return
+ }
+ if(!timed)return
+ current.left=Math.min(prev.left,left)
+ if(left>=prev.left||left>10)return
+ if(left===0)effect('bell')
+ else effect('tick',left<=3)
+}
+
 function paint(force=false){
  if(!screenData)return
  const stamp=time(),s=screenData
+ cues(s,stamp)
  const clock=$('time')
  clock.hidden=!s.deadline
  if(s.deadline){
@@ -353,6 +450,7 @@ function present(){
  }).catch(()=>{})
 }
 function stopWatching(msg=''){
+ silence()
  key='';demo=false;requestId++;controller?.abort();clearTimeout(job);screenData=null;latest='';cachedQR='';offset=0;failure=0
  $('show').hidden=true;$('landing').hidden=false;$('stage').innerHTML=''
  $('connectForm').querySelector('button').disabled=false
@@ -376,7 +474,10 @@ async function refresh(){
   if(token!==requestId)return
   if(!room)return stopWatching('Room closed or not found. Check your four-letter code.')
   const d=Date.parse(res.headers.get('date'))
-  if(Number.isFinite(d))offset=d-Date.now()
+  if(Number.isFinite(d)){
+   const drift=d-Date.now()
+   if(!screenData||Math.abs(drift-offset)>1500)offset=drift
+  }
   let view
   try{view=spectator(room)}catch(e){return stopWatching(e.message)}
   if($('show').hidden)present()
@@ -386,7 +487,7 @@ async function refresh(){
  }catch(e){
   if(token!==requestId)return
   if(!screenData)return stopWatching('Could not reach the room. Check the connection and retry.')
-  statusTV('Reconnecting',true);failure++;queue(Math.min(10000,1000*2**failure))
+  silence();statusTV('Reconnecting',true);failure++;queue(Math.min(10000,1000*2**failure))
  }finally{clearTimeout(timeout)}
 }
 function watch(code){
@@ -405,7 +506,7 @@ function sample(){
  const players=['Rae','Sam','Lou','Alex','Jo','Kit'].map((name,i)=>({name,seat:i,score:[2,3,1,2,4,1][i],judge:i===1,host:!i,locked:i===0||i===2||i===5}))
  const ids=['a traffic cone full of prosecco','a suspiciously warm cucumber','a feral bridesmaid','a handwritten apology from the DJ','a group discount on vasectomies'].map((t,i)=>answers.includes(t)?answers.indexOf(t):i%answers.length)
  const s={players,round:14,host:'Rae',judge:'Sam',total:5,target:'First to 5',prompt:'The wedding was going brilliantly until the best man brought out ___.',phase:'lobby'}
- if(scene===1)Object.assign(s,{phase:'play',total:3,deadline:Date.now()+22000})
+ if(scene===1)Object.assign(s,{phase:'play',total:3,deadline:time()+11000})
  if(scene>=2&&scene<=6)Object.assign(s,{phase:'reveal',shown:scene-1,cursor:scene-2,picks:[ids[scene-2]]})
  if(scene===7)Object.assign(s,{phase:'judge',choices:ids.map(i=>[i])})
  if(scene===8){players[4].score=5;Object.assign(s,{phase:'result',seat:4,winner:'Jo',picks:[ids[0]],until:time()+2000})}
@@ -413,9 +514,9 @@ function sample(){
  updateScreen(s)
  queueDemo()
 }
-function queueDemo(){clearTimeout(job);job=setTimeout(()=>{if(demo&&!$('show').hidden){scene=(scene+1)%10;sample()}},scene===8?6800:5200)}
-$('connectForm').onsubmit=e=>{e.preventDefault();watch($('entry').value.trim().toUpperCase())}
-$('tryDemo').onclick=()=>{stopWatching();key='DEMO';demo=true;scene=0;present();statusTV('Preview');sample()}
+function queueDemo(){clearTimeout(job);job=setTimeout(()=>{if(demo&&!$('show').hidden){scene=(scene+1)%10;sample()}},scene===1?12400:scene===8?6800:5200)}
+$('connectForm').onsubmit=e=>{e.preventDefault();activateSound();watch($('entry').value.trim().toUpperCase())}
+$('tryDemo').onclick=()=>{stopWatching();activateSound();key='DEMO';demo=true;scene=0;present();statusTV('Preview');sample()}
 $('step').onclick=()=>{scene=(scene+1)%10;sample()}
 $('quit').onclick=()=>stopWatching()
 $('full').onclick=async()=>{
@@ -431,9 +532,10 @@ document.addEventListener('webkitfullscreenchange',fullLabel)
 window.addEventListener('resize',()=>requestAnimationFrame(fit))
 window.addEventListener('online',()=>{if(screenData&&!demo)queue(10)})
 document.addEventListener('visibilitychange',()=>{
- if(!screenData||document.hidden)return
+ if(document.hidden){silence();return}
+ if(!screenData)return
  present();if(!demo)queue(10)
 })
-setInterval(()=>{if(screenData&&!document.hidden)paint()},250)
+setInterval(()=>{if(screenData&&!document.hidden)paint()},100)
 if(/^#[a-z]{4}$/i.test(location.hash))watch(location.hash.slice(1).toUpperCase())
 </script></body></html>
