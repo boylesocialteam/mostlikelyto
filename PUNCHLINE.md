@@ -1,25 +1,60 @@
-# Punchline v4 • 18+
+# Punchline V5.3 • Phases 1–6 and 8 • 18+
 
-## What to open
+## Preview or install
 
-Open punchline.html in a browser with the other files beside it. Choose packs on the start screen and try a practice match with two random computer players. For multiplayer use the hosted site, invite friends with a link or four-letter code, and confirm the packs in the host lobby. UK v3.0 is the default. Clear removes all selections, + UK adds the British main deck, and Originals selects the six earlier Punchline packs.
+For a quick look, open the standalone HTML in a current browser and choose Play a practice game. The standalone copy embeds all 125 packs. Practice runs without a network connection with two random computer players. Host and Join require a connection to the configured Firebase project.
 
-Tap answers in reading order. Tap again to deselect. For two or three blanks, the numbers indicate where each response goes. Lock in once all blanks are filled. The judge sees the answers grouped together and awards one point to the winning combination. Punchline keeps a six-card hand. It does not implement special draw rules or other tabletop mechanics. The first player to 3, 5 or 7 wins.
+For the complete website, keep these files together and serve over HTTPS. The homepage still offers Most Likely To. If upgrading from V5.2, replace punchline.html and add tv.html alongside your current cards.js. Keep any customised decks. The full ZIP includes the original game and the unchanged V5.2 deck. Refresh all browsers after uploading. Both versions use the same room format. Standalone copies have their own embedded deck.
 
-Each selection needs at least one prompt and six unique answers per player. Some sets supply only one kind of card. For a small pack, add a main edition or combine several small packs. Matching wording across packs is dealt once per shuffle. A mix is drawn from the combined pool, so a large pack contributes more cards. Selecting family-labelled sets does not filter the rest of the library. All library content is available to anyone with access to the files, including adult and potentially offensive material.
+## Optional TV display
+
+1. Host a normal online room on a phone. Everyone plays and judges on their own phone. Practice is local to one browser.
+2. On a separate Mac or iPad, open Punchline and choose TV display. Enter the four-letter code. You can connect mid-game. Preview a game runs locally without joining any room.
+3. For Apple TV, connect both devices to the same Wi-Fi. On the Mac or iPad choose Control Centre → Screen Mirroring → your Apple TV. Use landscape orientation, keep the display tab visible and silence notifications. Mirroring shares the device screen, so keep private hands on separate phones.
+4. The hosted lobby shows a QR code for joining by phone when the link fits. For the standalone TV or long URLs, use the room code. Disconnect or close the display whenever you like.
+
+The phone page never polls for a display. Only a connected display reads the room, using the existing Firebase permissions. Each display adds reads while connected. The TV receives the room record, including encrypted packets, and renders public game information. It has no player keys, sends no moves and cannot hold up play. Keep room codes within your group. Rapid flips may pass between refreshes. Let each answer land before tapping again.
+
+## Phase 8 checks
+
+The pack menu builds its list when opened. The hand stays in place as other players submit, and hidden tabs suspend polling. The TV simulation checked preview, connection, lost network, anonymous reveals, winner timing, final results and read-only requests. Browser layout, live Firebase and physical AirPlay still need a device check. On the deployed site, scan the QR, check long three-card answers from across the room, close the TV mid-round and finish on phones.
+
+## Play
+
+Use one browser profile per player. Share the room link or enter the room code. Hosts can open Game settings and Choose packs before hosting or in the lobby. The UK deck is the default. Choose Save settings & packs to remember the setup in this browser. The same options work in practice. Tap the score in the top right for standings and host controls.
+
+## Game settings
+
+Classic starts with ten cards each, first to seven, rotating judges and individual reveals. Quick uses eight cards, first to three, a 30-second answer timer and simultaneous reveals with Pick 3 off. Party runs ten rounds with a 60-second answer clock and the winner judging next. Marathon uses twelve cards and a fifteen-point target. Presets can be customised.
+
+Choose 1–99 points or rounds, or endless play. Select 6, 8, 10 or 12 cards. A group needs at least one eligible prompt and enough unique answers for every seat. Combine small packs with a main edition. Switch off Pick 2 or Pick 3, prevent late joining, hide losing authors, or disable changes to submitted answers. The winning player is always announced.
+
+## Reveals and scoring
+
+Pick cards in reading order. Drag numbered slots to reorder or tap to move one first. Tap a long prompt for the full text. After locking in, Change my answer is available until submissions close if enabled. The judge reveals one anonymous combination at a time. The numbered controls revisit combinations on all phones. Everyone else can review previous reveals independently. The judge compares the completed sentences and awards one point. A short suspense screen shows the winning answer, then the player and updated scores. Each phone reads the same room state, with timing differences possible over slower connections.
+
+The score menu includes standings, personal stats and winning combinations for the current match. Final standings use equal ranks for tied scores. Awards use shortest average submission time, longest winning streak, highest win rate and rounds judged. Statistics include scored rounds only. Rematching resets scores and match history while keeping the group, settings and packs.
+
+## Host tools
+
+Open the score menu to pause, extend a timer by 30 seconds, skip a prompt, restart or end early. Open a player's name to transfer hosting, change the judge, skip a pending player or release a seat. Changing judge or skipping a prompt redeals the unscored round and preserves points. A skip must leave two possible submissions. With an answer timer, two or more submitted answers advance when time expires. If fewer are in, extend or skip. Judging time begins on the comparison screen. An expired judge timer waits for the host to extend or skip and never awards a random point.
+
+On portrait phones, scroll the two-column hand. Tap the pink prompt for the full sentence. Tap cards to preview, tap again to remove, and drag numbered slots to change order or tap a slot to move it first. Lock In commits the cards. A fresh hand is dealt on roster changes that require new cards or when too few replacements remain. The player menu opens scores, seat controls and optional haptics on supported devices. Reduced motion follows system preferences.
+
+## Room behaviour
+
+The existing Firebase REST connection uses separate rooms/punch52-CODE records, conditional writes and retries. Card text remains in cards.js. Shared state contains player names, points, public keys, pack names, card indexes and sealed packets. Hands are encrypted for the player's browser. Each submitted combination is sealed for the judge and its author before judging. The judge's browser decrypts entries as they are revealed, or together in simultaneous mode. The game reveals shuffled combinations and the winner. The dealing browser can see the initial deal, and a judge's browser can associate submissions with authors. Room access and writes depend on your Firebase rules. Use trusted groups. This is not an authenticated anti-cheat system.
+
+Use the same browser, origin and stored browser data to resume. An unfinished choice is kept in session storage for that tab. Reloading or returning triggers a reconnect. A browser with no check-in for 45 seconds can be marked away by another active player. Hosting passes to an available seat. Returning players and new arrivals normally join on the next deal. When a judge or locked-in player drops during a live round, that round may be redealt without changing scores. Fewer than three active players pauses play when needed. Use Resume once three are back. A settled result survives exits. Leave gives up your own seat. The last explicit departure deletes the room. After six hours without activity the app treats the room as expired and the code can be reused. This is not scheduled database deletion.
+
+## Verification
+
+Local code simulations, including 48 matches and a four-client mock room, covered three to eight seats, the full pack catalogue (small sets paired with UK), encrypted hand separation, multi-answer ordering, stale turns, rematches, concurrent writes, late joins, host migration, network interruption and page reload. Before a group session, verify the deployed site on three actual phones. Test one match, refresh after submitting, lock the host phone for a minute and confirm another player can continue. Check the shortest screen in portrait and the full-prompt view. No live database changes were made during development.
 
 ## Source and counts
+
 
 The supplied A Different CAH spreadsheet.xlsx provides 119 pack selections alongside six existing Punchline packs. pack-index.csv shows each set, including its number of multi-answer prompts. The site has 2,796 prompt entries and 13,898 answer entries across packs. Shared wording occurs in multiple sets. Counting once per type after folding case and spacing gives 12,159 distinct playable cards including originals.
 
 Main editions use the marked UK, US and Canadian v3.0 columns and Australian and international v2.4 columns. Other main-deck rows are grouped separately. Themed packs and expansions combine the versions listed under each heading. Three unlabelled prompts were recovered from adjoining prompt rows. Blank runs were standardised to ___ and open questions received a trailing blank. Pick instructions are represented by the number of blanks. Empty cells, image placeholders, questions dependent on a missing picture, non-card notes, line scales, story sheets and alternative game mechanics were excluded. Some surviving text may still depend on context. Wording and variants follow the uploaded workbook rather than a separately verified retail edition.
 
-## Install and update
-
-For an existing v3 project, back up the current site and any custom drafts. Replace punchline.html, cards.js, library.html, library.js and import.js together. Keep your existing index.html if it already links to Punchline. The included homepage links both games. Deployment is manual. Finish previous matches before updating and refresh all phones after deployment.
-
-Use Card library to search, edit, flag, disable or add cards. Choose a pack and Save pack CSV to export it alone. All packs exports the whole CSV. CSV and Excel imports add rows using type, pack and text in the first row. Optional fields are category, enabled and flag. Prompts take one to three ___ blanks. The supplied multi-sheet source is already converted. Use the flat exported CSV format for future imports.
-
-Drafts stay local to the browser. Export cards.js to publish changes, replace the existing file of that name, and redeploy. Only people with website publishing access can update the live game. Back up drafts with Export cards.js before clearing browser data. Disabling a card does not remove its text from the download. Review flags include local host results for answers played five or more times without winning.
-
-The existing Firebase database is used for multiplayer rooms under rooms/punch4-CODE. The card text is stored in cards.js, outside Firebase. Game records contain player names, pack names, card indexes and scores. The interface conceals submissions during judging, but room data is visible to anyone with database access. Use with trusted groups. Choose Leave to release a seat and pass hosting. Closing the tab holds a seat for reconnecting. The last person leaving deletes the room.
