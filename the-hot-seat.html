@@ -1,0 +1,926 @@
+<!doctype html><html lang="en-GB">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#360e20"><title>The Hot Seat</title>
+<style>
+:root{--ink:#1d1d1d;--paper:#f9f9f9;--pink:#b5b5b5;--gold:#d9d9d9;--mint:#d4d4d4;--dim:#c5c5c5;--line:#ffffff25;--top:max(env(safe-area-inset-top),10px);--bottom:max(env(safe-area-inset-bottom),12px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.36 ui-rounded,"Avenir Next",system-ui,sans-serif;background:radial-gradient(ellipse at 58% -12%,#3e3e3e,transparent 65%),#191919;color:var(--paper);min-height:100dvh}
+main{margin:auto;max-width:540px;padding:var(--top) 16px var(--bottom)}
+button,a,input,select,summary{font:inherit;touch-action:manipulation}
+button,a,summary{display:flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;color:inherit;font-weight:780;cursor:pointer}
+button,input,select{background:#ffffff0d;border:1px solid var(--line);color:inherit;border-radius:15px;padding:11px 14px;min-width:0}
+button:active{transform:translateY(2px)}button:disabled{opacity:.49;cursor:default}
+button{transition:transform .14s,background .15s}
+button.primary{min-height:51px;background:var(--gold);color:var(--ink);font-weight:900;box-shadow:0 4px 0 #8c8c8c;border:0;font-size:17px;margin-bottom:4px;width:100%}
+input{width:100%;background:#191919;font-size:17px}input::placeholder{color:#b1b1b1}input[type=checkbox]{accent-color:var(--gold)}option{color:var(--ink)}
+h1,h2,p{margin:0}h2{font-size:25px;line-height:1.15;letter-spacing:-.9px}
+nav,header,.row,.line,.between{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.row>*{flex:1}.line{min-height:46px;overflow-wrap:anywhere}.line strong{flex:1}.line+.line{border-top:1px solid #ffffff10}
+small,.label{font-size:11px;letter-spacing:1.25px;text-transform:uppercase;font-weight:850;color:#dedede}
+.muted,nav{font-size:14px;color:var(--dim)}
+.flat{border:0;background:none;padding:4px;color:var(--dim);font-size:14px}
+.panel,details{background:linear-gradient(125deg,#ffffff0e,#ffffff05);border:1px solid var(--line);border-radius:22px;padding:17px}
+.stack{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+details{padding:6px 15px}details p{margin:6px 0 12px;font-size:15px;color:var(--dim)}
+summary{justify-content:space-between}summary:after{content:'＋'}details[open] summary:after{content:'−'}
+.hero{text-align:center;padding:8px 0 24px}
+.hero svg{height:clamp(90px,17dvh,152px);display:block;margin:0 auto}
+h1,.brand{font-weight:1000;letter-spacing:-.075em;line-height:1;transform:rotate(-4deg);text-shadow:0 4px #4f4f4f}
+h1{font-size:clamp(50px,15.5vw,76px);margin:-9px 0 17px}
+.brand{font-size:24px;text-shadow:0 2px #525252}
+.hero p{color:#e8e8e8;font-size:16px;font-weight:600}
+#code{font-weight:850;letter-spacing:3px;text-align:center;text-transform:uppercase}
+#code::placeholder{font-size:13px;letter-spacing:1px}
+#options small{display:block;margin-top:14px;color:var(--pink)}
+#options .line{font-size:14px;padding-block:4px}
+#totals{font-size:13px!important;text-align:center}
+.banner{background:var(--pink);color:var(--ink);padding:18px;border-radius:24px;text-align:center}
+.banner small{color:var(--ink)}.big{font-weight:1000;font-size:52px;letter-spacing:.13em;margin:0 0 6px}
+.banner button{background:var(--ink);color:white;border:0}
+.face{height:36px;width:36px;flex-shrink:0;display:inline-block;vertical-align:middle;transform:rotate(-5deg)}
+header{min-height:48px}
+.pill{border-radius:50px;padding:4px 12px 4px 5px;font-size:14px;gap:7px;background:#ffffff12}
+.pill .face{width:32px;height:32px}
+.live,.away{font-size:12px;color:var(--mint);font-weight:750}.away{color:var(--gold)}
+body.playing{overflow:hidden}
+.playing main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:10px;height:100vh;height:100dvh;overflow:hidden}
+.prompt{background:linear-gradient(120deg,#c2c2c2,#adadad);color:var(--ink);border:0;border-radius:22px;box-shadow:0 4px #626262;width:100%;display:block;text-align:left;padding:14px 16px;overflow-wrap:anywhere;min-height:0}
+.prompt small{color:#363636;font-size:10.5px;letter-spacing:1px}
+.prompt .copy{display:block;font-size:clamp(20px,5.8vw,26px);font-weight:870;letter-spacing:-.65px;line-height:1.16;margin-top:6px}
+.prompt em{font-style:normal;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px;color:#343434}
+.playing .prompt .copy{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.playing .prompt{min-height:0}
+.playing .prompt .copy.long{font-size:18px}
+@media(min-height:526px){.playing .prompt{height:158px}.playing .prompt .copy{font-size:21px}}
+@media(min-height:526px) and (max-height:710px){.playing .prompt{height:120px}}
+.playing .bar{padding-top:5px;font-size:14px;font-weight:750;min-height:27px}
+.hand{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:9px;padding:3px 2px 8px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff48 transparent;scroll-padding:8px}
+.card{position:relative;display:flex;align-items:center;justify-content:flex-start;background:var(--paper);color:var(--ink);box-shadow:0 3px #b7b7b7;text-align:left;padding:11px 12px;font-size:clamp(15px,4vw,17px);font-weight:730;line-height:1.22;min-height:clamp(58px,8.2dvh,85px);border-radius:15px;overflow-wrap:anywhere;border:none;letter-spacing:-.25px}
+.card span{min-width:0}.card[aria-pressed=true]{background:var(--gold);box-shadow:0 3px #919191, inset 0 0 0 2px #bfbfbf;transform:translateY(-2px)}
+.card i{display:inline-grid;place-items:center;background:var(--ink);color:var(--gold);width:21px;height:21px;border-radius:50%;font:900 13px system-ui;margin-right:5px}
+.card.dense{font-size:14px;line-height:1.3}
+.choices{grid-template-columns:1fr}.choices .card{min-height:67px;padding:15px}
+.dock{display:grid;gap:9px;background:#1a1a1a;border-top:1px solid var(--line);padding-top:8px}
+.slots{display:flex;gap:7px}
+.slots button{font-size:13px;padding:7px;flex:1;min-height:44px;gap:5px;justify-content:flex-start;touch-action:none}
+.slots button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.slots .filled{color:var(--gold);border-color:#d9d9d980}
+.slots .target{background:#d9d9d940}
+.dock .between{font-size:12px;color:var(--dim)}.dock .flat{min-height:44px}
+dialog{color:var(--paper);border:1px solid #ffffff29;border-radius:25px;padding:18px;background:#272727;width:min(94%,495px);max-height:88dvh;overflow:auto}
+dialog::backdrop{background:#0a0a0aba;backdrop-filter:blur(4px)}
+dialog .prompt{max-height:none;overflow:visible}dialog .line{font-size:14px}
+dialog h2{font-size:22px}
+#toast:not(:empty),#offline:not(:empty){z-index:9;position:fixed;top:var(--top);left:50%;transform:translateX(-50%);padding:12px 16px;border-radius:16px;background:var(--paper);color:var(--ink);font-weight:750;width:min(92%,460px);text-align:center;box-shadow:0 7px 30px #0b0b0b60}
+#offline:not(:empty){background:var(--gold);top:auto;bottom:calc(var(--bottom) + 62px);font-size:14px;pointer-events:none}
+progress{accent-color:var(--mint);width:100%;height:12px}
+.win{display:grid;gap:9px;justify-items:center;padding:14px;text-align:center}.win .face{height:70px;width:70px}
+@media(max-height:710px){.playing main{gap:7px;padding-top:max(4px,env(safe-area-inset-top))}.playing .prompt{padding:10px 13px}.playing .prompt .copy{-webkit-line-clamp:3;font-size:18px}.card{min-height:55px}.hero{padding:0 0 12px}.hero svg{height:76px}}
+@media(max-width:365px){main{padding-inline:11px}.card{padding:9px;font-size:14px}.row button{padding-inline:7px}.brand{font-size:20px}}
+@media(max-height:525px){body.playing{overflow:auto}.playing main{height:auto;overflow:visible}.hand{max-height:65dvh}.dock{position:sticky;bottom:0}}
+@media(prefers-reduced-motion:no-preference){
+.deal .card{animation:enter .28s backwards cubic-bezier(.18,.7,.1,1) var(--delay)}
+.win,.hero svg,dialog[open]{animation:enter .3s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(14px) rotate(2deg)}}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.summary{text-align:center;font-size:14px;overflow-wrap:anywhere}
+.forms{padding:10px 0}.forms input[type=checkbox]{width:23px;height:23px;accent-color:var(--gold)}
+.field input,.field select{width:48%;text-align:center;font-size:16px;background:#1c1c1c}
+.presets,.awards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.presets button{color:var(--gold);font-size:14px;background:#d9d9d90a}
+.timer{display:inline-block;border-radius:12px;padding:6px 9px;background:#d9d9d9;color:#1b1b1b;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
+.tools details{padding:0 10px}.tools details[open]{padding-bottom:12px}.tools button{font-size:15px}
+.theatre{padding-top:14px;perspective:1200px;gap:18px}
+.theatre>.between{min-height:38px}
+.dots,.revisit,.podium{display:flex;justify-content:center;gap:7px}
+.dots i{height:6px;flex:1;border-radius:12px;background:#ffffff20}.dots .past{background:var(--pink)}
+.dots .lit,.revisit .lit{background:var(--gold);color:var(--ink)}
+.poster{position:relative;border-radius:26px;padding:clamp(18px,5vw,30px);display:flex;flex-direction:column;gap:16px;justify-content:center;min-height:clamp(235px,41dvh,440px);color:var(--ink);overflow-wrap:anywhere}
+.poster p{font-size:clamp(25px,6.8vw,36px);font-weight:880;line-height:1.17;letter-spacing:-.045em;margin:0}
+.poster em,.choices em,.recap em{font-style:normal;background:#d4d4d4;padding:0 .06em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.poster small{color:#454545}.front{background:var(--paper);box-shadow:0 6px #c1c1c1,0 15px 30px #0d0d0d44}
+.back{background:var(--pink);box-shadow:0 6px #686868}
+.cardBack{align-self:center;display:grid;place-items:center;width:80px;height:98px;transform:rotate(9deg);border:3px solid var(--ink);background:var(--gold);border-radius:16px;box-shadow:-7px 5px var(--ink);font-size:40px;font-weight:1000}
+.revisit{flex-wrap:wrap}.revisit button{width:44px;height:44px;border-radius:50%}
+.pulse{text-align:center;font-weight:850;font-size:22px;padding:15px;color:var(--gold)}
+.score{min-height:60px}.score b{white-space:nowrap}.score strong{font-size:15px}
+.score small{letter-spacing:0;font-size:13px}.score .face{width:32px;height:32px}
+.choices .card span{display:block;width:100%;line-height:1.42}.choices .card[aria-pressed=true] em{background:var(--paper)}
+.recap section,.stat{padding:12px 0;overflow-wrap:anywhere}
+.recap section+section,.stat+.stat{border-top:1px solid var(--line)}
+.recap em{color:var(--ink)}.recap p{margin-bottom:0}
+.finale{padding-bottom:14px}.finale h2{overflow-wrap:anywhere}
+.podium{align-items:flex-end;flex-wrap:wrap;margin-bottom:8px}
+.step{flex:1;min-width:27%;text-align:center;display:grid;justify-items:center;gap:5px;border-radius:18px;background:#343434;padding:15px 6px 8px;box-shadow:0 4px #111111}
+.step strong{overflow-wrap:anywhere;max-width:100%;font-size:15px}
+.step b{font-size:24px;letter-spacing:-1px;color:var(--pink)}
+.step .face{width:43px;height:43px}
+.step.r1{padding-top:24px;background:var(--gold);color:var(--ink);box-shadow:0 4px #8b8b8b}
+.step.r1 b,.step.r1 small{color:var(--ink)}.step.r1 .face{height:60px;width:60px}
+.step.r2{padding-top:27px}
+.awards section{border-radius:18px;padding:15px;background:#ffffff0d;border:1px solid var(--line);display:grid;gap:5px;overflow-wrap:anywhere}
+.awards small{color:var(--pink)}.awards span{color:var(--dim);font-size:13px}
+@media(prefers-reduced-motion:no-preference){
+.front{animation:turnover .44s ease-out both;transform-origin:50% 40%}
+@keyframes turnover{from{opacity:.2;transform:rotateY(84deg) scale(.93)}to{opacity:1;transform:none}}
+.pulse{animation:blink .8s ease-in-out infinite alternate}
+@keyframes blink{from{opacity:.45}to{opacity:1}}
+.finale .score{animation:climb .5s ease-out both}
+@keyframes climb{from{transform:translateY(var(--rise));opacity:.25}}
+.step{animation:enter .5s backwards}.step.r1{animation-delay:.24s}
+.finale .win{position:relative;isolation:isolate}
+.finale .win:before,.finale .win:after{content:'✦  •  ✴';color:var(--gold);letter-spacing:4px;font-size:24px;position:absolute;top:0;left:2%;animation:burst 1.3s ease-out both;z-index:-1}
+.finale .win:after{left:auto;right:2%;color:var(--pink);animation-delay:.1s}
+@keyframes burst{0%{transform:scale(.25) translateY(60px);opacity:0}30%{opacity:1}100%{transform:translateY(-12px) rotate(-12deg);opacity:0}}
+}
+.meStats{display:flex;justify-content:space-around;background:#ffffff0c;border-radius:18px;padding:12px 0;text-align:center}.meStats b{display:block;color:var(--gold);font-size:21px}.meStats small{font-size:10px}.theatre .primary{position:sticky;bottom:12px;z-index:1}.front p{white-space:pre-wrap}
+#dialogNotice:empty{display:none}
+#dialogNotice:not(:empty){padding:10px;background:var(--gold);color:var(--ink);border-radius:14px}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.hand .card:focus-visible{outline-color:#606060;outline-offset:-4px}
+@media(max-height:615px) and (orientation:portrait){.playing main{gap:5px}.dock{gap:4px}.playing .prompt{height:108px;padding-block:8px}.playing .prompt .copy{font-size:17px}.bar{padding:0}.slots button{min-height:40px}}
+@media(orientation:landscape) and (min-width:660px) and (max-height:550px){
+ .playing main{display:grid;max-width:1100px;height:100dvh;overflow:hidden;grid-template-columns:minmax(0,4fr) minmax(0,6fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"title info" "question cards" "actions cards";padding-inline:max(env(safe-area-inset-left),14px) max(env(safe-area-inset-right),14px)}
+ .playing header{grid-area:title;min-height:40px}.playing .prompt{grid-area:question;height:100%;overflow:auto}.playing .bar{grid-area:info}
+ .playing .prompt .copy{display:block;font-size:17px;overflow:visible}.playing .hand{grid-area:cards;max-height:none}.playing .dock{grid-area:actions;gap:4px;padding-top:4px;position:static}
+ .playing .dock small{font-size:9px!important}.playing .dock .primary{min-height:44px;padding-block:7px}.playing .slots button{min-height:39px}
+ .playing .brand{font-size:18px}.playing header small{font-size:10px}.playing .pill{padding:3px 6px;gap:3px;font-size:12px}
+}
+
+:root{--paper:#fff;--cream:#fff;--gold:#fff;--ink:#090909;--pink:#eee;--mint:#fff;--line:#ffffff30;--dim:#c6c6c6;--soft:#ccc;color-scheme:dark}
+body{background:#202020;font-family:"Helvetica Neue",Arial,sans-serif}
+body:before{background:none}
+h1,.logo,.brand{text-shadow:none;transform:none}
+button.primary{box-shadow:0 3px #aaa;border-radius:13px}
+input,select,option{background:#161616;color:white}
+.prompt,.poster.front,.poster.back,.poster:not(.gold),.titleFit{background:#000;color:#fff;border:1px solid #505050;box-shadow:0 3px #101010;border-radius:18px}
+.poster small,.prompt small{color:#ccc}
+.poster em,.prompt em,.recap em,.text em{background:white;color:#000;text-decoration:none;padding:0 .08em;font-style:normal;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.cardBack{color:black;box-shadow:-6px 5px #888}
+.card{box-shadow:0 2px #bdbdbd;border-radius:12px;color:#080808;background:#fff}
+.card[aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 2px white,inset 0 0 0 5px #000;transform:translateY(-1px)}
+.choices .card em,.choices .card[aria-pressed=true] em{background:black;color:#fff}
+.dock{background:#202020}
+.timer{background:white;color:black}
+.titleFit{padding:0 2vw}
+.poster:not(.gold){border-radius:3vmin}
+.answer{background:#fff;color:black}
+.dots .past{background:#888}
+:focus-visible{outline:3px dashed #aaa;outline-offset:2px}
+.zoom{padding:22px;background:white;color:black;font-size:clamp(22px,6vw,34px);font-weight:800;line-height:1.2;letter-spacing:-.03em;overflow-wrap:anywhere;border-radius:16px}
+.hand:not(.choices) .card{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-height:clamp(54px,7.7dvh,76px);box-shadow:0 3px #bdbdbd,0 5px 6px #0003}
+.hand .card[aria-pressed=true]{box-shadow:inset 0 0 0 2px white,inset 0 0 0 5px black,0 3px #999;transform:translateY(-2px)}
+.hand .card:active{transform:translateY(1px) scale(.98)}
+@media(max-height:755px),(max-width:365px){.hand:not(.choices){gap:7px}.hand:not(.choices) .card{padding:9px 10px;min-height:50px;font-size:14px}.hand:not(.choices) .dense{line-height:1.22}}
+@media(prefers-reduced-motion:no-preference){.hand .card.picked{animation:lift .16s ease-out}.inserted{animation:ink .2s ease-out}
+@keyframes lift{from{transform:translateY(2px) scale(.975)}60%{transform:translateY(-3px)}}
+@keyframes ink{from{opacity:.4}}}
+[data-urgency]:not([data-urgency=""]){position:relative;display:inline-block;overflow:visible;font-variant-numeric:tabular-nums}
+[data-urgency]:not([data-urgency=""])::after{content:"";position:absolute;left:0;bottom:-5px;width:100%;height:3px;border-radius:4px;background:linear-gradient(to right,white var(--remaining),#ffffff35 var(--remaining))}
+[data-urgency="last"]{transform:scale(1.13);outline:2px solid white;outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){[data-urgency="soon"],[data-urgency="last"]{animation:pressure 1s ease-out infinite}
+@keyframes pressure{0%{box-shadow:0 0 0 1px white}75%,100%{box-shadow:0 0 0 6px transparent}}}
+#readTV{display:none;min-height:44px;gap:6px;font-size:14px;border-radius:15px;color:#111;background:white;padding:8px 10px;line-height:1.1}
+#tvTools.linked #readTV{display:flex}
+#tvTools.linked .brand{display:none}
+@media(max-width:370px),(max-height:450px){#tvTools.linked #readTV{font-size:0;gap:0;width:44px}}
+body{background:#1c1c1c}button,.line,.win,.black,details{overflow-wrap:anywhere}header{margin:5px 0 18px}.brand{font-size:28px}nav strong{font-size:11px;letter-spacing:.17em}.switch{font-size:14px;color:white}
+h1{font-size:clamp(37px,11.2vw,60px);margin:2px 0 10px}.hero svg{height:clamp(85px,15dvh,145px)}
+.hero{padding:0 0 25px}.hero p{color:#ccc}.banner{background:black;color:white;border:1px solid #555}.banner small{color:#ccc}.banner button{background:#292929}
+input[type=checkbox]{accent-color:white;width:22px;height:22px;min-width:22px}select{font-size:16px}.black{padding:20px;border-radius:18px}.black .copy{font-size:clamp(21px,6.6vw,29px);margin-top:12px;line-height:1.14;letter-spacing:-.04em}.black small{color:#bbb}
+.choicesGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.choicesGrid .card{display:flex;gap:8px;min-height:clamp(60px,8.4dvh,84px);font-size:16px;overflow-wrap:anywhere}.choicesGrid small{display:block;color:#555;font-size:9px}.choicesGrid .card b{margin-left:auto}.choicesGrid .face{width:30px;height:30px;border:1px solid #aaa;border-radius:50%}
+.track{height:6px;border-radius:99px;overflow:hidden;background:#414141}.track i{display:block;background:white;height:100%;border-radius:99px}.result .track{margin-top:7px}.actions,.save{position:sticky;bottom:0;background:#1c1c1c;padding:9px 0 var(--bottom);z-index:2}.save{background:#292929;border-radius:14px;padding:10px}.save p{margin:0 0 8px}
+#alert:not(:empty){padding:10px;background:white;color:black;border-radius:12px}
+.win{background:white;color:black;border-radius:18px;padding:24px 14px}.win small{color:#444}.win h2{font-size:clamp(25px,8vw,38px);letter-spacing:-.05em}.speak{background:white;color:black;font-size:13px}.awards strong{display:block;margin:8px 0}
+@media(max-width:370px){.choicesGrid .card{font-size:14px;padding:9px}.choicesGrid .face{width:24px;height:24px}.choicesGrid{gap:7px}.speak{font-size:11px;padding:6px}}
+@media(max-height:730px){header{margin:0 0 8px}.black{padding:14px}.choicesGrid .card{min-height:54px}.black .copy{font-size:21px}.stack{gap:9px}}
+@media(prefers-reduced-motion:no-preference){.result i{animation:fill .35s ease-out;transform-origin:left}@keyframes fill{from{transform:scaleX(0)}}}
+.speak{gap:6px}.speak svg{fill:currentColor}input[type=checkbox]{padding:0;min-height:20px}.line:has(input){gap:12px}.line strong{min-width:0}.score small{white-space:nowrap}
+#app .stack>.actions:empty{display:none}
+@media(max-width:355px){.speak{font-size:0;gap:0;padding:10px}.pill{font-size:12px}}
+
+:root{--base:#360e20;--tone:#c3333c;--gold:#ffad72;--pink:#fff096;--mint:#fff096;--ink:#120e21;--soft:#ffffffdf;--dim:#ffffffd9}
+body,body:before{background:radial-gradient(ellipse at 48% -24%,var(--tone),transparent 72%),var(--base);background-attachment:fixed}
+body{font-family:ui-rounded,"Avenir Next",system-ui,sans-serif}
+.hero>svg{width:100%}.hero svg svg,#landing .intro svg svg,.lobby .art svg svg{width:130px;height:130px;transform:none;margin:0;animation:none}.hero p,nav,.hero h1,.intro h1,.logo,.brand{color:var(--gold)}.hero p{color:white}
+h1,.logo,.brand{font-weight:1000;text-shadow:0 .05em 0 #0004}
+body button.primary{background:var(--gold);box-shadow:0 3px 0 var(--tone);color:#100e20}
+input,select,option,dialog,.dock,.join{background:var(--base);color:white}
+select{max-width:60%}body .card[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--tone)}.win h2{overflow-wrap:anywhere;max-width:100%}.line .muted{overflow-wrap:anywhere}.line>b{white-space:nowrap}.line strong{overflow-wrap:anywhere}.answerBtn:active{transform:translateY(3px) scale(.98)}.answerBtn:disabled{opacity:.85}#entryForm{scroll-margin-bottom:18px}#answer:focus{outline:2px solid var(--gold)}.code{font-size:44px;color:var(--gold);letter-spacing:.1em}
+body .lobby,body .black,body .banner,body .poster:not(.gold),.promptBox{background:linear-gradient(125deg,var(--tone),var(--base));border:1px solid #ffffff45;color:white}
+body .win,body .poster.gold,.timer,body .card[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.promptBox{border-radius:22px;padding:24px 18px;font-size:clamp(22px,6vw,32px);font-weight:900;line-height:1.13;letter-spacing:-.04em}
+.answerBtn{min-height:84px;background:var(--gold);color:var(--ink);font-size:17px;line-height:1.15;box-shadow:0 4px #0005}
+.answerBtn:nth-child(2),.answerBtn:nth-child(3){background:var(--pink)}
+#clock:not(.timer){font-size:21px;color:var(--pink)}.timer{color:var(--ink)!important}.line strong{min-width:0}.muted{font-weight:500}
+.gnhome{font:700 15px system-ui;color:var(--gold);text-decoration:none;display:inline-block;padding:12px}
+h1,.logo{font-style:italic}.answerBtn{border-radius:24px}.duel{text-align:center;display:flex;flex-direction:column;gap:20px;min-height:0;flex:1}.duel h2{font:900 clamp(23px,6.6vw,34px)/1.05 system-ui;letter-spacing:-.045em;text-wrap:balance}
+.pair{display:grid;grid-template-columns:1fr 1fr;position:relative;gap:10px;flex:1;min-height:0}
+.pair i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#091633;color:white;padding:10px 0;width:37px;font:bold 13px/17px system-ui}
+button.rival{background:#55e8ff;color:#081435;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:space-between;border-radius:20px;padding:16px 18px;min-height:clamp(200px,32svh,285px);border:0;box-shadow:inset 0 -5px #0002;opacity:1;min-width:0}
+button.rival:last-child{background:#ff91d2}.rival span{font:850 13px system-ui}.rival strong,.rival b{font:900 clamp(17px,5vw,26px)/1.1 system-ui;letter-spacing:-.035em;overflow-wrap:anywhere;width:100%;text-wrap:balance}.rival em{display:block;font:700 .63em/1.18 system-ui;letter-spacing:0;margin-top:8px}.rival b{font-size:clamp(14px,4vw,21px)}button.rival.chosen{outline:3px solid white;outline-offset:2px}button.rival.won{background:#deff53}
+.spot{display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:#ffb077;color:#360e20;min-width:0}.spot .face{width:clamp(54px,16vw,80px);height:auto}.spot>div{min-width:0}.spot strong{display:block;font:1000 clamp(31px,9vw,50px)/1.05 system-ui;letter-spacing:-.05em;overflow-wrap:anywhere}.spot small{color:#581323}
+#stage .duel h2{font-size:4.3vmin}#stage .rival{min-height:0;padding:2vmin 1.8vmin}#stage .rival strong{font-size:3.6vmin}#stage .rival b,#stage .rival span{font-size:2.6vmin}#stage .spot{padding:1.4vmin}#stage .spot strong{font-size:5vmin}#stage .spot .face{width:8vmin}#stage .duel{gap:2vh}
+
+#stage button.rival{padding-inline:max(16px,1.8vmin)}
+.packGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.packGrid button{text-align:left;justify-content:space-between;gap:5px;font-size:14px;padding:10px;line-height:1.18;min-height:58px}.packGrid b{font-size:12px}.packGrid button[aria-pressed=true]{background:var(--gold);color:var(--ink)}.packGrid button[aria-pressed=true] span:before{content:"✓ "}.savebar{position:sticky;bottom:-18px;padding:10px 0 16px;background:var(--base)}#sheet{overscroll-behavior:contain}.packInfo{font-size:13px;color:var(--gold);overflow-wrap:anywhere}
+html{overscroll-behavior-y:contain;scroll-padding-block:14px max(18px,env(safe-area-inset-bottom))}
+input,select,textarea{font-size:max(16px,1em)}button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#answer{scroll-margin-block:90px}#offline:not(:empty){width:max-content;max-width:92vw;text-align:center}
+@media(max-width:370px){.answerBtn{font-size:15px;padding:10px 7px}.promptBox{padding:14px;font-size:21px}header{gap:5px}.spot{padding:10px}.line{gap:5px}}
+@media(max-height:540px){#entryForm{gap:6px}.promptBox{padding:12px}.stack{gap:8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.seat75{border-radius:23px;border:1px solid #fff4;overflow:hidden;background:#25081db5}.seat75 .spot{border-radius:0;background:#ffffff0c;color:white;gap:11px;padding:12px 15px}.seat75 .spot small{color:#ffc694}.seat75 .spot strong{font-size:clamp(30px,9vw,46px);line-height:1.02}.seat75 .spot .face{width:clamp(52px,15vw,76px)}.seat75.mine .spot{background:linear-gradient(110deg,#ff8364,#ffe29d);color:#410b20}.seat75.mine small{color:#631423}.seat75 .promptBox{background:none;border:0;padding:16px 17px 19px}.pickMine .answerBtn{background:#fff2d8}.swap75{border:1px dashed #ffcda088;color:#ffdaa7;background:transparent}.heat{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}.heat>div{display:flex;gap:5px;flex:1}.heat i{height:7px;border-radius:12px;background:#fff3;flex:1}.heat i.lit{background:#ffcf83}
+.spread{display:grid;gap:8px;min-width:0}.verdict,.pickHeading{display:flex;align-items:center;gap:12px;line-height:1.16;overflow-wrap:anywhere}.verdict b{font-weight:950;font-size:34px;color:#ffca82;letter-spacing:-.05em}.pickRow{min-width:0;padding:10px 13px;border-radius:15px;background:#ffffff0d;border:1px solid #fff2}.pickHeading strong{flex:1;font-weight:820}.pickHeading b{font-size:1.15em}.pickRow.hit{background:#ffda8d;color:#3f1121;border-color:#fff2be}.rail{height:5px;border-radius:10px;background:#fff2;margin-top:6px;overflow:hidden}.rail i{display:block;height:100%;background:#ff9678;border-radius:10px;transform-origin:left}.hit .rail{background:#35102024}.hit .rail i{background:#9b2432}.faces{display:flex;flex-wrap:wrap;gap:5px 10px;margin-top:7px}.faces span{font-size:13px;display:flex;align-items:center;gap:3px;font-weight:730;overflow-wrap:anywhere}.faces .face{width:24px;height:24px}.roundNote{font-weight:700;overflow-wrap:anywhere}.roundNote:empty{display:none}
+.twoStats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.twoStats>div,.honours article{display:grid;gap:4px;padding:14px;border-radius:16px;border:1px solid #fff2;background:#ffffff0c;font-size:13px}.twoStats b{font-size:29px;letter-spacing:-.04em;color:#ffcc88}.honours{display:grid;gap:8px}.honours strong{font-size:20px;overflow-wrap:anywhere}.honours small,.twoStats small{color:#ffc380}.matrix75{display:grid;gap:6px;font-size:13px;margin:14px 0}.matrix75>div{display:grid;grid-template-columns:1.45fr repeat(3,1fr);gap:5px;overflow-wrap:anywhere;text-align:center}.matrix75>div>*:first-child{text-align:left}.matrix75 small{font-size:10px;letter-spacing:0}.insights p{overflow-wrap:anywhere}.win h2{overflow-wrap:anywhere}
+#stage .spread{flex:1;grid-template-rows:auto repeat(4,minmax(0,1fr));gap:.8vh;min-height:0}#stage .pickRow{display:grid;align-content:center;padding:.7vh 1.3vw;border-radius:1.8vmin;position:relative}#stage .pickHeading{font-size:2.6vmin}#stage .rail{height:.55vh;margin-top:.4vh}#stage .verdict{font-size:2.9vmin}#stage .verdict b{font-size:4.4vmin}#stage .faces{margin-top:.35vh;gap:.3vw}#stage .faces .face{width:3.5vmin;height:3.5vmin}#stage .heat{width:100%;font-size:2.6vmin}#stage .spot{flex:none}#stage .meta{margin:0}#stage .award75{font-size:4.8vmin}
+@media(max-aspect-ratio:6/5){#stage .pickHeading{font-size:2.9vmin}#stage .pickRow{padding:0 2vw}#stage .spread{gap:.4vh}#stage .faces{margin-top:0}#stage .rail{height:3px}#stage .meta{font-size:2.8vmin}}
+@media(max-height:740px){.seat75 .spot{padding:9px 12px}.seat75 .spot .face{width:48px}.seat75 .promptBox{padding:13px;font-size:21px}.answerBtn{min-height:66px}.pickRow{padding:7px 11px}.spread{gap:5px}}
+@media(prefers-reduced-motion:no-preference){.rail i{animation:rise75 .38s ease-out}@keyframes rise75{from{transform:scaleX(0)}}}
+
+.honours details{margin-top:8px;font-size:14px}.win>div{max-width:100%;display:flex;flex-wrap:wrap;justify-content:center}.win .face{width:clamp(36px,11vw,58px);height:auto}.honours article,.insights{min-width:0}.verdict strong{min-width:0}.pickHeading strong{overflow-wrap:anywhere;min-width:0}
+</style>
+<main id="app"></main><dialog id="sheet"></dialog><div id="toast" role="status"></div><div id="offline" role="status"></div>
+<script>
+"use strict";
+function version(items){
+ const str=JSON.stringify(items);let n=2166136261
+ for(let i=0;i<str.length;i++)n=Math.imul(n^str.charCodeAt(i),16777619)
+ return (n>>>0).toString(36)
+}
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const avatars=["<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ff784f\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M48 94Q5 90 11 51L23 60Q18 36 38 25L36 4Q63 13 67 39L78 23Q112 88 48 94Z\"/><path d=\"M26 70Q26 54 49 35Q51 48 65 51Q91 84 51 88Q32 89 26 70\" stroke=\"none\" fill=\"#ffe18a\"/><g transform=\"translate(0 9)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M35 47v5m30-5v5\" stroke-width=\"6\"/><path d=\"M40 62Q50 74 60 62\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ffbd46\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M48 94Q5 90 11 51L23 60Q18 36 38 25L36 4Q63 13 67 39L78 23Q112 88 48 94Z\"/><path d=\"M26 70Q26 54 49 35Q51 48 65 51Q91 84 51 88Q32 89 26 70\" stroke=\"none\" fill=\"#ffe18a\"/><g transform=\"translate(0 9)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M31 48l8 3-8 3m30-7v6\" stroke-width=\"6\"/><path d=\"M43 66q11 2 16-6\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ff5482\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M48 94Q5 90 11 51L23 60Q18 36 38 25L36 4Q63 13 67 39L78 23Q112 88 48 94Z\"/><path d=\"M26 70Q26 54 49 35Q51 48 65 51Q91 84 51 88Q32 89 26 70\" stroke=\"none\" fill=\"#ffe18a\"/><g transform=\"translate(0 9)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M30 51q5-10 10 0m20 0q5-10 10 0\" stroke-width=\"6\"/><path d=\"M41 61h18q-9 16-18 0Z\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ff9571\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M48 94Q5 90 11 51L23 60Q18 36 38 25L36 4Q63 13 67 39L78 23Q112 88 48 94Z\"/><path d=\"M26 70Q26 54 49 35Q51 48 65 51Q91 84 51 88Q32 89 26 70\" stroke=\"none\" fill=\"#ffe18a\"/><g transform=\"translate(0 9)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M30 44l9 5m22 0 9-5\" stroke-width=\"6\"/><path d=\"M45 64h10\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#e94a3b\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M48 94Q5 90 11 51L23 60Q18 36 38 25L36 4Q63 13 67 39L78 23Q112 88 48 94Z\"/><path d=\"M26 70Q26 54 49 35Q51 48 65 51Q91 84 51 88Q32 89 26 70\" stroke=\"none\" fill=\"#ffe18a\"/><g transform=\"translate(0 9)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M30 48l8 6m0-6-8 6m31-6 8 6m0-6-8 6\" stroke-width=\"6\"/><path d=\"M40 62Q50 74 60 62\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ffbe79\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M48 94Q5 90 11 51L23 60Q18 36 38 25L36 4Q63 13 67 39L78 23Q112 88 48 94Z\"/><path d=\"M26 70Q26 54 49 35Q51 48 65 51Q91 84 51 88Q32 89 26 70\" stroke=\"none\" fill=\"#ffe18a\"/><g transform=\"translate(0 9)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M34 46v7m25-3h10\" stroke-width=\"6\"/><path d=\"M43 66q11 2 16-6\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ff9948\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M48 94Q5 90 11 51L23 60Q18 36 38 25L36 4Q63 13 67 39L78 23Q112 88 48 94Z\"/><path d=\"M26 70Q26 54 49 35Q51 48 65 51Q91 84 51 88Q32 89 26 70\" stroke=\"none\" fill=\"#ffe18a\"/><g transform=\"translate(0 9)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M29 49h11m20 0h10\" stroke-width=\"6\"/><path d=\"M41 61h18q-9 16-18 0Z\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ff6a9f\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M48 94Q5 90 11 51L23 60Q18 36 38 25L36 4Q63 13 67 39L78 23Q112 88 48 94Z\"/><path d=\"M26 70Q26 54 49 35Q51 48 65 51Q91 84 51 88Q32 89 26 70\" stroke=\"none\" fill=\"#ffe18a\"/><g transform=\"translate(0 9)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M32 46v4m33-4v4\" stroke-width=\"6\"/><path d=\"M45 64h10\" transform=\"translate(0 0)\"/></g></g></svg>"]
+function face(n){return avatars[n%8]}
+const logo="<svg viewBox=\"0 0 200 140\" aria-hidden=\"true\"><path d=\"M24 27l4 11 11 4-11 4-4 11-4-11-11-4 11-4zm148 45 5 15 15 5-15 5-5 15-5-15-15-5 15-5zM139 5l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z\" fill=\"white\"/><g transform=\"translate(35 5) rotate(9 65 65)\"><svg width=\"130\" height=\"130\"  viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ff784f\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M48 94Q5 90 11 51L23 60Q18 36 38 25L36 4Q63 13 67 39L78 23Q112 88 48 94Z\"/><path d=\"M26 70Q26 54 49 35Q51 48 65 51Q91 84 51 88Q32 89 26 70\" stroke=\"none\" fill=\"#ffe18a\"/><g transform=\"translate(0 9)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M35 47v5m30-5v5\" stroke-width=\"6\"/><path d=\"M40 62Q50 74 60 62\" transform=\"translate(0 0)\"/></g></g></svg></g></svg>"
+const [mode,slug,title,tagline,rules]=["hot","the-hot-seat","The Hot Seat","How well do you know your mates?","One person picks their real answer. Everyone else guesses it for a point. The hot seat moves each round. A missed pick voids the round. You can swap once on your turn before you answer. Everyone sees who guessed what at the reveal."]
+const bank={"Classics":[["What would I do first with £10 million?","Buy a house","Book a one-way flight","Quit my job","Tell absolutely nobody"],["Which minor disaster would finish me off?","1% battery","A wet sock","No tea or coffee","An unexpected phone call"],["What would I rather be famous for?","Making people laugh","Winning a gold medal","Writing a hit book","Solving a mystery"],["Which role would I play on a group holiday?","Itinerary manager","Poolside resident","Nightlife guide","Lost passport"],["Which would I bring to a deserted island?","A fishing kit","A satellite phone","A hammock","Someone who knows what to do"],["What’s my actual love language?","Making you food","Winding you up","Remembering tiny details","Sending you videos"],["What would I do with a surprise day off?","Sleep until lunch","Get out of town","Finish odd jobs","See my favourite people"],["What would get me kicked off a reality show?","Gossiping","Breaking the rules","Doing absolutely nothing","Arguing with the producers"],["Which takeaway am I picking on a Friday?","Pizza","Chinese","Curry","Fish and chips"],["What’s my worst habit in a group chat?","Ignoring the plan","Sending voice notes","Replying too fast","Starting a debate"],["Which would I save from a house clearance?","Family photos","My wardrobe","My gadgets","My favourite mug"],["How do I react to a bad haircut?","Say it’s perfect","Ask them to fix it","Buy a hat","Make it my new personality"],["What would tempt me out of retirement?","A big pay cheque","A chance to help","Pure boredom","Nothing on earth"],["Which job would I secretly enjoy?","Pub landlord","Private detective","Travel presenter","Football manager"],["What do I want most from a hotel?","A huge bed","A good breakfast","A pool","Late checkout"],["Who am I at a wedding?","First on the dance floor","Crying at the speeches","Hovering by the buffet","Making friends with strangers"],["I have an hour to kill at the station. Where am I?","The pub","The bookshop","On the platform already","Looking for a better train"],["Which talent would I download overnight?","Speak five languages","Cook anything","Play any instrument","Remember every name"],["What would I most hate to lose for a month?","My phone","Hot showers","Takeaways","Music"],["What would I do if I saw a celebrity in Tesco?","Ask for a photo","Pretend not to notice","Follow them to the tills","Forget their name"],["What’s my dream birthday?","A massive party","Dinner with a few mates","A weekend away","No fuss at all"],["Which would I rather win?","A pub quiz","A cooking contest","A race against my mates","An argument from 2018"],["What would I spend £500 on today?","Clothes","Tech","An experience","Straight into savings"],["Where would I sit on a long flight?","Window","Aisle","By the emergency exit","Anywhere away from my mates"],["What would I do if the bill was wrong in my favour?","Tell the waiter","Leave a bigger tip","Keep quiet","Ask the table to decide"],["What would make me leave a party early?","Bad music","An awkward ex","The last train","A message from my sofa"],["If I opened a shop, what would I sell?","Trainers","Cakes","Vintage finds","Things nobody needs"],["Which prize would I choose for life?","Free fuel","Free groceries","Free flights","Free concert tickets"],["Which would I rather go back and change?","My first job","My teenage haircut","A text I sent","Absolutely nothing"],["What’s my first move in a power cut?","Find candles","Check the neighbours","Protect the freezer","Blame the person nearest me"],["Which animal matches my morning mood?","Golden retriever","Grumpy cat","Sleepy sloth","Caffeinated squirrel"],["What do I bring to a barbecue?","The food","The speaker","An extra guest","An empty stomach"],["What would I call my autobiography?","I Can Explain","Five Minutes Away","It Wasn’t Me","Worth Every Penny"],["Which would embarrass me most?","A public proposal","A birthday song","Old social posts","My weekly screen time"],["What’s my strategy in a board game?","Study the rules","Make alliances","Create chaos","Accuse everyone of cheating"],["Where do I go first on Christmas morning?","The presents","The kitchen","Back to bed","The group chat"]],"Group Chat":[["I’ve typed a paragraph and deleted it. What do I send instead?","Fair enough","A thumbs up","Nothing","A much longer paragraph"],["What would expose me on a screen share?","My open tabs","An incoming message","A shopping basket","My desktop wallpaper"],["The group chat goes quiet after my joke. What now?","Explain it","Delete it","Double down","Blame autocorrect"],["Who am I when a trip needs organising?","Spreadsheet creator","Poll voter","Last-minute dropout","What trip?"],["I’ve seen your message. Why haven’t I replied?","Replied in my head","Need a better excuse","Lost my phone","Waiting for gossip"],["What gets me to break a digital detox?","Football scores","A delivery update","A juicy voice note","A work notification"],["What’s my most annoying texting habit?","One word at a time","No punctuation","Just reactions","Three-minute voice notes"],["Which notification would make me panic?","Mum is typing","Storage full","Tagged in a photo","Boss started a call"],["What do I do with a terrible photo of us?","Post it anyway","Crop myself out","Save for your birthday","Delete immediately"],["I send a screenshot to the person it’s about. My next move?","Own it","Switch off my phone","Pretend it was deliberate","Start packing"],["What would I name a new group chat?","An inside joke","The pub name","Something unprintable","Leave it untitled"],["Which app would I keep if I could only have one?","Maps","Music","Messages","Camera"]],"Out Out":[["It’s my round. Where am I?","Already at the bar","In the loo","Checking the prices","Taking a very important call"],["What’s the clearest sign I’m ready to go home?","Coat on indoors","Ordering chips","Going suspiciously quiet","Calling everyone legends"],["I’ve been handed the karaoke mic. What am I doing?","Belting a ballad","Starting a duet","Rapping badly","Passing it straight on"],["What’s my role in the taxi home?","DJ","Navigator","Asleep","Interviewing the driver"],["What would tempt me onto an empty dance floor?","A wedding classic","A dare","My best mate","Absolutely nothing"],["At a wedding, where would you find me?","Photo booth","Buffet","Dance floor","Talking to someone’s nan"],["Which pub quiz category am I claiming?","Sport","Music intros","Geography","Celebrity gossip"],["We’ve missed the last train. What’s my plan?","Split a taxi","Find a hotel","Wait for the first train","Ring a relative"],["What would I bring home from a night out?","A traffic cone","A new best friend","Someone else’s coat","A full pizza"],["I’m hosting a party. What do I obsess over?","Playlist","Food","Lighting","Protecting the carpet"],["What’s my usual excuse for being late?","Traffic","Couldn’t find my keys","Changed outfits","I never make excuses"],["How do I leave a party?","Quiet escape","Say goodbye to everyone","Stay to help clean","Get asked to leave"]],"Big Decisions":[["Which bill would I love to never pay again?","Rent or mortgage","Food","Travel","Energy"],["I get a year off with full pay. What’s first?","Book a flight","Start a business","Go back to bed","Renovate the house"],["Which skill would I download into my brain?","Any language","Playing piano","Cooking like a chef","Fixing anything"],["Which would I erase from my life?","Queueing","Small talk","Washing up","Early alarms"],["What would make me switch careers tomorrow?","Double pay","Four-day week","Work from anywhere","My hobby pays the bills"],["What would I spend a surprise £500 on?","A weekend away","A gadget","A splurge meal","Straight into savings"],["Which luxury would I pick for life?","Private chef","Chauffeur","Housekeeper","Personal stylist"],["What would I want named after me?","A stadium","A cocktail","A street","A planet"],["Which version of me would I like to meet?","Age five","Teenage me","Me in ten years","Retired me"],["I can see one detail of my future. What do I choose?","Where I live","Who’s around me","Bank balance","I’d rather not know"],["Which business would I open with friends?","Pub","Café","Gym","Holiday villas"],["I can live anywhere for a year. Where do I go?","Busy city","Quiet coast","Mountain cabin","Stay near my mates"]],"Petty Crimes":[["Someone takes my parking space. How do I react?","Beep","Glare","Complain all day","Find another space"],["What am I secretly judging in someone’s house?","Bookshelf","Fridge contents","TV height","Bathroom cleanliness"],["A friend owes me £3. What do I do?","Send a payment request","Forget it","Mention it jokingly","Deduct it next time"],["Which cinema offence irritates me most?","Talking","Bright phone","Loud chewing","Kicking my seat"],["The restaurant gets my order wrong. What now?","Send it back","Eat it anyway","Get a friend to say it","Leave a review"],["What would make me mute a friend online?","Gym selfies","Daily quotes","Holiday countdowns","Constant spoilers"],["Someone skips the queue. What’s my move?","Point out the end","Loudly tut","Look for an ally","Let it go"],["Which chore would I happily pay to avoid?","Ironing","Cleaning the oven","Changing bedding","Taking bins out"],["What am I most competitive about?","Board games","Step counts","Being right","Finding a bargain"],["My favourite mug has disappeared at work. What do I do?","Send a group email","Launch an investigation","Steal a better one","Bring a spare"],["What’s my worst habit as a passenger?","Backseat driving","Changing the music","Eating messy snacks","Falling asleep"],["Someone spoils a series finale. How long am I holding a grudge?","Five minutes","Until next week","Until I get revenge","Forever"]],"British Problems":[["The barber shows me the back and it’s horrendous. What do I say?","Perfect cheers","Bit shorter please","Is that a bald patch?","Nothing, just tip"],["A stranger sits next to me on an empty bus. What do I do?","Move seats","Start chatting","Text someone about it","Pretend I’m asleep"],["My neighbour has put their bin in my spot. What happens next?","Bin swap at midnight","Polite knock","Street group post","I accept defeat"],["What would get me on the local Facebook page?","A parking dispute","A missing parcel","A heroic litter pick","Asking about a helicopter"],["Rain starts two minutes into a barbecue. Where am I?","Guarding the grill","Under a brolly","Ordering a curry","Saving the cushions"],["The waiter says enjoy your meal. What slips out?","You too","Cheers boss","Lovely weather","An awkward laugh"],["Someone waves me through at a junction. How do I thank them?","Tiny finger lift","Full royal wave","Flash the lights","Stall the car"],["I’m making tea for six. What’s going wrong?","Wrong milk","Forgot the sugar","No clean mugs","Nobody gets tea"],["What would I queue an hour for?","Free food","A rollercoaster","A signed shirt","Absolutely nothing"],["My train is cancelled. What do I do first?","Claim a refund","Find the pub","Ring for a lift","Stare at the board"]],"Proper Mates":[["A mate texts “call me and act normal”. How do I open?","Hello darling","What have you done?","Fake emergency","Immediate laughter"],["Which job would I get on a group holiday?","Treasurer","Translator","Photographer","Lost property"],["How would I tell a mate their new haircut is awful?","Sad little nod","Send a meme","Blame the lighting","Straight to their face"],["Which favour would I find hardest to refuse?","Airport run at 4am","Help moving house","Dog sitting","Being a plus-one"],["My mate starts a story I’ve heard ten times. What do I do?","Join in","Correct every detail","Act surprised","Time a loo break"],["What’s my idea of checking in on a friend?","Long phone call","Fancy a pint?","Send a stupid clip","Turn up with food"],["I get control of the road trip playlist. What comes first?","School disco anthem","Guilty pleasure","Something obscure","A podcast"],["I’m giving the wedding speech. What’s the biggest risk?","Crying","Oversharing","Forgetting names","Running over time"],["How do I settle a split bill?","Equal shares","Exact maths","Pay and chase later","Hope someone else sorts it"],["What makes me feel most appreciated by a mate?","Remembering tiny things","Honest advice","Picking up the tab","Backing me in public"]],"Dating":[["What would win me over on a first date?","Quick wit","Good manners","Great taste in food","A really nice dog"],["Which dating profile photo am I choosing?","Wedding guest","Holiday sunset","Candid laugh","One with mates"],["My date says they don’t like music. What’s my response?","Ask why","Start singing","Change the subject","Ask for the bill"],["What’s my giveaway when I fancy someone?","Talk too fast","Go painfully quiet","Take the mick","Laugh at anything"],["Which date would I dread most?","Couples pottery","Hilly walk","Double date","Karaoke bar"],["I see an ex in the supermarket. What’s my move?","Hide in frozen food","Friendly hello","Study a cereal box","Show off my basket"],["Which romantic gesture would embarrass me most?","Public serenade","Office flowers","Matching T-shirts","A poem online"],["What am I most likely to overthink after a date?","The goodbye","My outfit","Their last emoji","Who paid"],["What’s my biggest relationship luxury?","Separate duvets","Breakfast in bed","Solo weekends","Shared takeaway tastes"],["Which first-date topic could I talk about for hours?","Dream holidays","Family drama","Food rankings","Things I hate"]],"Work & Money":[["My manager asks for a fun fact. What do I reach for?","Old injury","Odd talent","Travel story","A complete lie"],["I win £100 in the office raffle. Where does it go?","Team lunch","New trainers","Savings pot","More raffle tickets"],["What’s my work-from-home uniform?","Full outfit","Smart top only","Gym kit","Dressing gown"],["I’m accidentally copied into gossip. What’s next?","Read the whole thread","Alert the sender","Delete it","Screenshot immediately"],["Which office perk would buy my loyalty?","Free lunch","Friday off","No meetings","Dogs allowed"],["How do I justify a ridiculous purchase?","Cost per use","It was discounted","I deserve it","I simply don’t"],["I’m a minute late to a video call. What’s my excuse?","Updates","Another call","Doorbell","Tell the truth"],["What would I do with an unexpected day off?","Life admin","Stay in bed","Day trip","Tell nobody"],["What’s my weakest point in a shop?","Checkout snacks","Clearance rail","Fancy packaging","Free samples"],["I can ban one meeting habit. Which goes?","Reading slides aloud","Forced icebreakers","Running over","Replying to emails"]],"Random Chaos":[["A goose blocks my front door. What’s my plan?","Offer snacks","Climb out back","Name it","Call for backup"],["I wake up invisible for an hour. Where do I go?","Back to sleep","VIP lounge","A haunted house","My mate’s kitchen"],["What would get me thrown out of a silent retreat?","Snoring","Laughing","Arguing about rules","Phone alarm"],["A film crew follows me for a day. What gets cut?","Kitchen dancing","Talking to myself","Parking attempts","All the naps"],["I’m stranded in a furniture shop overnight. What’s first?","Build a fort","Try every bed","Hunt for meatballs","Find security"],["Which useless superpower would I pick?","Perfect toast","Find any remote","Know every postcode","Never lose socks"],["Aliens ask me to explain Earth. What do I show them?","A football match","A wedding","A group chat","A supermarket meal deal"],["My pet can speak for one minute. What do I ask?","Do you love me?","What hurts?","Who’s your favourite?","Where’s my sock?"],["I’ve joined a circus. What’s my act?","Clown","Ringmaster","Juggler","Ticket refunds"],["Which object could replace my hand for a day?","Bottle opener","Torch","Spatula","TV remote"]],"Christmas Day":[["What do I inspect first on Christmas morning?","Stocking","Weather","Dinner timetable","Gift receipts"],["I’ve drawn the boss in Secret Santa. What’s in the bag?","Safe chocolates","Cheeky mug","Gift card","A resignation letter"],["Which festive job am I volunteering for?","Carving","Drinks","Music","Testing the sofa"],["A cracker crown splits on my head. What do I do?","Tape it up","Steal a spare","Wear it sideways","Enjoy my freedom"],["What puts me in a festive mood first?","Lights","Christmas adverts","Mince pies","Finishing work"],["Which Christmas leftover am I claiming?","Stuffing","Pigs in blankets","Turkey","Cheeseboard"],["How early do I finish shopping?","October","Start of December","Christmas Eve","After Christmas"],["A relative gives me the same present twice. What’s my reaction?","Side-by-side photo","Fake surprise","Offer a swap","Save it for next year"],["Which tradition could I happily scrap?","Matching pyjamas","Sprouts","Family walk","Board games"],["What wakes me from a Christmas nap?","Dessert","A goal on TV","Someone taking a photo","The smoke alarm"]],"Away Days":[["The coach leaves in two minutes. Where am I?","Front seat","Buying snacks","Wrong car park","Still at home"],["Which away-day souvenir am I bringing back?","Scarf","Programme","Lost voice","Parking fine"],["We score in the first minute. What do I say?","Game over","Too early","I called it","How long left?"],["Which football job suits me best?","Commentator","Kit manager","Referee","Mascot"],["What’s my half-time priority?","Pie","Checking other scores","Tactical rant","Beating the loo queue"],["I’m picked for a penalty challenge. Where does it go?","Top corner","Straight at the keeper","Into the crowd","I slip"],["Which seat would I choose in a stadium?","Behind the goal","Halfway line","Hospitality","Near the exit"],["What am I blaming a defeat on?","The ref","The tactics","A cursed shirt","The other team being better"],["Our train carriage starts singing. How do I join in?","Lead the next chant","Clap out of time","Mumble the chorus","Headphones on"],["What would I spend the club budget on?","Star striker","New stadium","Cheaper tickets","Better pies"]],"Family Folklore":[["Which childhood story would my family tell first?","Public tantrum","DIY haircut","Accidental damage","Brutally honest comment"],["At a family gathering what am I fixing?","Wi-Fi","A disagreement","A wobbly chair","Another plate"],["What would my autobiography skip?","School photos","First job","Fashion phase","Teenage poetry"],["Which family role would I inherit?","Historian","Peacemaker","Prankster","Weather reporter"],["What’s my biggest giveaway when telling a fib?","Smile","Too much detail","Avoid eye contact","Sudden change of subject"],["What’s my first stop at my childhood home?","Fridge","Old bedroom","Photo albums","Garden"],["A relative hands me a mystery casserole. What do I do?","Ask for ingredients","Take a huge scoop","Wait for reviews","Claim I’ve eaten"],["What would my family never trust me to organise?","Surprise party","Airport transfers","Seating plan","A budget"],["Whose calls do I answer fastest?","Mum","Sibling","Best mate","Delivery driver"],["What would I rescue from a clear-out?","Old toys","Photos","School reports","Concert tickets"]],"Rude 18+":[["What would kill the mood fastest for me?","Socks staying on","Baby talk","A pet staring","A smart speaker replying"],["Which would I least want read aloud at brunch?","My flirty texts","My search history","My nickname in bed","My last drunk DM"],["My date asks about my biggest turn-on. How do I answer?","Be very specific","Make a joke","Return the question","Turn bright red"],["What’s my most likely excuse for a love bite?","Curling iron","Stray vacuum cleaner","Aggressive mosquito","No excuses"],["A neighbour complains about bedroom noise. What do I do?","Buy a new bed","Send an apology","Blame the telly","Move house"],["What’s the worst thing to hear straight after sex?","Cheers mate","What’s your name again?","My taxi’s outside","Shall we review that?"],["I’m buying condoms and know the cashier. What do I do?","Self-checkout","Buy ten other things","Make small talk","Leave the country"],["Which would I find hardest to explain in my suitcase?","Fluffy handcuffs","Massage oil","A naughty costume","A vibrating parcel"],["I accidentally play a steamy voice note on a speaker. What happens?","Dive for the plug","Pretend it’s a podcast","Laugh it off","Blame Bluetooth"],["My romantic playlist shuffles to something awful. What do I do?","Keep going","Stop to skip it","Sing along","Call it a night"],["Which is my biggest flirting crime?","Awful innuendo","Too many kisses","Winking badly","Sending a risky meme"],["What would ruin a sexy surprise at home?","Doorbell camera","Cramp","Wrong lighting","A flatmate arriving"],["What’s my reaction to a dirty joke at a formal dinner?","Snort into my drink","Top it","Pretend I missed it","Kick someone under the table"],["I’m given a novelty sex toy at a party. Where does it go?","Straight in my bag","On the mantelpiece","Back to the giver","Secret Santa pile"],["Which would I most regret saying during a kiss?","Thank you","Hang on a sec","Is that garlic?","We need to practise"],["A one-night stand leaves a sock behind. What’s my move?","Text them","Bin it","Start a lost property box","Take it as a sign"]]}
+const fmt=x=>Number(x).toLocaleString("en-GB")
+const headings={'Video games':'Later Game Release','Consoles':'Later Console Launch','Books':'Published Later','YouTube':'Later YouTube Upload','Christmas No. 1s':'Later UK Christmas No. 1','Space':'Larger Diameter','Skyscrapers':'Taller Building','Supercars':'Longer 0–60 mph Time','Eurovision 2024':'More Eurovision Final Points · 2024','Premier League appearances':'Most Premier League Appearances','Population in 2025':'Larger Population · 2025','2001 worldwide box office':'Bigger Worldwide Box Office · 2001','2023 worldwide box office':'Bigger Worldwide Box Office · 2023','Premier League goals':'Most Premier League Goals','Premier League assists':'Most Premier League Assists','UK singles':'Later UK Single Release','Paris 2024 medals':'Most Medals at Paris 2024','2019 worldwide box office':'Bigger Worldwide Box Office · 2019','Total area · km²':'Larger Total Area','Best Picture · film year':'Later Best Picture Film','Atomic number':'Higher Atomic Number'}
+const heading=q=>headings[q[0]]||'Higher '+q[0]
+function duel(q,reveal,live=false,pick=null){
+ const side=i=>{
+ const winner=reveal&&i===(q[2]>q[4]?0:1),selected=pick!=null&&+pick===i
+ const [name,artist]=q[1+i*2].split(' · '),value=q[2+i*2]
+ const unit={Space:' km',Skyscrapers:' m',Supercars:' s','Eurovision 2024':' pts'}[q[0]]
+ const figure=unit?fmt(value)+unit:q[0].endsWith('worldwide box office')?'$'+(value/1e6).toFixed(1)+'m':q[0]==='Total area · km²'?fmt(value)+' km²':q[0]==='Population in 2025'?fmt(value):value
+ return '<button class="rival '+(winner?'gold won ':'')+(selected?'chosen':'')+'" '+(live?'data-a="vote:'+i+'"':'disabled')+'><span>'+(winner?'✓ Winner':selected?'Your pick':i?'B':'A')+'</span><strong>'+esc(name)+(artist?'<em>'+esc(artist)+'</em>':'')+'</strong><b>'+(reveal?esc(figure):selected?'Locked ✓':'?')+'</b></button>'
+ }
+ return '<div class="duel"><h2>'+esc(heading(q))+'</h2><div class="pair">'+side(0)+'<i>OR</i>'+side(1)+'</div></div>'
+}
+function crowd(s){
+ const others=Object.entries(s.players).filter(([id,p])=>id!==s.star&&!p.left&&(!p.away||s.votes?.[id]!=null)).sort((a,b)=>a[1].seat-b[1].seat)
+ const picks=others.filter(([k])=>s.votes?.[k]!=null)
+ return {count:picks.length,total:others.length,star:s.players[s.star]?.name,groups:s.q.slice(1).map((text,i)=>({text,correct:String(i)===s.answer,who:picks.filter(([k])=>+s.votes[k]===i).map(([,p])=>({name:p.name,seat:p.seat}))}))}
+}
+function rate(h,n){return n?Math.round(100*h/n)+'%':'—'}
+function progress75(count,total){
+ return `<div class="heat"><strong>${count} / ${total} predictions in</strong><div>${Array.from({length:total},(_,i)=>`<i class="${i<count?'lit':''}"></i>`).join('')}</div></div>`
+}
+function breakdown(r,big=false){
+ const correct=r.groups.find(g=>g.correct)
+ if(!correct)return `<section class="spread"><h2>No answer from ${esc(r.star)}</h2><p>Round void · No points awarded</p></section>`
+ const n=correct.who.length
+ return `<section class="spread"><div class="verdict"><b>${rate(n,r.count)}</b><strong>${r.count?n+' of '+r.count+' predicted '+esc(r.star)+' correctly':'No predictions this round'}</strong></div>${r.groups.map(g=>`<div class="pickRow ${g.correct?'gold hit':''}"><div class="pickHeading"><strong>${g.correct?'✓ ':''}${esc(g.text)}</strong><b>${g.who.length}</b></div><div class="rail"><i style="width:${100*g.who.length/(r.count||1)}%"></i></div>${g.who.length?`<div class="faces">${g.who.map(p=>`<span>${face(p.seat)}${big?'':esc(p.name)}</span>`).join('')}</div>`:''}</div>`).join('')}</section>`
+}
+function reports(s){
+ const list=Object.entries(s.players).filter(([,p])=>!p.left).sort((a,b)=>a[1].seat-b[1].seat)
+ const rows=list.map(([id,p])=>({id,name:p.name,seat:p.seat,n:p.guesses||0,h:p.points,known:p.hits||0,received:p.attempts||0}))
+ const links=[],duos=[]
+ for(const a of rows)for(const b of rows){
+  const x=s.players[a.id].reads?.[b.id]
+  if(!x?.n)continue
+  links.push({a,b,h:x.h,n:x.n,name:a.name+' → '+b.name})
+  const y=s.players[b.id].reads?.[a.id]
+  if(y?.n&&a.seat<b.seat)duos.push({a,b,h:x.h+y.h,n:x.n+y.n,name:a.name+' & '+b.name})
+ }
+ const badges=[]
+ function best(title,sub,all,calc,format){
+  if(!all.length)return
+  const top=Math.max(...all.map(calc))
+  const winners=all.filter(x=>calc(x)===top)
+  badges.push({title,sub,who:winners.map(w=>w.name),metric:format(winners[0])})
+ }
+ best('Best Friend','Most correct guesses about one person',links.filter(l=>l.h),x=>x.h,x=>x.h+' correct')
+ best('Mind Reader','Highest prediction accuracy',rows.filter(p=>p.h),x=>x.h/x.n,x=>rate(x.h,x.n))
+ const targets=rows.filter(x=>x.received)
+ if(new Set(targets.map(x=>x.known/x.received)).size>1){
+  best('Most Unpredictable','Hardest to predict',targets,x=>-x.known/x.received,x=>rate(x.known,x.received)+' guessed right')
+  best('Open Book','Easiest to predict',targets,x=>x.known/x.received,x=>rate(x.known,x.received)+' guessed right')
+ }
+ best('Most Compatible','Highest combined accuracy in both directions',duos.filter(x=>x.h),x=>x.h/x.n,x=>rate(x.h,x.n))
+ return {rows,links,duos,badges}
+}
+
+function spot(name,seat,you=false,review=false){
+ return '<div class="spot">'+face(seat)+'<div><small>'+(review?'In the hot seat':you?'Your turn · Pick your answer':'Predict this player’s answer')+'</small><strong>'+esc(name)+'</strong></div></div>'
+}
+function countdown(el,s,t){
+ if(!el?.style)return
+ const n=Math.max(0,Math.ceil((s.deadline-t)/1000))
+ const key=n+'-'+!!s.frozen
+ if(el.dataset.seconds===key)return
+ el.dataset.seconds=key
+ el.style.setProperty('--remaining',Math.min(100,n*100/15)+'%')
+ el.dataset.urgency=s.frozen||!n?'':n<=5?'last':n<=10?'soon':n<=15?'bar':''
+}
+const DB='https://most-likely-to-6d930-default-rtdb.europe-west1.firebasedatabase.app/'
+const $=id=>document.getElementById(id),uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(36)).join('')
+const entries=o=>Object.entries(o||{}),keys=o=>Object.keys(o||{}),vals=o=>Object.values(o||{})
+const get=(k,d='')=>{try{return JSON.parse(localStorage.getItem('gn-hot'+k))??d}catch{return d}}
+function put(k,x){try{localStorage.setItem('gn-hot'+k,JSON.stringify(x))}catch{}}
+const me=get('id')||'p'+uid();put('id',me)
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const versionId='75-'+version(bank)
+const roster=s=>entries(s.players).sort((a,b)=>a[1].seat-b[1].seat)
+const people=s=>roster(s).filter(([,p])=>!p.ghost&&!p.left&&!p.away)
+const check=(v,t='This round has moved on.')=>{if(!v)throw Error(t)}
+const expired=(s,t)=>!s||!vals(s.players).some(p=>!p.ghost&&!p.left&&t-p.seen<21600000)
+const reader=(s,t)=>keys(s.readers).sort().find(k=>s.readers[k]?.room===s.created&&s.readers[k].voice!==false&&Math.abs(s.readers[k].seen-t)<16000)
+function seat(s,id,name,t,ghost=false){
+ name=name.trim().slice(0,16)
+ check(name,'Enter a name.')
+ if(s.players[id]&&!s.players[id].left){
+  const p=s.players[id];p.seen=t;p.away=false;return
+ }
+ check(!s.players[id],'This seat was released. Join the next room.')
+ check(roster(s).filter(([,p])=>!p.left).length<8,'All eight seats are taken.')
+ check(s.phase==='lobby','The host has closed joining.')
+ check(!vals(s.players).some(p=>!p.left&&p.name.toLowerCase()===name.toLowerCase()),'That name is taken.')
+ s.players[id]={name,seat:s.serial++,ghost,points:0,wins:0,received:0,cast:0,seen:t,queued:s.phase!=='lobby'}
+}
+function create(id,name,t,opt){
+ const s={created:t,phase:'lobby',host:id,players:{},serial:0,round:0,turn:uid(),version:versionId,options:opt}
+ seat(s,id,name,t);return s
+}
+function revealDelay(s,t,base){
+ const advance=Math.max(0,...Object.values(s.readers||{}).map(r=>
+  r?.room===s.created&&Math.abs(t-r.seen)<16000&&Number.isFinite(r.advance)?Math.min(5000,r.advance):0))
+ return Math.max(base,advance+600)
+}
+const active=s=>people(s).filter(([,p])=>mode!=='last'||p.points>0).map(([id])=>id)
+const score=s=>roster(s).filter(([,p])=>!p.left).sort((a,b)=>b[1].points-a[1].points)
+const locked=(s,id)=>s.votes?.[id]!=null
+const norm=v=>String(v).trim().toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
+function itemKey(pack,i){return version([pack,bank[pack][i][0]])}
+function matchKey(pack,i,j){return version([pack,...[bank[pack][i][0],bank[pack][j][0]].sort()])}
+let lastLogged=''
+function logPrompt(s){
+ if(!['play','reveal'].includes(s.phase)||lastLogged===s.turn)return
+ const row=s.order?.[s.round-1];if(!row)return
+ lastLogged=s.turn
+ const [pack,a,b]=row
+ put("lastPack",pack)
+ const ids=[itemKey(pack,a)]
+ if(mode==='high')ids.push(itemKey(pack,b),matchKey(pack,a,b))
+ put('recent',[...new Set([...ids,...get('recent',[])])].slice(0,mode==='high'?300:120))
+}
+function buildOrder(s,packs){
+ const recent=get('recent',[])
+ const age=new Map(recent.map((k,i)=>[k,i]))
+ const seen=new Map(),pairs=new Map(),order=[]
+ const ranks=new Map(packs.map(k=>[k,bank[k].map((_,i)=>age.get(itemKey(k,i))??Infinity)]))
+ const priority=(pack,i)=>seen.get(pack+'|'+i)??ranks.get(pack)[i]
+ function take(pack){
+  const index=shuffle(bank[pack].map((_,i)=>i))
+  index.sort((a,b)=>priority(pack,b)-priority(pack,a))
+  const a=index.shift()
+  const row=[pack,a]
+  if(mode==='high'){
+   const val=i=>bank[pack][i][1],gap=i=>Math.abs(val(a)-val(i))
+   const candidates=index.filter(i=>gap(i)>0)
+   const ages=new Map(candidates.map(i=>{
+    const key=matchKey(pack,a,i);return [i,pairs.get(key)??age.get(key)??Infinity]
+   }))
+   const pairAge=i=>ages.get(i)
+   candidates.sort((i,j)=>pairAge(j)-pairAge(i)||priority(pack,j)-priority(pack,i))
+   const first=candidates[0]
+   const best=candidates.filter(i=>pairAge(i)===pairAge(first)&&priority(pack,i)===priority(pack,first))
+   best.sort((i,j)=>gap(i)-gap(j))
+   const b=s.options.variant==='Easy'?best.at(-1):s.options.variant==='Hard'?best[0]:best[Math.floor(Math.random()*best.length)]
+   pairs.set(matchKey(pack,a,b),-order.length-1)
+   row.push(b)
+   if(Math.random()<.5)[row[1],row[2]]=[row[2],row[1]]
+  }
+  for(const i of row.slice(1))seen.set(pack+'|'+i,-order.length-1)
+  order.push(row)
+ }
+ let previous=get('lastPack','')
+ while(order.length<s.limit){
+  const round=shuffle(packs.slice())
+  if(round.length>1&&round[0]===previous)round.push(round.shift())
+  for(const pack of round){
+   take(pack);previous=pack
+   if(order.length===s.limit)break
+  }
+ }
+ return order
+}
+
+function deal(s,t){
+ s.swapped=false;delete s.answer
+ s.round++;s.turn=uid();s.phase='play';s.deadline=t+1000*Math.max(5,s.options.seconds-(s.options.variant==='Accelerating'?2*(s.round-1):0));s.votes={};s.frozen=0;s.until=0;s.invalid={};s.gains={}
+ const [pack,index]=s.order[s.round-1];s.category=pack
+ if(mode==='high'){
+  s.q=[pack,...bank[pack][index],...bank[pack][s.order[s.round-1][2]]]
+ }else{
+  s.q=bank[pack][index]
+  if(mode==='hot'){
+   const ids=active(s)
+   s.star=ids.find(k=>s.players[k].seat>s.prev)||ids[0];s.prev=s.players[s.star].seat
+  }
+ }
+}
+function begin(s,t){
+ check(people(s).length>=2,'You need two players.')
+ s.round=0;s.prev=-1;delete s.surprise;delete s.showAwards
+ for(const [,p] of roster(s)){p.points=mode==='last'?s.options.lives:0;p.hits=0;p.attempts=0;p.guesses=0;p.reads={};p.run=0;p.best=0}
+ s.used={};s.order=[]
+ const count=people(s).length
+ s.limit=s.options.variant==='Equal turns'?Math.ceil(s.options.rounds/count)*count:s.options.rounds
+ const packs=keys(bank).filter(k=>s.options.packs.includes(k))
+ check(packs.length,'Select at least one pack.')
+ s.order=buildOrder(s,packs)
+ deal(s,t)
+}
+function resolveRound(s,t){
+ s.phase='reveal';s.until=t+revealDelay(s,t,1400);s.deadline=0;s.frozen=0
+ const ans=s.votes?.[s.star]
+ s.answer=ans??''
+ if(ans==null)return
+ const f=s.players[s.star]
+ let n=0,h=0
+ for(const [k,p] of roster(s)){
+  if(k===s.star||p.left||!locked(s,k))continue
+  const hit=s.votes[k]===ans
+  const link=((p.reads??={})[s.star]??={n:0,h:0})
+  link.n++;p.guesses++;f.attempts++;n++
+  p.run=hit?p.run+1:0;p.best=Math.max(p.run,p.best)
+  if(hit){link.h++;f.hits++;h++;p.points++;(s.gains??={})[k]=true}
+ }
+ const prev=s.surprise
+ if(n&&h<n&&(!prev||h/n<prev.h/prev.n||(h/n===prev.h/prev.n&&n>prev.n)))s.surprise={name:f.name,n,h,round:s.round,question:s.q[0],answer:s.q[+ans+1]}
+}
+function finish(s){if(mode==='last')for(const [,p] of roster(s))if(p.away)p.points=0;s.phase='end';s.deadline=s.until=s.frozen=0;s.turn=uid()}
+function maintain(s,t){
+ if(practice){for(const [,p] of roster(s)){p.seen=t;p.away=false}}
+ for(const [k,r] of entries(s.readers))if(t-r.seen>30000)delete s.readers[k]
+ for(const [,p] of roster(s))if(t-p.seen>90000)p.away=true
+ const alive=people(s).filter(([,p])=>t-p.seen<=45000)
+ if(alive.length&&(s.players[s.host].away||s.players[s.host].left||t-s.players[s.host].seen>45000))s.host=alive[0][0]
+ if(s.phase==='play'&&!s.frozen&&(t>=s.deadline||active(s).every(k=>locked(s,k))||mode==='hot'&&!locked(s,s.star)&&(s.players[s.star].left||s.players[s.star].away)))resolveRound(s,t)
+}
+function act(s,id,a,v,turn,t){
+ const p=s.players[id]
+ check(p&&!p.left);p.seen=t;p.away=false
+ if(a==='leave'){
+  p.left=true
+  if(id===s.host)s.host=people(s)[0]?.[0]||roster(s).find(([,q])=>!q.left)?.[0]||id
+  maintain(s,t);return
+ }
+ check(s.turn===turn)
+ if(a==="swap")return swapPrompt(s,id,t)
+ if(a==='vote'){
+  check(s.phase==='play'&&!s.frozen&&active(s).includes(id)&&!locked(s,id))
+  if(t>=s.deadline){resolveRound(s,t);return}
+  if(mode==='last'){
+   v=v.trim().slice(0,38);check(norm(v),'Type an answer.')
+   check(!vals(s.votes).some(x=>norm(x)===norm(v)),'Already taken. Try another answer.')
+  }else check((mode==='hot'?['0','1','2','3']:['0','1']).includes(v))
+  ;(s.votes??={})[id]=v;maintain(s,t);return
+ }
+ check(id===s.host,'Only the host can do that.')
+ if(a==='lobby'&&s.phase==='end'){
+  for(const k of keys(s))if(!['players','host','options','created','serial','version','readers'].includes(k))delete s[k]
+  Object.assign(s,{phase:'lobby',turn:uid(),round:0})
+  for(const [,player] of roster(s)){
+   player.points=0;player.lost=false;player.queued=false;player.best=player.run=0
+  }
+  return
+ }
+ if(a==='start'&&['lobby','end'].includes(s.phase))return begin(s,t)
+ if(a==='settings'&&s.phase==='lobby'){s.options=v;return}
+ if(a==='finish'){check(s.phase!=='reveal'||t>=s.until,'Wait for the reveal.');return finish(s)}
+ if(a==='transfer'){check(people(s).some(([k])=>k===v));s.host=v;return}
+ if(s.phase==='play'){
+  if(a==='pause'){
+   if(s.frozen){s.deadline+=t-s.frozen;s.frozen=0}else if(t<s.deadline)s.frozen=t
+   return
+  }
+  if(a==='extra'){s.deadline+=15000;return}
+  if(a==='speak'){const to=reader(s,t);check(to,'Enable voice on the TV.');s.readVoice={id:uid(),by:id,to,turn,at:t};return}
+  if(a==='reveal')return resolveRound(s,t)
+ }
+ check(s.phase==='reveal'&&t>=s.until)
+ if(mode==='last'&&a==='reject'){check(locked(s,v));(s.invalid??={})[v]=!s.invalid[v];return}
+ check(a==='next')
+ if(mode==='last'){
+  const players=active(s),lost=players.filter(k=>!locked(s,k)||s.invalid?.[k])
+  if(!players.every(k=>lost.includes(k)&&s.players[k].points===1))for(const k of lost)s.players[k].points--
+ }
+ if(s.round>=s.limit)return finish(s)
+ if(active(s).length<2){
+  const absent=roster(s).some(([,p])=>p.away&&!p.left&&(mode!=='last'||p.points>0))
+  check(!absent,'Waiting for a reconnect. Use Menu to end the game if they cannot return.')
+  return finish(s)
+ }
+ deal(s,t)
+}
+function bots(s){
+ if(s?.phase!=='play'||s.frozen)return
+ if(s.botTurn===s.turn&&active(s).includes(me)){if(locked(s,me))resolveRound(s,now());return}
+ s.botTurn=s.turn
+ const taken=new Set(vals(s.votes).map(norm))
+ const pool=shuffle(s.q.slice(1).filter(v=>!taken.has(norm(v))))
+ for(const k of active(s))if(k!==me&&!locked(s,k)&&s.phase==='play'){
+  const v=mode==='last'?pool.pop():String(Math.floor(Math.random()*(mode==='hot'?4:2)))
+  if(v&&(mode!=='last'||Math.random()>.21||!active(s).includes(me)))act(s,k,'vote',v,s.turn,now())
+ }
+}
+let state=null,code='',practice=false,choice='',busy=false,polling=false,timer,offset=0,session=0,revision='',toastTimer,form,view='home',statsPage=0
+const now=()=>Date.now()+offset, app=$('app'), sheet=$('sheet')
+const btn=(action,label,cls='',disabled=false)=>`<button data-a="${action}" class="${cls}" ${disabled?'disabled':''}>${label}</button>`
+const primary=(a,v,d=false)=>btn(a,v,'primary',d)
+const nameKey=v=>String(v||'Guest').toLowerCase().trim()
+const link=()=>new URL('?room='+code,location.href).href
+const roomURL=()=>DB+'rooms/gn-hot-'+code+'.json'
+const number=n=>String(n).padStart(2,'0')
+const named=(s,k)=>esc(s.players[k]?.name||'–')
+function notice(t){
+ const node=sheet.open?$('alert'):$('toast')
+ if(!node)return
+ clearTimeout(toastTimer);node.textContent=t;toastTimer=setTimeout(()=>node.textContent='',4200)
+}
+function dialog(title,html){
+ sheet.innerHTML=`<div class="stack"><div class="between"><h2>${title}</h2>${btn('close',title==='Packs & settings'?'Cancel':'Done','flat')}</div><div role="alert" id="alert"></div>${html}</div>`
+ if(!sheet.open)sheet.showModal()
+}
+async function request(url,opt={}){
+ const ctrl=new AbortController(),alarm=setTimeout(()=>ctrl.abort(),9000)
+ try{
+  const r=await fetch(url,{cache:'no-store',signal:ctrl.signal,...opt}).catch(()=>{throw Object.assign(Error('Connection interrupted.'),{retryable:true})})
+  if(r.status===412)return {conflict:true}
+  if(r.status>=500||r.status===429)throw Object.assign(Error('Room unavailable.'),{retryable:true})
+  check(r.ok,r.status===403||r.status===401?'Room access denied. Check Firebase permissions.':'Could not reach the room. Try again.')
+  const date=Date.parse(r.headers.get('date'))
+  if(Number.isFinite(date)&&Math.abs(date+500-now())>1200)offset=date+500-Date.now()
+  return {data:await r.json().catch(()=>{throw Object.assign(Error('Response interrupted.'),{retryable:true})}),tag:r.headers.get('etag')}
+ }finally{clearTimeout(alarm)}
+}
+async function transact(url,fn,initial){
+ for(let i=0;i<9;i++){
+  const {data,tag}=i===0&&initial?.tag?initial:await request(url,{headers:{'X-Firebase-ETag':'true'}})
+  check(tag,'Room version missing.')
+  const next=fn(data)
+  if(next===undefined)return data
+  const r=await request(url,{method:'PUT',headers:{'If-Match':tag,'Content-Type':'application/json'},body:JSON.stringify(next)})
+  if(!r.conflict)return r.data
+  await new Promise(done=>setTimeout(done,60+Math.random()*180))
+ }
+ throw Error('Busy room. Please try again.')
+}
+const temporary='gn-retry-'+mode
+function readTab(key){
+ try{return JSON.parse(sessionStorage.getItem(temporary+key))}catch{return null}
+}
+function writeTab(key,v){
+ try{if(v)sessionStorage.setItem(temporary+key,JSON.stringify(v));else sessionStorage.removeItem(temporary+key)}catch{}
+}
+let pending=readTab('vote')
+function forgetVote(){pending=null;writeTab('vote',null)}
+function sameRound(r,s){
+ return r&&s&&r.player===me&&r.created===s.created&&r.turn===s.turn&&r.code===code
+}
+function rememberDraft(){
+ if(!practice&&state?.phase==='play'&&mode==='last'&&!locked(state,me)&&$('answer'))writeTab('draft',{code,player:me,created:state.created,turn:state.turn,value:$('answer').value})
+}
+function reconcile(s){
+ if(practice)return
+ const draft=readTab('draft')
+ if(draft&&(!sameRound(draft,s)||s.phase!=='play'||locked(s,me)))writeTab('draft',null)
+ if(!pending)return
+ if(!sameRound(pending,s)||locked(s,me)||s.phase!=='play'||!s.frozen&&now()>=s.deadline){
+  if(s.created===pending.created&&pending.code===code&&pending.turn===s.turn&&!locked(s,me))notice('Time ended before your answer could be saved.')
+  forgetVote()
+ }
+}
+function recoveryMessage(){
+ return pending?'Answer pending · Retrying while the round is open…':'Reconnecting… Your seat is saved.'
+}
+const wake=()=>{
+ if(document.hidden||practice||!state)return
+ clock()
+ schedule(10)
+}
+document.addEventListener('input',e=>{if(e.target.id==='answer')rememberDraft()})
+window.addEventListener('pagehide',()=>{rememberDraft();clearTimeout(timer)})
+window.addEventListener('pageshow',wake)
+window.addEventListener('online',wake)
+window.addEventListener('offline',()=>{if(state&&!practice)$('offline').textContent=recoveryMessage()})
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){rememberDraft();clearTimeout(timer)}
+ else if(practice)clock()
+ else wake()
+})
+
+function schedule(ms=1250){
+ clearTimeout(timer)
+ if(state&&!practice&&!document.hidden)timer=setTimeout(poll,ms)
+}
+function leaveLocal(msg=''){
+ if(!practice){forgetVote();writeTab('draft',null)}
+ session++;state=null;manageClock();choice='';code='';revision='';practice=false;clearTimeout(timer);sheet.close();$('offline').textContent=''
+ put('room','');if(location.protocol.startsWith('http'))history.replaceState(null,'',location.pathname)
+ home();if(msg)notice(msg)
+}
+function validate(s){
+ check(practice||!expired(s,now()),'Room not found or expired.')
+ check(s.version===versionId,'Question packs differ. Refresh all devices from the same site.')
+}
+async function connect(host){
+ const name=$('name').value.trim()
+ check(name,'Enter your name.')
+ put('name',name)
+ code=host?Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[n%24]).join(''):$('code').value.toUpperCase().trim()
+ check(/^[A-Z]{4}$/.test(code),'Enter a four-letter room code.')
+ const s=await transact(roomURL(),s=>{
+  if(host){check(expired(s,now()),'Room code in use. Tap Host again.');return create(me,name,now(),pref())}
+  validate(s);seat(s,me,name,now());maintain(s,now());return s
+ })
+ session++;put('room',code)
+ if(location.protocol.startsWith('http'))history.replaceState(null,'','?room='+code)
+ accept(s);schedule(500)
+}
+async function poll(){
+ if(!state||practice||document.hidden)return
+ if(busy||polling)return schedule(450)
+ polling=true
+ const epoch=session,url=roomURL()
+ let delay=state.phase==='end'?4000:state.frozen?1800:state.phase==='play'?900:1500
+ try{
+  const snapshot=await request(url,{headers:{'X-Firebase-ETag':'true'}});let s=snapshot.data
+  if(session!==epoch||busy)return
+  if(s?.created!==state.created||expired(s,now())||s.version!==versionId||!s.players[me]||s.players[me].left)return leaveLocal('Room closed, changed or seat released.')
+  const t=now()
+  if(s.players[me].away||t-s.players[me].seen>12000||t-s.players[s.host]?.seen>45000||people(s).some(([,p])=>t-p.seen>90000)||s.phase==='play'&&!s.frozen&&s.deadline&&t>=s.deadline){
+   s=await transact(url,r=>{
+    if(epoch!==session||r?.created!==state?.created||expired(r,now())||!r.players[me]||r.players[me].left||r.version!==versionId)return
+    seat(r,me,r.players[me].name,now());maintain(r,now());return r
+   },snapshot)
+  }
+  if(session===epoch&&!busy){
+   if(s?.created!==state?.created)return leaveLocal('Room changed. Rejoin to continue.')
+   accept(s)
+   if(pending&&state&&!state.frozen&&sameRound(pending,state)){
+    busy=true
+    try{await send('vote',pending.value)}catch(e){notice(e.message)}finally{busy=false}
+   }
+  }
+ }catch{if(session===epoch){$('offline').textContent=recoveryMessage();delay=2400}}
+ finally{polling=false;if(session===epoch)schedule(delay)}
+}
+async function send(a,v){
+ const turn=state.turn,phase=state.phase
+ const mutate=s=>{
+  validate(s);check(s.created===state.created,'Room replaced. Rejoin the room.')
+  if(a==='vote'&&s.turn===turn&&locked(s,me))return
+  check(s.phase===phase||a==='leave')
+  act(s,me,a,v,turn,now())
+  return vals(s.players).some(p=>!p.left&&!p.ghost)?s:null
+ }
+ if(practice){
+  const s=mutate(structuredClone(state));bots(s);accept(s);return
+ }
+ session++
+ if(a==='vote'){
+  pending={code,turn,player:me,created:state.created,value:v};writeTab('vote',pending)
+  $('offline').textContent='Saving answer…'
+ }
+ let retry=false
+ try{
+  const s=await transact(roomURL(),mutate)
+  if(a==='leave')leaveLocal()
+  else accept(s)
+ }catch(e){
+  if(a==='vote'){
+   if(e.retryable){retry=true;$('offline').textContent=recoveryMessage();return}
+   forgetVote();$('offline').textContent=''
+  }
+  throw e
+ }finally{schedule(retry?1600:200)}
+}
+function practiceRoom(){
+ practice=true;code='DEMO'
+ const s=create(me,$('name').value.trim()||'You',now(),pref())
+ for(const n of ['Lou','Sam','Fran','Kit'])seat(s,'bot'+n,n.toLowerCase()===s.players[me].name.toLowerCase()?n+' B':n,now())
+ act(s,me,'start',null,s.turn,now());bots(s);accept(s)
+}
+const categories=keys(bank)
+const mature=k=>k.includes('18+')
+const standard=categories.filter(k=>!mature(k))
+let currentPrefs=null
+const defaults=()=>({rounds:mode==='hot'?8:mode==='last'?12:10,seconds:mode==='high'?15:25,lives:3,packs:standard,variant:'Equal turns'})
+function pref(){
+ if(currentPrefs)return currentPrefs;const opt=get('hot75',null)||{...get('packs73',defaults()),variant:'Equal turns'}
+ opt.packs=standard.filter(k=>opt.packs?.includes(k))
+ return opt.packs.length?opt:defaults()
+}
+const summary=o=>(o.packs.some(mature)?'18+ · Rude enabled · ':'')+(o.packs.length<=3?o.packs.join(' · '):o.packs.length+' packs')+' / '+o.variant
+let chosen=[]
+function packGroups(){
+ const groups=mode==='high'?{'Sport':['Premier League goals','Premier League assists','Premier League appearances','Paris 2024 medals'],'Screen & sound':['2019 worldwide box office','2001 worldwide box office','2023 worldwide box office','Best Picture · film year','UK singles','Christmas No. 1s','Eurovision 2024','YouTube'],'Games & books':['Video games','Consoles','Books']}:{'Standard packs':standard,'Adults only · opt in each visit':categories.filter(mature)}
+ const rest=categories.filter(k=>!Object.values(groups).flat().includes(k))
+ if(rest.length)groups['World, science & speed']=rest
+ return entries(groups).map(([label,names])=>{
+  const list=names.filter(k=>categories.includes(k))
+  return list.length?'<small>'+label+'</small><div class="packGrid">'+list.map(name=>{const i=categories.indexOf(name);return '<button id="pack'+i+'" data-a="toggle:'+i+'"><span>'+esc(name)+'</span><b>'+bank[name].length+'</b></button>'}).join('')+'</div>':''
+ }).join('')
+}
+function options(opt=state?.options||pref()){
+ chosen=opt.packs.slice()
+ const pick=(k,label,items)=>`<label class="line">${label}<select id="${k}">${items.map(x=>`<option ${x===opt[k]?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`
+ const [setting,list,help]=mode==='hot'?['Turn order',['Standard','Equal turns'],'Equal turns rounds the game up to a full rotation.']:mode==='high'?['Difficulty',['Standard','Easy','Hard'],'Easy favours bigger gaps. Hard picks the closest available rival.']:['Countdown',['Standard','Accelerating'],'Accelerating cuts two seconds each round, down to five.']
+ dialog('Packs & settings',`<small id="packCount"></small><div class="row">${btn('all',mode==='high'?'Select all':'All standard')}${btn('clear','Clear')}</div>${packGroups()}`+pick('rounds',mode==='last'?'Round limit':'Rounds',[4,6,8,10,12,16,20,24])+pick('seconds','Seconds',[10,15,20,25,30,45,60])+(mode==='last'?pick('lives','Lives',[1,2,3,4,5]):'')+pick('variant',setting,list)+`<p class="muted">${help} Short packs reshuffle once exhausted.</p>`+btn('resetSettings','Restore defaults','flat')+btn('forget','Clear local question history','flat')+'<div class="savebar">'+primary('save','Save settings')+'</div>')
+ sheet.scrollTop=0
+ refreshPacks()
+}
+function refreshPacks(){
+ categories.forEach((name,i)=>{$('pack'+i).setAttribute('aria-pressed',String(chosen.includes(name)))})
+ $('packCount').textContent=chosen.length+' selected · '+chosen.reduce((n,k)=>n+bank[k].length,0)+(mode==='high'?' entries':' prompts')
+
+ sheet.querySelector('[data-a="save"]').disabled=!chosen.length
+}
+function home(){
+ const room=(new URLSearchParams(location.search).get('room')||get('room')).slice(0,4)
+ app.innerHTML=`<nav><a href="index.html">← Game Night</a><a href="${slug}-tv.html">TV display ↗</a></nav><div class="hero">${logo}<h1>${title}</h1><p>${tagline}</p></div><section class="stack"><input id="name" aria-label="Your name" placeholder="Your name" autocomplete="nickname" maxlength="16" value="${esc(get('name'))}"><div class="row"><input id="code" aria-label="Room code" maxlength="4" placeholder="Room code" value="${esc(room)}">${btn('join','Join room')}</div>${primary('host','Host a game →')}${btn('practice','Play with bots')}<button data-a="settings">Packs & settings →</button><div id="homePacks" class="packInfo">${esc(summary(pref()))}</div><details><summary>How to play · 2–8 players</summary><p>${rules}</p><p>Share the room code with friends. Everyone joins before the host starts. If disconnected, rejoin from the same browser.</p></details></section>`
+}
+function controls(){
+ const s=state,host=s.host===me
+ dialog('Room controls',`<p>${rules}</p>`+(host&&s.phase==='play'?btn('pause',s.frozen?'Resume':'Pause')+btn('extra','Add 15 seconds')+btn('reveal','Close answers now'):'')+(host&&!practice?people(s).filter(([k])=>k!==me).map(([k])=>btn('transfer:'+k,'Make '+named(s,k)+' host')).join(''):'')+(host&&['play','reveal'].includes(s.phase)?btn('finish','End game now'):'')+btn('leave','Leave room'))
+}
+function standings(s,review=false){
+ return score(s).map(([id,p])=>{
+  const vote=s.votes?.[id],out=mode==='last'&&p.points===0&&s.phase!=='lobby'
+  const result=mode==='last'?(vote?esc(vote):'No answer'):vote!=null?esc(mode==='hot'?s.q[+vote+1]:s.q[1+2*Number(vote)]):'No answer'
+  const status=p.away?'Away':out?'Out':s.phase==='lobby'?(id===s.host?'Host':'Ready'):s.phase==='play'?(locked(s,id)?'Locked ✓':'Thinking…'):review?result:''
+  const judge=review&&mode==='last'&&vote&&s.host===me
+  return `<div class="line">${face(p.seat)}<strong>${named(s,id)}${id===me?' · You':''}<div class="muted">${status}${review&&s.invalid?.[id]?' ✕':''}${s.phase==='end'&&mode==='hot'&&p.attempts?'Predicted by '+Math.round(p.hits*100/p.attempts)+'%':''}${s.phase==='end'&&mode==='high'?'Best streak · '+p.best:''}</div></strong>${judge?btn('reject:'+id,s.invalid?.[id]?'Restore':'Reject'):''}${s.phase==='lobby'?'':`<b>${review&&s.gains?.[id]?'+1 → ':''}${p.points}${mode==='last'?' ♥':''}</b>`}</div>`
+ }).join('')
+}
+function swapPrompt(s,id,t){
+ check(s.phase==='play'&&id===s.star&&!locked(s,id)&&!s.swapped&&!s.frozen&&t<s.deadline,'This question can no longer be changed.')
+ const candidates=s.options.packs.flatMap(k=>bank[k].map((row,i)=>[k,i]).filter(([k,i])=>bank[k][i][0]!==s.q[0]))
+ check(candidates.length,'No other questions available.')
+ const scheduled=new Set(s.order.map(([k,i])=>itemKey(k,i)))
+ const old=new Set(get('recent',[]))
+ const quality=([k,i])=>(scheduled.has(itemKey(k,i))?0:4)+(old.has(itemKey(k,i))?0:2)+(k===s.category?1:0)
+ const [pack,index]=shuffle(candidates).sort((a,b)=>quality(b)-quality(a))[0]
+ const future=s.order.findIndex(([k,i],j)=>j>=s.round&&k===pack&&i===index)
+ if(future>=0)s.order[future]=s.order[s.round-1]
+ s.order[s.round-1]=[pack,index]
+ s.turn=uid();s.swapped=true;s.votes={};s.category=pack;s.q=bank[pack][index];s.deadline=t+s.options.seconds*1000
+ delete s.readVoice
+}
+function finalReport(s){
+ const {rows,links,duos,badges}=reports(s),p=rows.find(x=>x.id===me)
+ const incoming=links.filter(x=>x.b===p).sort((a,b)=>b.h/b.n-a.h/a.n)
+ const known=incoming.map(x=>x.h/x.n)
+ const level=v=>incoming.filter(x=>x.h/x.n===v).map(x=>esc(x.a.name)).join(', ')
+ const perPerson=rows.filter(x=>x!==p).map(x=>{
+  const a=links.find(y=>y.a===p&&y.b===x),b=incoming.find(y=>y.a===x),c=duos.find(y=>[y.a,y.b].includes(p)&&[y.a,y.b].includes(x))
+  const ratio=z=>z?z.h+'/'+z.n:'—'
+  return `<div><strong>${esc(x.name)}</strong><span>${ratio(a)}</span><span>${ratio(b)}</span><b>${c?rate(c.h,c.n):'—'}</b></div>`
+ }).join('')
+ const surprise=s.surprise
+ return `<div class="twoStats"><div><small>Your accuracy</small><b>${rate(p.h,p.n)}</b>${p.h} of ${p.n} right</div><div><small>They guessed you</small><b>${rate(p.known,p.received)}</b>${p.known} of ${p.received} right</div></div>
+ <details class="insights"><summary>Who knows you best?</summary>
+ ${known.length?`<p><b>Knows you best</b> · ${level(known[0])}</p>${known.at(-1)!==known[0]?`<p><b>Lowest accuracy</b> · ${level(known.at(-1))}</p>`:''}`:'<p>Nobody predicted you this game.</p>'}
+ <div class="matrix75"><div><small>Player</small><small>You got</small><small>They got</small><small>Match</small></div>${perPerson}</div>
+ <p>You got shows your guesses about them. They got shows theirs about you. Match combines both directions when both players guessed.</p></details>
+ ${badges.length?`<section class="honours"><h2>Game awards</h2>${badges.map(b=>`<article><small>${esc(b.title)} · ${esc(b.metric)}</small><strong>${b.who.length>3?esc(b.who.slice(0,2).join(' / '))+'<details><summary>All '+b.who.length+' joint winners</summary>'+b.who.map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>':esc(b.who.join(' / '))}</strong><span>${esc(b.sub)}</span></article>`).join('')}</section>`:''}
+ ${surprise?`<section class="panel stack"><small>Biggest surprise · Round ${surprise.round}</small><strong>${esc(surprise.name)} · ${esc(surprise.question)}</strong><h2>${esc(surprise.answer)}</h2><p>${surprise.h} of ${surprise.n} got it right</p></section>`:''}`
+}
+function round75(s,playing,seen,host){
+ const mine=s.star===me,done=locked(s,me),p=s.players[s.star],r=crowd(s)
+ let html=`<div class="between"><small>${esc(s.category)}${s.swapped?' · New question':''}</small>${playing?'<b id="clock"></b>':''}</div><div class="seat75 ${mine?'mine':''}">${spot(p.name,p.seat,mine,!playing)}<section class="promptBox">${esc(s.q[0])}</section></div>`
+ if(playing){
+  if(s.frozen)return html+(host?primary('pause','Resume game'):'Paused by host')
+  if(done)html+=`<section class="panel"><small>${mine?'Your answer':'Your prediction'} · Locked ✓</small><h2>${esc(s.q[+s.votes[me]+1])}</h2></section>`
+  else{
+   html+=`<div class="choicesGrid ${mine?'pickMine':''}">${s.q.slice(1).map((x,i)=>btn('vote:'+i,esc(x),'answerBtn')).join('')}</div>`
+   if(mine&&!s.swapped)html+=btn('swap','↻  Swap question · 1 left','swap75')
+  }
+  html+=progress75(r.count,r.total)
+  if(host&&reader(s,now()))html+=btn('speak','◖)) Read on TV')
+  html+='<details><summary>Players & scores</summary>'+standings(s)+'</details>'
+ }else if(!seen)html+='<h2 id="waiting">Answers in…</h2>'
+ else{
+  const outcome=s.answer===''?'':mine?'Your answer':s.gains?.[me]?'You got it! +1':done?'You guessed '+esc(s.q[+s.votes[me]+1]):'You missed this one'
+  html+=breakdown(r)+`<div class="roundNote">${outcome}${outcome&&s.answer!==''?' · ':''}${s.answer!==''?named(s,s.star)+' chose '+esc(s.q[+s.answer+1]):''}</div>`
+  html+=(host?primary('next',s.round>=s.limit?'Final scores':'Next round →'):'Waiting for the host…')+'<details><summary>Round scores</summary>'+standings(s,true)+'</details>'
+ }
+ return html
+}
+
+let ready=false
+function render(){
+ const s=state,host=s.host===me,lobby=s.phase==='lobby',end=s.phase==='end',opt=s.options
+ const q=s.q||[],my=s.players[me],done=locked(s,me),seen=s.phase==='reveal'&&now()>=s.until
+ ready=seen
+ if(seen)manageClock()
+ const saved=readTab('draft')
+ const draft=$('answer')?.value||(!practice&&sameRound(saved,s)?saved.value:''),focus=document.activeElement===$('answer')
+ let html=`<header><strong>${practice?'Practice':esc(code)}</strong><small>${lobby?title:'Round '+s.round+' / '+s.limit}</small>${btn('controls','Menu')}</header><div class="stack">`
+ if(lobby){
+ html+=`<section class="panel stack"><small>Invite your friends</small><h2 class="code">${esc(code)}</h2>${btn('share','Share invite link')}<p>${rules}</p></section><div class="between"><b>${opt.variant==='Equal turns'&&people(s).length?Math.ceil(opt.rounds/people(s).length)*people(s).length:opt.rounds} rounds · ${opt.seconds}s ${mode==='last'?'· '+opt.lives+' lives':''}</b>${host?btn('settings','Packs & settings'):''}</div><p class="packInfo">${esc(summary(opt))}</p>${standings(s)}${host?primary('start','Start game',people(s).length<2):'Waiting for '+named(s,s.host)+' to start…'}`
+ }else if(end){
+ const list=score(s),top=list.filter(([,p])=>p.points===list[0][1].points)
+ html+=`<section class="win"><small>${top.length===1?'Winner':'Joint winners'}</small><div>${top.map(([,p])=>face(p.seat)).join('')}</div><h2>${top.map(([k])=>named(s,k)).join(' & ')}</h2></section>${standings(s)}${finalReport(s)}${host?primary('start','Play again')+btn('lobby','Back to lobby'):''}${btn('leave','Back to menu')}`
+ }else{
+ html+=round75(s,s.phase==='play',seen,host)
+ }
+ app.innerHTML=html+'</div>'
+ if($('answer')){$('answer').value=draft;if(focus)$('answer').focus()}
+ clock()
+}
+function accept(s){
+ if(!s?.players?.[me]||s.players[me].left)return leaveLocal('Your seat has been released.')
+ if(s.turn!==state?.turn||s.phase!==state?.phase||s.host!==state?.host){sheet.close();window.scrollTo(0,0)}
+ if(state?.turn!==s.turn&&s.swapped&&s.phase==='play'&&state?.round===s.round)notice('New question · Pick again')
+ reconcile(s);logPrompt(s)
+ const old=state
+ const sig=JSON.stringify([s.turn,s.phase,s.options,s.deadline,s.frozen,s.host,roster(s).map(([id,p])=>[id,p.points,p.away,p.left]),s.invalid,mode==='last'?s.votes:keys(s.votes),!!reader(s,now())])
+ state=s;manageClock();if(sig!==revision){
+  revision=sig
+  if(old?.turn===s.turn&&old?.host===s.host&&mode==='last'&&s.phase==='play'&&!s.frozen&&!locked(s,me)&&$('answer')&&document.activeElement===$('answer')&&$('progress')){
+   $('progress').innerHTML='<small>'+keys(s.votes).length+' locked in</small>'+standings(s)
+  }else render()
+ }
+ $('offline').textContent=!practice&&pending?recoveryMessage():''
+}
+function clock(){
+ const s=state,t=now();if(!s||document.hidden)return
+ if(s.phase==='reveal'&&!ready&&t>=s.until)return render()
+ if(s.phase!=='play')return
+ const n=Math.max(0,Math.ceil((s.deadline-(s.frozen||t))/1000)),el=$('clock')
+ if(el){const label=s.frozen?'Paused':n+'s';if(el.textContent!==label)el.textContent=label;countdown(el,s,s.frozen||t)}
+ if(practice&&!n&&!s.frozen){const r=structuredClone(s);maintain(r,t);accept(r)}
+}
+async function handle(action){
+ if(busy)return
+ busy=true
+ try{
+ const [a,v]=action.split(':')
+ if(a==='swap'&&(practice||keys(state.votes).length)&&!confirm('Swap this question? Everyone will pick again and the timer will restart.'))return
+ if(a==='forget'){if(confirm('Clear recent questions on this device for future games?')){put('recent',[]);put('lastPack','');notice('Question history cleared')}return}
+ if((a==='vote'||a==='swap')&&!practice&&pending&&sameRound(pending,state)){schedule(20);return}
+ if(a==='finish'&&!confirm('End this game for everyone?'))return
+ if(a==='leave'&&!practice&&state.phase!=='end'&&!confirm('Give up your seat? You cannot rejoin this room.'))return
+ if(a==='host'||a==='join')await connect(a==='host')
+ else if(a==='practice')practiceRoom()
+ else if(a==='controls')controls()
+ else if(a==='settings')options()
+ else if(a==='resetSettings')options(defaults())
+ else if(['all','clear','toggle'].includes(a)){
+  const k=categories[+v];if(a==='toggle'&&k&&mature(k)&&!chosen.includes(k)&&!confirm('Rude 18+ includes sexual humour. Only enable this pack if everyone playing and watching is 18 or older. Continue?'))return
+  chosen=a==='all'?standard.slice():a==='clear'?[]:chosen.includes(k)?chosen.filter(x=>x!==k):chosen.concat(k)
+  refreshPacks()
+ }
+ else if(a==='share'){if(location.protocol==='file:')notice('Share the room code '+code);else if(navigator.share)await navigator.share({title,url:link()});else{await navigator.clipboard.writeText(link());notice('Link copied')}}
+ else{
+  sheet.close()
+  if(a==='close')return
+  if(a==='leave'&&practice)return leaveLocal()
+  if(a==='save'){
+   const opt={rounds:+$('rounds').value,seconds:+$('seconds').value,lives:mode==='last'?+$('lives').value:3,packs:chosen.slice(),variant:$('variant').value||'Standard'}
+   check(opt.packs.length,'Choose a pack.');if(state)await send('settings',opt);currentPrefs=opt;put('hot75',{...opt,packs:opt.packs.filter(k=>!mature(k))});if(!state)$('homePacks').textContent=summary(opt)
+  }else await send(a,a==='vote'&&mode==='last'?$('answer').value:v)
+ }
+ }catch(e){if(e.name!=='AbortError'||action!=='share')notice(e.message)}finally{busy=false}
+}
+let lastTap='',tappedAt=0
+document.onclick=e=>{
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return
+ const action=b.dataset.a
+ if(/^(reject:|pause$|extra$|vote:|next$|start$)/.test(action)){
+  if(action===lastTap&&Date.now()-tappedAt<350)return
+  lastTap=action;tappedAt=Date.now()
+ }
+ return handle(action)
+}
+document.onsubmit=e=>{e.preventDefault();handle('vote')}
+
+let clockJob
+function manageClock(){
+ const needed=!document.hidden&&state&&((state.phase==='play'&&!state.frozen)||(state.phase==='reveal'&&(!ready||now()<state.until)))
+ if(needed&&clockJob==null)clockJob=setInterval(clock,250)
+ if(!needed&&clockJob!=null){window.clearInterval?.(clockJob);clockJob=null}
+}
+document.addEventListener('visibilitychange',manageClock)
+home()
+if(location.protocol.startsWith('http')&&window.performance?.getEntriesByType?.('navigation')?.[0]?.type==='reload'&&get('room')&&get('room')===$('code').value&&$('name').value){
+ busy=true
+ connect(false).catch(e=>notice(e.message||'Rejoin when online.')).finally(()=>{busy=false})
+}
+</script></html>

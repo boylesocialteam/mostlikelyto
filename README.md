@@ -1,109 +1,142 @@
-# Most Likely To 🎉
+# Game Night v7.9
 
-A party game for you and your friends. Everyone opens the same web link on their own phone, joins a room with a 4-letter code, and votes on who's *most likely to…* — results reveal live on every screen at once.
+## Final QA and mobile improvements
 
-Built as a plain static website (HTML + JavaScript) hosted free on **GitHub Pages**, syncing phones through a free **Firebase Realtime Database**. No server to run, no developer needed. Comfortable for small groups (built and tested for ~4–6 players).
+This update applies to V7.8. Copy the update files together once active rooms have finished, then refresh the affected pages. The complete build includes all earlier TV and phone changes. No question files or Firebase configuration changed in this release.
 
----
+Most Likely To retries interrupted votes in the same open round. Wait for the locked vote message before leaving the page. An unsent vote is discarded if the target is unavailable or voting ends. Rude and Dark humour packs require explicit opt-in. A page reload clears those preferences for new rooms. Existing rooms keep the host's current pack choices. Punchline remains a dedicated 18+ game for at least three players.
 
-## What's in here
+Last One Standing keeps the input position when the form refreshes during a round and clears old text on a new turn. Higher or Lower uses less work to pick comparisons from a fresh pack. All scoring and game modes remain unchanged.
 
-| File | What it does |
-|---|---|
-| `index.html` | The whole game — UI and logic |
-| `questions.js` | The question library (267 questions). **Edit this to add your own.** |
-| `firebase-config.js` | Your Firebase keys go here (one-time setup) |
-| `.nojekyll` | Tells GitHub Pages to serve the files as-is |
+## V7.8 TV update
 
----
+## Optional shared display
 
-## Setup — two steps, about 15 minutes total, free
+Open the TV page for the matching game on a second browser, enter the room code and enable sound there. Mirror that screen to Apple TV if needed. Use the existing sound sync test on the actual output. Allow voice only on the display you want to read prompts. Phones can play independently.
 
-### Step 1 — Set up Firebase (the live sync)
+Use Play again for the same settings or Back to lobby to change packs or invite friends. Both actions are on the host phone. Keep the TV connected for the next match. For an active V7.7 group, finish first and reload the pages together so the host sees the new lobby option. Practice and TV demos run separately.
 
-1. Go to **https://console.firebase.google.com** and sign in with a Google account.
-2. Click **Add project**, give it any name (e.g. `most-likely-to`), and create it. You can skip Google Analytics.
-3. On the project dashboard, click the **web icon** `</>` to "Add app to get started". Give it a nickname, click **Register app**. **Do not** tick "Firebase Hosting".
-4. Firebase shows you a `firebaseConfig = { … }` block. Copy those values.
-5. In the left menu go to **Build → Realtime Database → Create Database**. Pick a location, and choose **Start in test mode** (fine for a private game — you can lock it down later, see below). Click Enable.
-6. Open **`firebase-config.js`** in this project and paste your values over the `PASTE_…` placeholders. Make sure `databaseURL` is filled in — you'll find it at the top of the Realtime Database page (looks like `https://your-project-default-rtdb.firebaseio.com`).
-7. Save the file.
+The TV shows a final-round cue only for a known round limit. Podiums use shared places on ties. Highlights reflect votes received, winning or correct streaks, prediction awards or lives left, depending on the game. The Hot Seat retains its additional Awards control.
 
-That's the only file you edit for setup.
 
-### Step 2 — Publish to GitHub Pages (the shareable link)
+## Last One Standing
 
-**Easiest (browser only, no git):**
+Finish active Last One Standing rooms before replacing both pages. Reload all phones and displays together. Exact matches ignore accents, punctuation, spacing and case. Similar answers are suggestions for the host, never automatic penalties. Check the first submission before marking a duplicate. Players can request one review per round while a loss is pending. Accept or restore to cancel a loss, or confirm the penalty. Decisions become final when you advance. If everyone would go out, all keep their last life. At the round limit, equal leaders share the win.
 
-1. Create a free account at **https://github.com** if you don't have one.
-2. Click **New repository**, name it e.g. `most-likely-to`, set it **Public**, click **Create**.
-3. On the new repo page click **uploading an existing file**, then drag in **all the files from this folder** (`index.html`, `questions.js`, `firebase-config.js`, `.nojekyll`, `README.md`). Click **Commit changes**.
-4. Go to the repo's **Settings → Pages**. Under "Build and deployment", set **Source = Deploy from a branch**, **Branch = main**, folder **/(root)**, and **Save**.
-5. Wait ~1 minute, then refresh. GitHub shows your live link, like `https://yourname.github.io/most-likely-to/`.
 
-**If you prefer git (command line):**
+## Higher or Lower
 
-```bash
-cd most-likely-to-game
-git init && git add . && git commit -m "Most Likely To game"
-git branch -M main
-git remote add origin https://github.com/YOURNAME/most-likely-to.git
-git push -u origin main
-```
-Then enable Pages as in step 4 above.
+Update both phone and TV pages and packs/high.json together. Finish any active Higher or Lower game first and refresh both devices. The scoring rules changed for Supercars, so old versions cannot join new Higher or Lower rooms.
 
-### Play
+Select the side matching the heading. In Supercars, choose the shorter published time. In year categories, choose the later year. All other categories use the higher number. A correct answer is still one point. Misses and wrong picks break a streak. Personal bests are saved on each browser by name, separately for practice and live play. Equal names on one browser share that record. The TV shows round streaks and each player's best streak from this game only.
 
-Open your GitHub Pages link on your phone, type your name, tap **Host a new game**, and share the 4-letter code (or tap **Copy invite link**) with your friends. They open the link, enter the code, and you're playing. The host's phone drives the game (Start / Next / Reveal).
+The game uses fixed published figures. Acceleration testing conditions can differ. The Corvette ZR1X uses the [Chevrolet prepared-surface result](https://news.chevrolet.com/newsroom.detail.html/Pages/news/us/en/2026/jan/0113-zr1x.html). The illustration on each card is decorative. Flag glyphs depend on device support. Count-ups respect reduced-motion preferences.
 
----
+Easy and Hard favour the wider and narrower ends of the available gaps respectively. Play history, ties, recently shown items and remaining pairs can limit the choice. Comparisons use proportional gaps for quantities with large ranges, absolute gaps for dates, atomic numbers and acceleration times.
 
-## Add your own questions
 
-Open **`questions.js`** and copy an existing line:
+## The Hot Seat
 
-```js
-{"q": "Most likely to text the wrong group chat.", "cat": "Social Media", "tone": "Awkward", "diff": "Medium", "deb": 7, "hum": 8},
-```
+Refresh The Hot Seat on phones and TV together before starting a fresh room. Equal turns is the new default. It rounds up to a full rotation based on the starting group. Choose Standard for an exact round limit. A player in the seat can swap once per turn before locking in. Swaps restart the countdown and clear all predictions for that question. On a reveal, guesses are public. The player in the seat is excluded from prediction counts. Timeouts and void rounds earn no points and do not dilute accuracy.
 
-- `q` — the question. Always start with "Most likely to…", keep it under ~15 words.
-- `cat` — category (any label you like).
-- `tone` — `Funny`, `Wholesome`, `Savage`, `Chaotic`, `Awkward`, `Competitive`, `Random`, `Clever`, `Cute`.
-- `deb` / `hum` — debate and humour scores out of 10 (used only for the 🔥 badge and the "High debate" vibe filter).
+At the end, tap Who knows you best? on your phone for head-to-head results. You got means predictions you made about them. They got means their predictions about you. Match is total correct guesses divided by total predictions between a pair who have both guessed. The biggest surprise is the lowest success rate with at least one incorrect guess, favouring larger samples in a tie. Best Friend counts correct guesses in one direction. Awards share ties and skip categories without meaningful results. Use Awards on the TV after the game to step through them. Match statistics are in the current room and reset on rematch. No permanent account or new database is needed.
 
-Add as many lines as you want, commit/upload the file, and they're live. The master library and a spreadsheet version live in the parent project folder if you want to bulk-edit.
 
----
+Open index.html to choose a game. Play opens the phone view. TV display opens the optional matching spectator page. Phones and TV must select the same game. Each game has its own lobby and four-letter codes. Switching games starts a fresh lobby.
 
-## Making it private (optional, recommended)
+## V7.4 stability update
 
-Test mode lets anyone with your database URL read/write for 30 days. For a private friends game that's usually fine, but to lock it to just game rooms, go to **Realtime Database → Rules** and paste:
+Finish active rooms before upgrading and refresh every phone and display together. The three newer games use a revised round schedule. Old versions cannot join their new rooms.
 
-```json
-{
-  "rules": {
-    "rooms": {
-      "$code": {
-        ".read": true,
-        ".write": true
-      }
-    },
-    "stats": {
-      ".read": true,
-      ".write": true
-    }
-  }
-}
-```
+A host’s browser remembers recent question identifiers locally. Use Clear local question history in settings (Clear local prompt history in Punchline) to reset future deals without changing points. Small packs recycle as needed. History is limited to 100 recent Most Likely To questions, 120 Punchline prompts, 120 prompts in each of The Hot Seat and Last One Standing and 100 Higher or Lower comparisons including item identifiers.
 
-The `stats` section is required for the **Group Stats** page (all-time votes, round wins, and answer history). If you tightened your rules earlier to rooms-only, re-paste the block above and Publish, or the stats won't save.
+In Most Likely To and the three newer games a pending answer retries only while that round is open. Confirmation requires a working connection. Returning to the same room in the same browser tab can restore pending submissions and a Last One Standing draft if session storage is available. Closing the tab can discard unsent answers. Host inactivity for 45 seconds enables handover. After 90 seconds inactive players are marked away. If advancing would end play because someone is away, wait for them to rejoin or explicitly end via Menu.
 
-This keeps writes scoped to room data. Note: because it's a client-only game, a technically-minded player could in theory peek at votes in the database before the reveal — for a casual game among friends this isn't a concern, but it's why this is best kept to people you trust. True vote-hiding would need a small server, which this deliberately avoids.
+## Publish on your existing site
 
----
+Back up the current site. For a full installation, publish the contents of Game-Night-v7.9 at the existing site root, keeping other project files. Preserve any newer local edits to cards.js, questions.js and your existing configuration. No install or build is required. Finish active games before updating, then refresh all devices. Old index.html?room=ABCD invitations redirect to most-likely.html.
 
-## Costs
+The project continues to use the existing Firebase Realtime Database via REST. Check that your existing rules allow the new game paths under rooms/gn-hot-CODE, rooms/gn-high-CODE and rooms/gn-last-CODE, including their readers. Do not make the entire database public. No rules or live room data have been changed by this package. Test hosting and joining on two phones, a reconnect and your optional mirrored display before a party. Room codes are for casual play with trusted friends. Submitted answers, player names and game state are readable by clients with database access, including answers hidden on screen. Avoid sensitive information. Expired rooms can be reused after six hours of inactivity. This does not delete records automatically.
 
-Everything here runs on free tiers: GitHub Pages is free for public repos, and Firebase's free **Spark** plan includes 1 GB storage, 10 GB/month transfer and 100 simultaneous connections — a few friends won't come close.
+## Packs and settings
 
-*Free-tier limits and Firebase SDK version (12.15.0) are current as of July 2026; verify if you're reading this much later.*
+Open Packs & settings before practice or hosting, or use it as host in the lobby. Select any combination. Save settings remembers your choices in this browser. Restore defaults and save to reset. All players use the host’s settings. Mixed games cycle through packs with prompts left before reshuffling. Equal turns rounds up to a whole rotation based on starting player count. Easy and Hard favour wider and narrower gaps among unused items respectively. Accelerating reduces the timer by two seconds per round to a five-second floor.
+
+The Rude 18+ packs in The Hot Seat and Last One Standing contain sexual humour. All standard excludes them. Each requires an explicit adult confirmation. The selection lasts for the current page, including rematches. Refreshing resets new-room preferences to standard packs. Existing live rooms retain their host’s selection. Enabling adult material displays a notice in both lobbies. This is a content preference, not age verification.
+
+## Three new games
+
+Enter a name and tap Host a game. Select Settings in the lobby to change the length and timer. Share the code or link and wait for everyone to join. Two to eight people can play. Use separate browsers or devices. Guests can return in the same browser with their code. After 45 seconds without a host heartbeat an active player can take over. A player is marked away after 90 seconds. Menu lets the host pause, add time, close answers, hand over or finish. For offline practice choose Play with bots.
+
+- The Hot Seat has 180 four-choice questions. Each player takes a turn answering for themselves. Everyone who predicts their answer gets a point. A missed pick voids the round. For equal turns choose a round count divisible by the number of players. End scores show how often others predicted each player.
+- Higher or Lower has 682 entries. Mix any of 21 categories. Pick the side that fits the heading. Each correct answer adds a point. Exact ties are excluded. The scoreboard shows best streaks.
+- Last One Standing has 168 prompts. Submit a unique answer before the deadline. The first accepted entry reserves it, ignoring case, punctuation and spaces. The host can reject and restore answers before applying lives. A miss or rejected answer costs one life. If all remaining players would be eliminated together, they keep one life for the next category. Most lives wins at the round limit. Equal leaders share the win. Eliminated hosts can still manage play.
+
+## Editing the new packs
+
+Edit the JSON files in packs. Run python3 packs/update.py in the site root to refresh the embedded copies on both screens, then publish both HTML files together. Each key is a pack name. Each row starts with a prompt followed by its answer choices. The Hot Seat needs exactly four answers. Last One Standing uses sample answers for bots only. Higher or Lower stores categories with name and number pairs. Keep the category names unique. The update tool uses only the Python standard library. No scripts need to run on the server.
+
+Higher or Lower uses fixed reference data. The comparisons do not rely on live APIs.
+
+- [Total area, including water, in km²](https://theworldfactbook.org/rankings/area-total.html)
+- [Premier League goals](https://www.premierleague.com/en/stats/top/players/goals?season=all&statMetric=goals) and [Opta](https://theanalyst.com/articles/premier-league-all-time-top-goalscorers)
+- [Best Picture winners by film year](https://www.wrongenvelope.com/best-picture/)
+- [SQA chemistry data booklet for atomic numbers](https://www.sqa.org.uk/sqa/files_ccc/n5-chemistry-data-booklet.pdf#page=4)
+
+- [Premier League assists](https://theanalyst.com/articles/most-premier-league-assists-players)
+- [Total medals in Paris](https://www.olympics.com.au/games/paris-2024/medal-table/)
+- [2019 worldwide box office in US dollars](https://www.boxofficemojo.com/year/world/2019/)
+- [UK singles by chart year](https://www.officialcharts.com/chart-news/the-best-selling-singles-of-all-time-on-the-official-uk-chart__21298/)
+
+- [Premier League appearances](https://theanalyst.com/articles/most-premier-league-appearances)
+- [2025 estimated populations](https://theworldfactbook.org/rankings/total-population.html)
+- [2001 worldwide box office](https://www.boxofficemojo.com/year/world/2001/) and [2023 worldwide box office](https://www.boxofficemojo.com/year/world/2023/)
+
+The additional Higher or Lower packs use fixed snapshots and dates. Video games and consoles use initial release years. The car round awards the faster 0–60 mph time. Published acceleration tests vary by method. YouTube uses upload years rather than changing view counts.
+
+- [Video games](https://en.wikipedia.org/wiki/List_of_best-selling_video_games) and [consoles](https://en.wikipedia.org/wiki/List_of_best-selling_game_consoles)
+- [Books](https://en.wikipedia.org/wiki/List_of_best-selling_books) and [YouTube](https://en.wikipedia.org/wiki/List_of_most-viewed_YouTube_videos)
+- [UK Christmas singles](https://en.wikipedia.org/wiki/List_of_UK_singles_chart_Christmas_number_ones) and [Eurovision](https://www.eurovision.com/eurovision-song-contest/malmo-2024/malmo-2024-grand-final/)
+- [Planetary diameters](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), [building heights](https://en.wikipedia.org/wiki/List_of_tallest_buildings) and [acceleration](https://en.wikipedia.org/wiki/List_of_fastest_production_cars_by_acceleration)
+
+See PUNCHLINE.md for Punchline. Most Likely To opens at most-likely.html. The TV timing notes apply across the hub.
+
+## TV audio and Apple TV
+
+1. Start mirroring. On the TV setup page open AirPlay audio sync. Start at 0.0 seconds.
+2. Tap Test bell + white bar. Watch the TV. Raise the head start if the bell is late, lower it if early. Retest until the white bar and bell line up. Each step is 0.1 seconds. Both games share the saved setting on this browser and site. Reset to zero for a different audio route.
+3. Check voice reports when the browser says it started speech. This does not measure when sound reaches the speakers. If speech starts quickly but arrives late, try the display computer’s own speakers or a wired output.
+4. Connect the room as usual. Countdown and winner sounds can be sent early because their target time is known. If needed, all screens hold the suspense until the advance plus 0.6 seconds, up to 5.6 seconds in total. Without compensation, the original reveal timing is unchanged. No change is made to voting or scoring deadlines.
+
+The TV tries to stream updates and uses timed checks if streaming fails. It reports the selected advance in its existing short-lived availability record, even if speech is disabled. With several displays the longest active lead determines the reveal duration. A browser or wireless device may buffer audio already sent. Short-notice timer changes cannot recall those sounds. Sudden actions including reading a prompt, card flips and submissions cannot be sent before they happen. The voice prefers installed English voices. A fluctuating output delay can only be approximated by a fixed setting.
+
+
+## Most Likely To
+
+Use Play a practice game to try the phone page offline with four automatic voters. For a live room, enter your name, host and share the code or invite link. Use one browser profile per player. There are eight seats, including absent friends. With two people, enable self-voting or add an absent friend so everyone has a choice. Tap a white name card and confirm. If enabled, changes are possible until voting closes.
+
+Voting closes on the last vote, at the deadline or when the host reveals early. A sole winner receives two points. If several people share the most votes, each receives one. No votes means no points. Absent friends are eligible to win without voting. The host advances after each result. Skipping discards the current votes and draws a spare question for the same round. Local reaction buttons do not send messages to the room.
+
+Tap the score button for standings, a refresh, pause, timer extension, host transfer and player controls. Late joiners normally vote from the next round. Use the same browser and Rejoin after closing a tab. Explicitly leaving releases your seat. After about 45 seconds of missed check-ins another active phone can take over. After 90 seconds a player is marked away. Cast votes remain valid. With too few voters, the game can settle the votes already received or pause until it can resume.
+
+## Questions
+
+There are 1,417 questions, including 1,267 original questions and 150 additions. The default uses 135 new questions. New mix includes Christmas Day as well. In settings, Clear and select just the packs you want. All standard classics includes the July bank except Rude, Politics and Dark humour. Those three packs are opt-in. The original material has not been age-certified.
+
+Shuffling alternates between chosen packs while they have cards, avoids duplicates and deprioritises up to 100 recent questions on the host device. A smaller pool can run out of spare skips. If a game needs more questions than the selection offers, reduce rounds or add packs.
+
+Open questions.html to search, add, change or disable questions. Drafts stay in the same browser. Export questions.js, back up the prior file and replace it on the site between games. The standalone previews use embedded decks and do not change when the hosted file changes.
+
+## Optional shared screen
+
+Open most-likely-tv.html on a separate display. Preview a game is offline. For a live match enter the phone room code. The hosted lobby shows a QR invitation. For Apple TV, mirror the separate Mac or iPad using Screen Mirroring. Keep this tab visible. Everyone votes on their own phone.
+
+The TV has volume, countdown, gameplay and winner controls. Leave the voice checkbox enabled to let the host tap Read on TV. The browser voice may depend on online services. The TV has no vote and takes no seat. No TV connection is needed for the phone game.
+
+## Data and verification
+
+New room records use rooms/mlt2-CODE. The game checks room versions before writing and retries conflicts. The interface shows totals at reveal, but raw room records contain votes and are accessible to clients with read permission. This is for trusted groups, not confidential polling. TV voice availability uses a short-lived readers entry. Rooms expire in the app after six inactive hours. That does not delete database records on a schedule.
+
+Group stats are shared across the existing project and enabled by default, as in the original. Switch off Save results to group stats before starting for a match without all-time logging. Existing July results are read as stored. New results are keyed by round under stats/history and aggregated in the new stats view. Old clients do not include new records in their stored leaderboard totals. Reset all group stats is destructive and requires typing RESET. Access is controlled by the project's existing Firebase rules.
+
+Before party use, try the published site on two or more phones. Check invitations, voting, timer expiry, a reconnect, the TV speaker and the saved leaderboard. The offline simulations exercised the rules, mock room transport, question editor and TV logic. Live Firebase permissions, physical layouts, speech output and AirPlay were not verified.

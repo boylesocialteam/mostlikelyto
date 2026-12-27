@@ -1,10 +1,22 @@
 # Punchline V5.7 • Black and white • 18+
 
+## V6.1 · TV audio timing
+
+Upgrade from V6 by replacing index.html, most-likely-tv.html, punchline.html and tv.html together. Keep the other files, including your question banks. Refresh every device and start a fresh room.
+
+1. Start mirroring. On the TV setup page open AirPlay audio sync. Start at 0.0 seconds.
+2. Tap Test bell + white bar. Watch the TV. Raise the head start if the bell is late, lower it if early. Retest until the white bar and bell line up. Each step is 0.1 seconds. Both games share the saved setting on this browser and site. Reset to zero for a different audio route.
+3. Check voice reports when the browser says it started speech. This does not measure when sound reaches the speakers. If speech starts quickly but arrives late, try the display computer’s own speakers or a wired output.
+4. Connect the room as usual. Countdown and winner sounds can be sent early because their target time is known. If needed, all screens hold the suspense until the advance plus 0.6 seconds, up to 5.6 seconds in total. Without compensation, the original reveal timing is unchanged. No change is made to voting or scoring deadlines.
+
+The TV tries to stream updates and uses timed checks if streaming fails. It reports the selected advance in its existing short-lived availability record, even if speech is disabled. With several displays the longest active lead determines the reveal duration. A browser or wireless device may buffer audio already sent. Short-notice timer changes cannot recall those sounds. Sudden actions including reading a prompt, card flips and submissions cannot be sent before they happen. The voice prefers installed English voices. A fluctuating output delay can only be approximated by a fixed setting.
+
+
 ## Preview or install
 
 For a quick look, open the standalone HTML in a current browser and choose Play a practice game. The standalone copy embeds all 125 packs. Practice runs without a network connection with two random computer players. Host and Join require a connection to the configured Firebase project.
 
-For the complete website, keep these files together and serve over HTTPS. The homepage still offers Most Likely To. To upgrade from V5.6, replace punchline.html and tv.html. Keep your existing cards.js and Firebase settings. Finish any active match first. Refresh all devices and start a fresh room so the recovery rules are consistent. Standalone copies include the supplied deck.
+For the complete website, keep these files together and serve over HTTPS. The homepage still offers Most Likely To. For Punchline alone, replace punchline.html and tv.html. Keep your existing cards.js and Firebase settings. Finish any active match first. Refresh all devices and start a fresh room so the recovery rules are consistent. Standalone copies include the supplied deck.
 
 ## Mobile play
 

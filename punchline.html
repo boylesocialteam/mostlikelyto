@@ -185,6 +185,12 @@ input,select,option{background:#161616;color:white}
 #tvTools.linked #readTV{display:flex}
 #tvTools.linked .brand{display:none}
 @media(max-width:370px),(max-height:450px){#tvTools.linked #readTV{font-size:0;gap:0;width:44px}}
+html{overscroll-behavior-y:contain;scroll-padding-block:14px max(18px,env(safe-area-inset-bottom))}
+input,select,textarea{font-size:max(16px,1em)}button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#answer{scroll-margin-block:90px}#offline:not(:empty){width:max-content;max-width:92vw;text-align:center}
+@media(max-width:370px){.answerBtn{font-size:15px;padding:10px 7px}.promptBox{padding:14px;font-size:21px}header{gap:5px}.spot{padding:10px}.line{gap:5px}}
+@media(max-height:540px){#entryForm{gap:6px}.promptBox{padding:12px}.stack{gap:8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 <main id="app"></main><dialog id="sheet"></dialog><div id="toast" role="status"></div><div id="offline" role="status"></div>
 <script src="cards.js"></script>
@@ -346,7 +352,11 @@ async function deal(s,seat,recover=false,at=Date.now()){
  s.started=at;s.deadline=s.rules.seconds?at+s.rules.seconds*1000:0
  if(s.frozen)s.frozen=at
  s.phase='play';s.judge=nextId(s,seat);s.judgeSeat=s.players[s.judge].seat
- if(!s.queue?.length)s.queue=shuffle(questions(s)).slice(0,100)
+ if(!s.queue?.length){
+  const avoid=new Map(pastBlack().map((id,i)=>[id,i]))
+  const rank=i=>avoid.get(groups.prompt[i].id)??Infinity
+  s.queue=shuffle(questions(s)).sort((a,b)=>rank(b)-rank(a)).slice(0,100).reverse()
+ }
  s.prompt=s.queue.pop()
  if(recover||active(s).some(k=>!s.players[k].hand)){
   // A fresh deal on roster changes avoids having to decrypt departed hands.
@@ -611,7 +621,7 @@ const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#191919" st
 function home(){
  document.body.className=''
  const invite=new URLSearchParams(location.search).get('room')||'',last=localStorage.getItem('pl6room')
- app.innerHTML=`<nav><a href="index.html">← Most Likely To</a><small>18+ · 3–8 players</small></nav>
+ app.innerHTML=`<nav><a href="index.html">← Game Night</a><small>18+ · 3–8 players</small></nav>
  <div class="hero">${logo}<h1>Punchline!</h1><p>Fill the blank. Make your mates laugh.</p></div>
  <div class="stack">${last&&!invite?btn('return','Return to room '+esc(last)):''}
  <section class="stack panel"><label class="label" for="name">Your name</label><input id="name" maxlength="14" placeholder="Enter a nickname" autocomplete="nickname">
@@ -653,7 +663,7 @@ function rulesPanel(){
  ${seconds('judgeSeconds','Judge timer',[0,30,60])}
  <p>Quick plays to 3, Classic to 7 and Marathon to 15. Party runs for 10 rounds. Judging time starts after the reveal. The host can extend an expired clock.</p>
  <div>${toggle('two','Pick 2 prompts')}${toggle('three','Pick 3 prompts')}${toggle('changes','Allow edits until everyone locks in')}${toggle('authors','Show all authors after judging')}${toggle('late','Allow late joins')}</div>
- ${btn('saveprefs','Save settings & packs')}
+ ${btn('saveprefs','Save settings & packs')+btn('forget','Clear local prompt history','flat')}
  </div></details><div class="muted summary" id="ruleNote">${ruleNote()}</div>`
 }
 function ruleNote(){return target({rules:settings,goal:settings.goal})+' · '+settings.size+' cards · '+(settings.reveal==='individual'?'One by one':'All at once')}
@@ -916,9 +926,9 @@ async function request(url,options={}){
   throw e
  }finally{clearTimeout(timeout)}
 }
-async function transact(url,change){
+async function transact(url,change,initial){
  for(let i=0;i<10;i++){
-  const {data,tag}=await request(url,{headers:{'X-Firebase-ETag':'true'}})
+  const {data,tag}=i===0&&initial?.tag?initial:await request(url,{headers:{'X-Firebase-ETag':'true'}})
   check(tag,'Could not verify room version. Try a direct browser connection.')
   const next=await change(data)
   if(next===undefined)return data
@@ -952,8 +962,13 @@ function closeRoom(){
  room=null;state=null;practice=false;selected=[];vote=null;own=[];hand=[];code='';$('offline').textContent=''
  home();window.scrollTo(0,0)
 }
+function pastBlack(){try{return JSON.parse(localStorage.getItem('gnBlack')||'[]')}catch{return []}}
+function storeBlack(list){try{localStorage.setItem('gnBlack',JSON.stringify(list))}catch{}}
 async function accept(s){
  if(!s?.players?.[me]){closeRoom();notice('This room closed or your seat was released.');return}
+ if(s.phase==='play'&&s.turn!==state?.turn&&groups.prompt[s.prompt]){
+  storeBlack([...new Set([groups.prompt[s.prompt].id,...pastBlack()])].slice(0,120))
+ }
  const unlocking=state?.plays?.[me]&&!s.plays?.[me]&&s.turn===state?.turn&&s.phase==='play'
  if(unlocking)selected=[...own]
  const fresh=state?.cursor!==s.cursor||state?.frozen!==s.frozen||state?.phase!==s.phase||state?.turn!==s.turn||state?.players[me]?.queued!==s.players[me].queued
@@ -1055,7 +1070,7 @@ async function connect(host){
 }
 function schedule(ms=1250){
  clearTimeout(watchTimer)
- if(room&&!practice)watchTimer=setTimeout(poll,ms)
+ if(room&&!practice&&!document.hidden)watchTimer=setTimeout(poll,ms)
 }
 let polling=false
 async function poll(){
@@ -1064,9 +1079,9 @@ async function poll(){
  if(busy||polling){schedule(900);return}
  polling=true
  const epoch=serial,url=room
- let delay=['reveal','judge','opening'].includes(state?.phase)?500:1100
+ let delay=state?.phase==='end'?4000:state?.frozen?1800:['reveal','judge','opening'].includes(state?.phase)?500:1100
  try{
-  let {data:s}=await request(url)
+  const snapshot=await request(url,{headers:{'X-Firebase-ETag':'true'}});let s=snapshot.data
   if(epoch!==serial||busy)return
   if(expired(s)||!s.players[me]){closeRoom();notice('The room expired or your seat was released.');return}
   if(s.version!==deckVersion){closeRoom();notice('Deck changed. Refresh the game to rejoin.');return}
@@ -1079,7 +1094,7 @@ async function poll(){
     if(live.phase==='play'&&timedOut(live,now())&&keys(live.plays).length>=2)await act(live,me,'timeout',null,live.turn,now())
     if(!live.frozen&&live.phase==='opening'&&live.judge===me)await act(live,me,'open',null,live.turn,now())
     return live
-   })
+   },snapshot)
   }
   if(epoch===serial&&!busy)await accept(s)
  }catch(e){
@@ -1187,6 +1202,7 @@ document.onclick=async e=>{
  const [action,n]=b.dataset.do.split('-')
  busy=true
  try{
+  if(action==='forget'){if(confirm('Clear recent prompts on this device for future deals?')){storeBlack([]);notice('Prompt history cleared')}return}
   if(action==='saveprefs'){localStorage.setItem('pl6settings',JSON.stringify({rules:settings,packs:[...chosen]}));notice('Saved on this device.');return}
   if(action==='preset'){settings=config(presets[n]);updateSettings();notice(n+' settings applied.');return}
   if(action==='sync'){sheet.close();schedule(10);notice('Refreshing room…');return}
@@ -1262,4 +1278,6 @@ document.onclick=async e=>{
 }
 home()
 if($('code').value&&$('code').value===localStorage.getItem('pl6room')&&$('name').value)document.querySelector('[data-do="join"]').click()
+window.addEventListener('pageshow',()=>schedule(10))
+window.addEventListener('pagehide',()=>clearTimeout(watchTimer))
 </script></html>

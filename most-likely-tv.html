@@ -1,7 +1,7 @@
 <!doctype html><html lang="en-GB"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#202020"><title>Most Likely To? • Big screen</title>
+<meta name="theme-color" content="#23143f"><title>Most Likely To? • Big screen</title>
 <style>
 :root{--cream:#f7f7f7;--gold:#d9d9d9;--pink:#b4b4b4;--mint:#d4d4d4;--ink:#191919;--soft:#bebebe;--edge:#ffffff21;--purple:#2e2e2e}
 *{box-sizing:border-box}body{margin:0;color:var(--cream);font-family:ui-rounded,"Avenir Next",system-ui,sans-serif;background:#161616;line-height:1.25}
@@ -135,10 +135,78 @@ input,select,option{background:#161616;color:white}
 @media(max-width:900px){footer{flex-direction:column;gap:4px}.actions{max-width:100%;justify-content:center}}
 #flash{border-radius:12px;color:black;background:white;padding:10px;text-align:center;font-weight:900;letter-spacing:.2em}
  .sync p{margin:6px 0}.sync button{width:100%}.sync .volume{margin:10px 0}
- </style>
+ 
+:root{--base:#23143f;--tone:#6944ce;--gold:#e1baff;--pink:#ffacdc;--mint:#ffacdc;--ink:#120e21;--soft:#ffffffdf;--dim:#ffffffd9}
+body,body:before{background:radial-gradient(ellipse at 48% -24%,var(--tone),transparent 72%),var(--base);background-attachment:fixed}
+body{font-family:ui-rounded,"Avenir Next",system-ui,sans-serif}
+.hero>svg{width:100%}.hero svg svg,#landing .intro svg svg,.lobby .art svg svg{width:130px;height:130px;transform:none;margin:0;animation:none}.hero p,nav,.hero h1,.intro h1,.logo,.brand{color:var(--gold)}.hero p{color:white}
+h1,.logo,.brand{font-weight:1000;text-shadow:0 .05em 0 #0004}
+body button.primary{background:var(--gold);box-shadow:0 3px 0 var(--tone);color:#100e20}
+input,select,option,dialog,.dock,.join{background:var(--base);color:white}
+select{max-width:60%}body .card[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--tone)}.win h2{overflow-wrap:anywhere;max-width:100%}.line .muted{overflow-wrap:anywhere}.line>b{white-space:nowrap}.line strong{overflow-wrap:anywhere}.answerBtn:active{transform:translateY(3px) scale(.98)}.answerBtn:disabled{opacity:.85}#entryForm{scroll-margin-bottom:18px}#answer:focus{outline:2px solid var(--gold)}.code{font-size:44px;color:var(--gold);letter-spacing:.1em}
+body .lobby,body .black,body .banner,body .poster:not(.gold),.promptBox{background:linear-gradient(125deg,var(--tone),var(--base));border:1px solid #ffffff45;color:white}
+body .win,body .poster.gold,.timer,body .card[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.promptBox{border-radius:22px;padding:24px 18px;font-size:clamp(22px,6vw,32px);font-weight:900;line-height:1.13;letter-spacing:-.04em}
+.answerBtn{min-height:84px;background:var(--gold);color:var(--ink);font-size:17px;line-height:1.15;box-shadow:0 4px #0005}
+.answerBtn:nth-child(2),.answerBtn:nth-child(3){background:var(--pink)}
+#clock:not(.timer){font-size:21px;color:var(--pink)}.timer{color:var(--ink)!important}.line strong{min-width:0}.muted{font-weight:500}
+.gnhome{font:700 15px system-ui;color:var(--gold);text-decoration:none;display:inline-block;padding:12px}
+
+#show{padding:3.1vh 4vw 2.4vh;gap:2.45vh}
+#phase78{font-size:clamp(14px,2.9vmin,54px);letter-spacing:-.025em;font-weight:850;color:var(--gold);text-align:center;line-height:1.05}
+#phase78.last78{padding:.44em .8em;border-radius:2em;background:var(--gold);color:var(--ink)}
+#time:not([hidden]){display:grid;place-items:center;width:8.7vmin;height:8.7vmin;border-radius:50%;border:0;outline:none;padding:0;font-size:2.4vmin;transform:none;color:white;background:radial-gradient(closest-side,#101018 83%,transparent 85%),conic-gradient(var(--gold) var(--arc78,100%),#ffffff24 0)}
+#time:after{display:none}
+#time[data-urgency="last"]{color:var(--gold);font-weight:950}
+#stage .lead>small{font-size:clamp(13px,2.55vmin,48px);letter-spacing:.04em}
+#stage .room78{position:relative;isolation:isolate;overflow:hidden;padding:2.1vw;gap:1.5vw;background:linear-gradient(135deg,var(--tone,#272727),var(--base,#050505));border:1px solid #ffffff38;box-shadow:0 .7vh #0004}
+.room78:before{content:'';position:absolute;inset:-40%;z-index:-1;background:repeating-radial-gradient(circle at 12% 0,transparent 0 5vmin,#ffffff0b 5.1vmin 5.35vmin);pointer-events:none}
+.room78 small{color:var(--gold);font-size:2.55vmin}
+.room78 h2{font-size:min(8.5vw,16vh);line-height:1;color:white;letter-spacing:.015em;font-variant-numeric:tabular-nums}
+.room78 p{font-size:2.65vmin;color:white;line-height:1.22}
+#stage .room78 .qr{width:min(23vw,44vh);border-radius:1.2vmin;max-height:100%}
+#stage .brief{font-size:2.6vmin}#stage .brief span{color:var(--soft)}
+#stage .brief b{color:var(--gold)}
+.podium78{display:flex;flex:1;min-height:0;align-items:end;justify-content:center;gap:1.15vw}
+.place78{display:flex;justify-content:flex-end;flex-direction:column;align-items:center;gap:1.2vh;width:min(100%,calc(100% / var(--places)));min-width:0;height:100%}
+.place78.p2{order:-1}
+.faces78{display:flex;justify-content:center;width:100%;min-height:0}
+.faces78 .face{width:min(32%,9vmin);height:auto;max-height:11vh}
+.p1 .face:only-child{width:min(90%,15vmin);max-height:16vh}
+.names78{display:grid;width:100%;height:9vh;place-items:center;text-align:center}
+.names78>div,.award78>div{width:100%;overflow-wrap:anywhere;font-size:3.6vmin;font-weight:900;line-height:1.08}
+.step78{display:grid;justify-items:center;align-content:start;border:1px solid #ffffff38;background:#ffffff14;width:100%;height:24%;padding:.9vh 0;border-radius:2.2vmin 2.2vmin .7vmin .7vmin;line-height:1;font-weight:800;font-size:2.5vmin}
+.step78 b{font-size:5vmin;margin-bottom:.55vh}
+.p2 .step78{height:34%}.p1 .step78{height:43%;background:var(--gold);color:var(--ink)}.p1 .step78 b{font-size:8vmin}
+.award78{width:100%;height:6vh;display:grid;align-items:center;color:var(--gold)}.award78>div{font-size:2.7vmin}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes drift78{to{transform:translate(3%,4%)}}
+ @keyframes rise78{from{opacity:.2;transform:translateY(3vh) scale(.95)}}
+ @keyframes highlight78{0%{transform:scale(.85)}45%{transform:scale(1.1)}}
+ .room78:before{animation:drift78 12s ease-in-out infinite alternate}
+ .person.arrived{animation:rise78 .38s ease-out;box-shadow:inset 4px 0 var(--gold)}
+ .last78,.p1 .faces78{animation:highlight78 .58s ease-out}
+ .place78{animation:rise78 .46s ease-out both}
+ .place78.p1{animation-delay:.13s}
+}
+@media(max-aspect-ratio:6/5){
+ #show{padding:2vh 3vw;gap:1.5vh}
+ header .logo{font-size:3.5vmin}#phase78{font-size:2.7vmin}header .right{font-size:2.45vmin}
+ #stage .room78 .qr{width:31vw}.room78 h2{font-size:11vw}
+ .names78{height:6vh}.step78{min-height:8vh}.p1 .step78 b{font-size:6vmin}
+}
+@media(max-height:540px) and (orientation:landscape){.step78{min-height:10vh}.p1 .step78 b{font-size:6vh}}
+
+@media(prefers-reduced-motion:no-preference){
+ .podium78{position:relative;isolation:isolate}
+ .podium78:before,.podium78:after{content:"";position:absolute;left:50%;top:22%;z-index:-1;width:.6vmin;height:1.5vmin;background:var(--mint);pointer-events:none;opacity:0;box-shadow:-20vw 7vh var(--gold),-13vw -7vh var(--mint),-7vw 1vh white,8vw -5vh var(--gold),13vw 9vh white,20vw 1vh var(--mint),23vw 14vh var(--gold),-24vw -9vh white;animation:spark78 1.25s ease-out}
+ .podium78:after{animation-delay:.16s;left:54%;top:25%;height:.6vmin;border-radius:50%}
+ @keyframes spark78{0%{opacity:0;transform:scale(.3)}18%{opacity:1}100%{opacity:0;transform:translateY(11vh) rotate(16deg)}}
+}
+</style>
 <body>
 <main id="landing">
- <div class="intro"><div id="illustration"></div><small>Big screen · 2–8 players</small>
+ <div class="intro"><a class="gnhome" href="index.html">← Game Night</a><div id="illustration"></div><small>Big screen · 2–8 players</small>
  <h1>Most Likely To?<br><span>Everyone’s in.</span></h1>
  <p>Put the game on the telly. Vote from your own phone.</p></div>
  <form class="join" id="connectForm">
@@ -159,7 +227,7 @@ input,select,option{background:#161616;color:white}
  <p>This screen only watches. No player slot or login needed.</p></form>
 </main>
 <div id="show" hidden>
-<header><div class="logo">MLT?</div><div class="right"><small id="tag">Live</small><b id="time" hidden></b><b id="roomKey"></b></div></header>
+<header><div class="logo">MLT?</div><div id="phase78"></div><div class="right"><small id="tag">Live</small><b id="time" hidden></b><b id="roomKey"></b></div></header>
 <main id="stage" aria-live="polite"></main>
 <footer><span id="hint"></span><div class="actions"><button id="reader" hidden>Enable voice</button><button id="sound">Enable sound</button><button id="step" hidden>Next scene</button><button id="full">Full screen</button><button id="quit">Disconnect</button></div></footer>
 </div>
@@ -172,12 +240,9 @@ function version(items){
  return (n>>>0).toString(36)
 }
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-function face(n){
- const color=['#fff','#ccc','#aaa','#eee','#ddd','#bbb','#eee','#ccc'][n%8]
- const eyes=['M10 15h1m13 0h1','M8 16l5-3m9 0 5 3','M9 14l4 2m9 0 4-2','M10 15h2m11-2 3 3m0-3-3 3'][n%4]
- return `<svg class="face" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="${[17,10,14,7][n%4]}" fill="${color}"/><path d="${eyes} M11 22Q18 ${n%2?28:31} 25 22" fill="none" stroke="#1c1c1c" stroke-linecap="round" stroke-width="3.4"/></svg>`
-}
-const logo=`<svg viewBox="0 0 224 140" aria-hidden="true"><g stroke="#191919" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-14 78 75)"><rect x="28" y="24" width="91" height="94" rx="27" fill="#bbb"/><path d="M50 61l13 1m18-1 12 1M56 80q17 19 35-2" fill="none" stroke-width="6"/></g><g transform="rotate(11 145 75)"><path d="M114 16h58q23 0 23 24v45q0 20-19 20h-7l5 20-31-20h-29q-20 0-20-20V36q0-20 20-20Z" fill="white"/><path d="M128 46c1-20 37-19 34 1-1 9-16 11-16 21m0 14v1" fill="none" stroke-width="10"/></g></g><path d="M15 45l-9-5m17-7-4-10m182 7 11-8m-5 21 12-1" stroke="white" stroke-width="4" stroke-linecap="round"/></svg>`
+const avatars=["<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#c298ff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M35 47v5m30-5v5\" stroke-width=\"6\"/><path d=\"M40 62Q50 74 60 62\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ff9adc\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M31 48l8 3-8 3m30-7v6\" stroke-width=\"6\"/><path d=\"M43 66q11 2 16-6\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#a2ecff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M30 51q5-10 10 0m20 0q5-10 10 0\" stroke-width=\"6\"/><path d=\"M41 61h18q-9 16-18 0Z\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ffd892\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M30 44l9 5m22 0 9-5\" stroke-width=\"6\"/><path d=\"M45 64h10\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#e1bcff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M30 48l8 6m0-6-8 6m31-6 8 6m0-6-8 6\" stroke-width=\"6\"/><path d=\"M40 62Q50 74 60 62\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ffb4b0\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M34 46v7m25-3h10\" stroke-width=\"6\"/><path d=\"M43 66q11 2 16-6\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#9bbcff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M29 49h11m20 0h10\" stroke-width=\"6\"/><path d=\"M41 61h18q-9 16-18 0Z\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#bdf9bd\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M32 46v4m33-4v4\" stroke-width=\"6\"/><path d=\"M45 64h10\" transform=\"translate(0 0)\"/></g></g></svg>"]
+function face(n){return avatars[n%8]}
+const logo="<svg viewBox=\"0 0 200 140\" aria-hidden=\"true\"><path d=\"M24 27l4 11 11 4-11 4-4 11-4-11-11-4 11-4zm148 45 5 15 15 5-15 5-5 15-5-15-15-5 15-5zM139 5l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z\" fill=\"white\"/><g transform=\"translate(35 5) rotate(9 65 65)\"><svg width=\"130\" height=\"130\"  viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#c298ff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M35 47v5m30-5v5\" stroke-width=\"6\"/><path d=\"M40 62Q50 74 60 62\" transform=\"translate(0 0)\"/></g></g></svg></g></svg>"
 const deckVersion=version(window.QUESTIONS)
 const question=i=>'Who’s most likely to '+window.QUESTIONS[i].q.replace(/^most likely to\s+/i,'').trim().replace(/[.!?]+$/,'')+'?'
 function matrix(text){
@@ -243,7 +308,7 @@ const baseURL='https://most-likely-to-6d930-default-rtdb.europe-west1.firebaseda
 let key='',demo=false,scene=0,screenData=null,offset=0,requestId=0,job,controller,keepAwake,latest='',changedAt=0,cachedQR='',failure=0
 const time=()=>Date.now()+offset
 const safeName=v=>String(v??'').slice(0,16)
-const roomURL=()=>new URL('index.html?room='+key,location.href).href
+const roomURL=()=>new URL('most-likely.html?room='+key,location.href).href
 function roster(s,ranked=false){
  const list=ranked?(s.final||[...s.players].sort((a,b)=>b.score-a.score)):s.players
  const lobby=s.phase==='lobby'||s.phase==='paused'
@@ -262,20 +327,113 @@ function spectator(room){
  if(room.version!==deckVersion)throw Error('Question packs differ. Refresh both pages from the same site.')
  const rows=Object.entries(room.players||{})
  if(!rows.length||rows.every(([,p])=>p.ghost||p.left||time()-p.seen>21600000))throw Error('Room closed.')
- const players=rows.filter(([,p])=>!p.left||room.phase==='end'&&p.points).map(([k,p])=>({name:safeName(p.name),seat:p.seat,score:p.points,away:p.away,ghost:p.ghost,queued:p.queued,skipped:p.pass,host:k===room.host,locked:!!room.votes?.[k]})).sort((a,b)=>a.seat-b.seat)
+ const players=rows.filter(([,p])=>!p.left||room.phase==='end'&&p.points).map(([k,p])=>({name:safeName(p.name),seat:p.seat,score:p.points,votes78:p.received||0,away:p.away,ghost:p.ghost,queued:p.queued,skipped:p.pass,host:k===room.host,locked:!!room.votes?.[k]})).sort((a,b)=>a.seat-b.seat)
  const row=room.history?.at(-1)
  const total=Object.keys(room.votes||{}).length
- return {phase:room.phase,turn:room.turn,players,round:room.round,deadline:room.deadline||0,freeze:room.frozen||0,host:safeName(room.players[room.host]?.name),prompt:room.phase==='lobby'||room.prompt==null?'':question(room.prompt),total,until:room.until||0,rounds:room.options.rounds,seconds:room.options.seconds,packs:room.options.packs.length,winners:row?.winners||[],results:row?.results||[]}
+ return {adult:room.options.packs.some(k=>k==="Rude"||k==="CAH"),phase:room.phase,turn:room.turn,players,round:room.round,deadline:room.deadline||0,freeze:room.frozen||0,host:safeName(room.players[room.host]?.name),prompt:room.phase==='lobby'||room.prompt==null?'':question(room.prompt),total,until:room.until||0,rounds:room.options.rounds,seconds:room.options.seconds,packs:room.options.packs.length,winners:row?.winners||[],results:row?.results||[]}
 }
 const tips=['Tap a name, then lock in your vote.','One winner gets two points. Tied winners get one each.','Absent friends can win votes without playing.','Tap the score on your phone to see the standings.']
 let arrivals=new Set(),tipStart=0
+
+const game78='mlt'
+const voice78={
+ punch:[.69,2200,360],mlt:[1.25,860,4100],hot:[.88,400,2850],high:[1.48,1120,5100],last:[.54,1540,180]
+}[game78]
+function tone78(name,profile){
+ const [scale,from,to]=voice78
+ if(name==='deal')return [from,to,.145,.65]
+ if(name==='finalRound')return [to,from,.155,1.05]
+ if(!profile)return profile
+ return [profile[0]*scale,profile[1]*scale,profile[2],profile[3]]
+}
+function last78(s){return !!s.rounds&&s.round===s.rounds}
+let base78=0,turn78='',phaseKey78=''
+function ring78(el,s,t){
+ const remaining=Math.max(0,s.deadline-t)
+ const key=[s.turn,s.round,s.phase].join('/')
+ if(key!==turn78){turn78=key;base78=Math.max(remaining,1)}
+ base78=Math.max(base78,remaining)
+ const arc=Math.round(remaining/base78*100)
+ if(el.dataset.arc!==String(arc)){el.dataset.arc=String(arc);el.style.setProperty('--arc78',arc+'%')}
+}
+function phase78(s,stamp){
+ const el=$('phase78'),waiting=s.phase==='lobby',end=s.phase==='end'&&(!s.until||stamp>=s.until+(game78==='punch'?5000:0))
+ const state=s.freeze?'Paused':end?'Final scores':s.phase==='end'?'Result':({
+ lobby:'Waiting room',paused:'Intermission',play:game78==='mlt'?'Vote':game78==='hot'?'Predict':game78==='high'?'Choose':'Play',opening:'Shuffling',judge:'Judging',result:'Result',reveal:stamp<s.until?'Locked':game78==='last'?'Review':'Reveal'
+ })[s.phase]||''
+ const last=last78(s)&&s.phase==='play'&&!s.freeze
+ const label=waiting||end||!s.round?state:(last?'Final round':'Round '+s.round+(s.rounds?' / '+s.rounds:''))+' · '+state
+ if(el.textContent!==label)el.textContent=label
+ const key=s.phase+s.turn+state+last
+ if(phaseKey78!==key){phaseKey78=key;el.className=last?'last78':''}
+}
+function honour78(s,list){
+ const first=list[0]
+ if(!first)return ''
+ const badges=s.badges
+ if(game78==='hot'&&badges?.length){
+  const a=badges[0]
+  return esc(a.title)+' · '+esc(a.who.join(' & '))+' · '+esc(a.metric)
+ }
+ if(game78==='last'){
+  const clean=first.score===s.lives
+  return (clean?'Perfect survival':first.score===1?'Down to the last life':'Survivors')+' · '+list.filter(p=>p.score===first.score).map(p=>esc(p.name)).join(' & ')
+ }
+ const property=game78==='mlt'?'votes78':game78==='punch'?'streak':'best'
+ const best=Math.max(...list.map(p=>p[property]||0))
+ if(!best)return ''
+ const names=list.filter(p=>p[property]===best).map(p=>esc(p.name)).join(' & ')
+ return (game78==='mlt'?'Most votes':'Best streak')+' · '+names+' · '+best
+}
+function podium78(s){
+ const list=[...(s.final||s.players)].sort((a,b)=>b.score-a.score)
+ if(!list.length||!list[0].score||game78==='punch'&&!s.completed)return null
+ const places=[]
+ for(const [i,p] of list.entries()){
+  const rank=p.rank||list.findIndex(q=>q.score===p.score)+1
+  if(rank>3||game78==='last'&&!p.score)continue
+  if(!places.some(g=>g.rank===rank))places.push({rank,score:p.score,people:[]})
+  places.find(g=>g.rank===rank).people.push(p)
+ }
+ if(!places.length)return null
+ const winners=places[0].people
+ const title=winners.length>1?'Joint winners':'Winner'
+ const blocks=places.map(({rank,people,score})=>`<div class="place78 p${rank}"><div class="faces78">${people.slice(0,3).map(p=>face(p.seat)).join('')}</div><div class="names78"><div data-fit>${people.map(p=>esc(p.name)).join(' & ')}</div></div><div class="step78"><b>${rank}</b><span>${score} ${game78==='last'?'♥':score===1?'pt':'pts'}</span></div></div>`).join('')
+ const honour=honour78(s,list)
+ const body=`<div class="podium78" style="--places:${places.length}">${blocks}</div>`
+ const award=honour?'<div class="award78"><div data-fit>'+honour+'</div></div>':'Round '+s.round
+ return [lead('Final scores',title,body,award)+roster(s,true),'Host · Choose Play again or Back to lobby on your phone.']
+}
 function boardFor(s,stamp){
+ if(s.phase==='end'&&!s.freeze&&(!s.until||stamp>s.until+(game78==='punch'?5000:0))&&(typeof awardIndex==='undefined'||awardIndex<0)){
+  const podium=podium78(s)
+  if(podium)return podium
+ }
+ const view=original78(s,stamp)
+ if(s.phase==='lobby'){
+  const n=s.players.filter(p=>!p.ghost&&!p.away).length
+  const missing=(game78==='punch'?3:2)-n
+  const status=missing>0?'Waiting for '+missing+' more player'+(missing===1?'':'s'):n+' ready · '+esc(s.host)+' can start'
+  if(game78!=='punch')view[0]=view[0].replace(/<div class="brief"><b>[^<]*<\/b>/,()=>'<div class="brief"><b>'+status+'</b>')
+  view[0]=view[0].replace('<div class="lobby">','<div class="lobby room78">')
+ }
+ if(s.phase==='play'&&!s.freeze&&['high','last'].includes(game78)){
+  const eligible=s.players.filter(p=>!p.ghost&&!p.skipped&&(!p.away||p.locked))
+  const n=eligible.filter(p=>p.locked).length
+  const bar='<div class="stars">'+eligible.map((p,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</div>'
+  view[0]=view[0].replace(/(?:\d+ \/ )?\d+ locked in<\/div><\/section>/,()=>n+' / '+eligible.length+' locked in'+bar+'</div></section>')
+ }
+ return view
+}
+
+
+function original78(s,stamp){
  const label='Round '+s.round+' / '+s.rounds,host='Hosted by '+esc(s.host)
  if(s.freeze)return [lead(label,'Paused',poster('Time out.'),host)+roster(s,true),'The host can resume from their phone.']
  if(['lobby','paused'].includes(s.phase)){
   const n=s.players.filter(p=>!p.ghost&&!p.away).length
   const content=`<div class="lobby"><div><small>Room code</small><h2>${esc(key)}</h2><p>${demo?'Preview only':cachedQR?'Scan to join on your phone.':'Enter this code on your phone.'}</p></div>${cachedQR||'<div class="art">'+logo+'</div>'}</div>`
-  return [lead(s.phase==='paused'?'Scores saved':'Join the game',host,content,`<div class="brief"><b>${n<2?'Waiting for another player':n+' ready to play'}</b><span>${s.rounds} rounds · ${s.seconds?s.seconds+'s':'Untimed'} · ${s.packs} packs</span></div>`)+roster(s,s.phase==='paused'),tips[0]]
+  return [lead(s.phase==='paused'?'Scores saved':s.adult?'18+ packs enabled':'Join the game',host,content,`<div class="brief"><b>${n<2?'Waiting for another player':n+' ready to play'}</b><span>${s.rounds} rounds · ${s.seconds?s.seconds+'s':'Untimed'} · ${s.packs} packs</span></div>`)+roster(s,s.phase==='paused'),tips[0]]
  }
  if(s.phase==='play'){
   const all=s.total+s.players.filter(p=>!p.ghost&&!p.locked&&!p.away&&!p.queued&&!p.skipped).length
@@ -294,6 +452,7 @@ function boardFor(s,stamp){
 function sample(){
  const names=['Rae','Sam','Lou','Alex','Jo','Kit']
  const s={phase:['lobby','play','reveal','end'][scene],turn:'demo',players:names.map((name,i)=>({name,seat:i,host:!i,score:[5,2,3,4,9,1][i],locked:scene===1&&i<4})),host:'Rae',round:10,rounds:10,packs:8,seconds:15,total:scene===1?4:0,prompt:question(2),winners:['Jo'],results:[{name:'Jo',count:4},{name:'Kit',count:2}]}
+ s.players[4].votes78=17
  if(scene===1)s.deadline=time()+11000
  if(scene===2)s.until=time()+Math.max(1550,audioLead+500)
  updateScreen(s);clearTimeout(job);job=setTimeout(()=>{if(demo)$('step').onclick()},scene===1?12400:scene===2?Math.max(7400,audioLead+4500):7400)
@@ -394,19 +553,19 @@ function effect(name,urgent=false,test=false){
  try{
   const t=ctx.currentTime
   const bell=name==='bell',flip=name==='flip'
-  const profile={join:[1150,3200,.08,.8],deal:[4800,750,.15,.48],lock:[1650,680,.06,.74],ready:[800,4100,.135,.86],pause:[900,450,.09,.65],winner:[700,5300,.159,1.05]}[name]
+  const profile=tone78(name,{join:[1150,3200,.08,.8],deal:[4800,750,.15,.48],lock:[1650,680,.06,.74],ready:[800,4100,.135,.86],pause:[900,450,.09,.65],winner:[700,5300,.159,1.05]}[name])
   const duration=profile?profile[2]:bell ? .85 : flip ? .125 : .047
   const env=ctx.createGain(),v=bell?ctx.createOscillator():ctx.createBufferSource()
   if(bell){
    // A single resonant strike, with a short pitch transient.
-   v.frequency.setValueAtTime(1450,t);v.frequency.exponentialRampToValueAtTime(1190,t+.018)
+   v.frequency.setValueAtTime(1450*voice78[0],t);v.frequency.exponentialRampToValueAtTime(1190*voice78[0],t+.018)
    v.connect(env)
   }else{
    v.buffer=noise
    const filter=ctx.createBiquadFilter()
    filter.type='bandpass';filter.Q.value=profile?1.65:flip?1.1:3
-   filter.frequency.setValueAtTime(profile?profile[0]:flip?900:urgent?2950:2400,t)
-   filter.frequency.exponentialRampToValueAtTime(profile?profile[1]:flip?4600:1450,t+duration)
+   filter.frequency.setValueAtTime(profile?profile[0]:(flip?900:urgent?2950:2400)*voice78[0],t)
+   filter.frequency.exponentialRampToValueAtTime(profile?profile[1]:(flip?4600:1450)*voice78[0],t+duration)
    v.connect(filter);filter.connect(env)
   }
   env.gain.setValueAtTime(0,t)
@@ -444,11 +603,12 @@ function cues(s,stamp){
  const current={turn:s.turn,phase:s.phase,deadline:s.deadline,shown:s.shown,left,stamp,count:s.players?.length,total:s.total,secret:s.until>stamp+audioLead}
  previousCue=current
  if(!prev||stamp-prev.stamp>2200)return
+ if(s.phase==='end'&&prev.phase!=='end'&&s.players.some(p=>p.score>0))effect('winner')
  if(s.phase==='lobby'&&prev.phase==='lobby'&&current.count>prev.count)effect('join')
- if(s.phase==='play'&&(!same&&prev.phase!=='play'||prev.turn!==s.turn))effect('deal')
+ if(s.phase==='play'&&(!same&&prev.phase!=='play'||prev.turn!==s.turn))effect(last78(s)?'finalRound':'deal')
  if(s.phase==='play'&&same&&s.total>prev.total)effect('lock')
  if(prev.phase==='play'&&['opening','reveal','judge'].includes(s.phase)&&(prev.left===null||prev.left>1)&&s.total>=2)effect('ready')
- if(s.until&&['reveal','end'].includes(s.phase)&&!current.secret&&
+ if(s.until&&s.phase==='reveal'&&!current.secret&&
    (prev.secret||prev.phase!==s.phase)&&prev.turn===s.turn&&stamp-s.until<800){
   const id=s.turn+'@'+s.until
   if(winPlayed!==id){winPlayed=id;effect('winner')}
@@ -468,19 +628,21 @@ function cues(s,stamp){
 }
 
 function countdown(el,s,t){
+ if(el?.style&&el.dataset)ring78(el,s,t)
  if(!el?.style)return
  const n=Math.max(0,Math.ceil((s.deadline-t)/1000))
- const key=n+'-'+!!s.frozen
+ const key=n+'-'+!!s.freeze
  if(el.dataset.seconds===key)return
  el.dataset.seconds=key
  el.style.setProperty('--remaining',Math.min(100,n*100/15)+'%')
- el.dataset.urgency=s.frozen||!n?'':n<=5?'last':n<=10?'soon':n<=15?'bar':''
+ el.dataset.urgency=s.freeze||!n?'':n<=5?'last':n<=10?'soon':n<=15?'bar':''
 }
 function paint(force=false){
  if(!screenData)return
  const stamp=time(),s=screenData
  cues(s,stamp)
  const clock=$('time')
+ if(!s.deadline)turn78=''
  clock.hidden=!s.deadline
  if(s.deadline)countdown(clock,s,s.freeze||stamp)
  if(s.phase==='lobby'&&!force){
@@ -494,6 +656,7 @@ function paint(force=false){
  const milestone=(s.until>stamp?'secret':s.until&&stamp<=s.until+5000?'winner':'done')+(s.deadline&&stamp>=s.deadline?'out':'')
  if(!force&&milestone===changedAt)return
  changedAt=milestone
+ phase78(s,stamp)
  const [content,hint,wide]=boardFor(s,stamp)
  $('stage').className=wide?'full':''
  $('stage').innerHTML=content

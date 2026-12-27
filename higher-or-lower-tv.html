@@ -1,0 +1,1089 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#071334"><title>Higher or Lower • Big screen</title>
+<style>
+:root{--cream:#f7f7f7;--gold:#d9d9d9;--pink:#b4b4b4;--mint:#d4d4d4;--ink:#191919;--soft:#bebebe;--edge:#ffffff21;--purple:#2e2e2e}
+*{box-sizing:border-box}body{margin:0;color:var(--cream);font-family:ui-rounded,"Avenir Next",system-ui,sans-serif;background:#161616;line-height:1.25}
+body:before{position:fixed;content:'';inset:0;z-index:-1;background:radial-gradient(ellipse at 12% 0%,#3d3d3d 0,transparent 58%),radial-gradient(circle at 93% 97%,#2a2a2a,transparent 43%),#161616}
+button,input{font:inherit;color:inherit;border:1px solid var(--edge);border-radius:1em;min-height:44px;padding:.68em 1em;font-weight:780;background:#ffffff0c;touch-action:manipulation}
+button{cursor:pointer}button:hover{background:#ffffff20}button:focus-visible,input:focus-visible{outline:3px solid var(--mint)}
+button.primary{background:var(--gold);color:var(--ink);box-shadow:0 .18em #828282;border:0}
+[hidden]{display:none!important}p,h1,h2{margin:0}h1,h2,.logo{font-weight:990;letter-spacing:-.055em;line-height:1.05}
+.logo{font-size:clamp(20px,4.35vmin,66px);text-shadow:0 .085em #595959;transform:rotate(-4deg);display:inline-block;letter-spacing:-.075em}
+small,.kicker{font-size:clamp(12px,1.9vmin,32px);font-weight:850;letter-spacing:.11em;text-transform:uppercase;color:var(--soft)}
+#landing{display:flex;align-items:center;justify-content:center;min-height:100dvh;gap:6vw;padding:5vw}
+#landing .intro{max-width:620px;width:min(46vw,650px)}
+#landing .intro svg{width:clamp(105px,15vw,232px);display:block;transform:rotate(-4deg);margin-left:-3%}
+#landing h1{font-size:clamp(44px,6.3vw,116px);margin:.22em 0;color:var(--cream)}
+#landing h1 span{color:var(--pink)}.intro>p{font-size:clamp(16px,1.6vw,32px);color:#dfdfdf;max-width:34ch}
+.join{background:linear-gradient(150deg,#3d3d3d,#272727);border:1px solid #ffffff30;box-shadow:0 22px 60px #0d0d0d38;border-radius:32px;padding:clamp(20px,3vw,48px);width:min(435px,43vw);display:grid;gap:16px;font-size:clamp(16px,1.4vw,24px)}
+.join input{display:block;margin-top:8px;width:100%;text-transform:uppercase;font-weight:950;font-size:1.9em;text-align:center;letter-spacing:.25em;background:#161616;border-radius:.6em}
+.join input::placeholder{color:#8d8d8d}
+.join label{font-weight:800}
+.join p{font-size:.82em;color:#dddddd;line-height:1.45}
+summary{cursor:pointer;font-weight:760;font-size:.9em;color:var(--mint);padding:.3em 0}
+#problem{color:var(--gold);font-weight:750}
+#show{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:3.3vh;padding:4.2vh 4.4vw 3vh;overflow:hidden}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:1.2vw}
+header .right,.actions,.row.start{display:flex;align-items:center;gap:1vw}
+header .right{font-size:clamp(15px,2.35vmin,42px);font-weight:850}
+#tag{color:var(--mint);display:flex;gap:.52em;align-items:center}
+#tag:before{content:'';width:.58em;height:.58em;background:currentColor;border-radius:50%}
+#tag.warn{color:var(--gold)}
+#roomKey,#time{display:inline-block;border-radius:3em;background:#ffffff10;border:1px solid var(--edge);padding:.42em .88em;font-variant-numeric:tabular-nums}
+#roomKey{letter-spacing:.12em}#time{color:var(--ink);background:var(--gold)}
+#stage{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:3.5vw;min-height:0}
+#stage.full{grid-template-columns:1fr}
+.lead,aside,.compare{display:flex;flex-direction:column;gap:2vh;min-width:0;min-height:0}
+.lead>small,aside>small{display:flex;align-items:center;justify-content:space-between;gap:1em;min-height:2.7vh}
+.lead>small b{color:var(--gold)}
+.poster{min-height:0;flex:1;border-radius:4vmin;display:flex;align-items:center;padding:4.2vmin 4.6vmin;position:relative;background:var(--pink);color:var(--ink);box-shadow:0 .85vmin #585858;overflow:hidden}
+.poster.paper{background:var(--cream);box-shadow:0 .85vmin #a6a6a6}
+.poster.gold{background:var(--gold);box-shadow:0 .85vmin #838383}
+.text{font-size:clamp(24px,6.75vmin,124px);font-weight:850;letter-spacing:-.043em;line-height:1.15;width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+.text em,.answer em{color:var(--ink);background:var(--gold);font-style:normal;padding:0 .075em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.gold .text em{background:var(--cream)}
+.meta{font-size:clamp(14px,2.65vmin,55px);font-weight:775;display:flex;align-items:center;gap:.6em;min-height:5vh;margin-top:1vh;overflow-wrap:anywhere}
+.meta span{color:var(--mint)}
+.face{width:4.7vmin;height:4.7vmin;flex:none}
+.roster{flex:1;min-height:0;display:grid;grid-template-rows:repeat(var(--n),minmax(0,1fr));gap:.78vh;max-height:calc(var(--n)*12vh)}
+.person{display:flex;align-items:center;gap:.7em;border-radius:1.8vmin;background:#ffffff0c;border:1px solid var(--edge);padding:.6vh 1.1vw;font-size:clamp(13px,2.45vmin,45px);min-width:0;overflow:hidden}
+.person strong{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.1;font-weight:800}
+.person b{color:var(--gold);font-size:1.13em;white-space:nowrap}.person .badge{font-size:.74em;letter-spacing:.025em;color:var(--soft)}
+.person .ok{color:var(--mint)}.person.first{background:var(--gold);color:var(--ink)}.first b{color:inherit}
+.person i{font-weight:760;opacity:.72;font-style:normal;font-size:.82em}
+.lobby{display:flex;flex:1;min-height:0;align-items:center;justify-content:space-around;background:var(--pink);border-radius:4vmin;color:var(--ink);padding:3vw;gap:2vw;box-shadow:0 .8vmin #646464}
+.lobby small{color:#323232}.lobby h2{font-size:clamp(38px,8vw,210px);letter-spacing:.035em;margin:.12em 0}
+.lobby p{font-size:clamp(14px,2.35vmin,42px);font-weight:700;max-width:23ch}
+.qr{width:min(21vw,42vh);height:auto;border-radius:1.7vmin;flex:none}
+.lobby .art{width:17vw}
+.compare h2{font-size:clamp(18px,3.7vmin,68px);line-height:1.14;letter-spacing:-.025em}
+.questions{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));flex:1;gap:1.5vmin;min-height:0}
+.answer{color:var(--ink);background:var(--cream);border-radius:2.2vmin;padding:1.5vmin;display:flex;align-items:center;gap:1vw;min-height:0;overflow:hidden}
+.answer>b{background:var(--ink);color:var(--gold);width:1.75em;height:1.75em;border-radius:50%;display:grid;place-items:center;flex:none;font-size:2.45vmin}
+.answer .text{font-size:clamp(16px,3.55vmin,72px);letter-spacing:-.025em;line-height:1.2}
+.stars{display:flex;gap:6px;flex:1}.stars i{background:#ffffff23;flex:1;height:1vh;border-radius:1em}.stars .on{background:var(--mint)}
+#hint{color:var(--soft);font-size:clamp(12px,1.9vmin,34px);font-weight:620;overflow-wrap:anywhere}
+.actions button{font-size:clamp(12px,1.72vmin,32px);min-height:36px;padding:.5em .88em;white-space:nowrap}
+.award{display:grid;gap:1.8vh;width:100%}.award h2{overflow-wrap:anywhere;font-size:clamp(28px,7vmin,116px)}
+.award p{font-size:clamp(15px,3vmin,50px);font-weight:750}
+.award small{color:var(--ink)}.award .face{width:10vmin;height:10vmin}
+@media(max-aspect-ratio:6/5){
+ #landing{flex-direction:column;gap:24px}#landing .intro,.join{width:min(92vw,520px)}#landing .intro svg{width:98px}
+ #show{padding:3vh 4vw;gap:2.4vh}#stage:not(.full){grid-template-columns:1fr;grid-template-rows:minmax(0,1.55fr) minmax(0,1fr);gap:2.7vh}
+ .roster{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr))}
+ .person{font-size:clamp(11px,2.65vmin,30px);padding:.6vh 1.5vw;gap:.35em}.person .face{width:4.2vmin;height:4.2vmin}
+ .lead,aside{gap:1vh}.qr{width:32vw}.lobby h2{font-size:11.5vw}.lobby p{font-size:3.1vw}
+ small{font-size:clamp(9px,2.3vmin,18px)}.meta{font-size:3.4vmin;min-height:3vh}
+ header .right{font-size:3vmin}.actions{gap:4px}.actions button{padding:.55em}.logo{font-size:5vmin}
+ .questions{grid-template-columns:1fr;grid-template-rows:repeat(var(--n),minmax(0,1fr))}
+ .answer .text{font-size:3.9vmin}.answer>b{font-size:3.6vmin}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #show{padding:3vh 3vw;gap:2vh}small{font-size:2.75vh}.actions button{min-height:28px;font-size:11px}
+ .person{font-size:2.9vh}.lobby p{font-size:3vh}.lobby h2{font-size:14vh}.logo{font-size:5vh}
+ .meta{font-size:3.2vh}#hint{font-size:2.8vh}
+}
+@media(prefers-reduced-motion:no-preference){
+ .poster,.lobby{animation:pop .34s ease-out both}
+ @keyframes pop{from{opacity:.25;transform:translateY(1.2vh) scale(.985)}}
+}
+.titleFit{height:14vh;display:flex;align-items:center;overflow:hidden;overflow-wrap:anywhere}.titleFit h2{width:100%}.lobby .art svg{width:100%}
+:root{--paper:#fff;--cream:#fff;--gold:#fff;--ink:#090909;--pink:#eee;--mint:#fff;--line:#ffffff30;--dim:#c6c6c6;--soft:#ccc;color-scheme:dark}
+body{background:#202020;font-family:"Helvetica Neue",Arial,sans-serif}
+body:before{background:none}
+h1,.logo,.brand{text-shadow:none;transform:none}
+button.primary{box-shadow:0 3px #aaa;border-radius:13px}
+input,select,option{background:#161616;color:white}
+.prompt,.poster.front,.poster.back,.poster:not(.gold),.titleFit{background:#000;color:#fff;border:1px solid #505050;box-shadow:0 3px #101010;border-radius:18px}
+.poster small,.prompt small{color:#ccc}
+.poster em,.prompt em,.recap em,.text em{background:white;color:#000;text-decoration:none;padding:0 .08em;font-style:normal;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.cardBack{color:black;box-shadow:-6px 5px #888}
+.card{box-shadow:0 2px #bdbdbd;border-radius:12px;color:#080808;background:#fff}
+.card[aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 2px white,inset 0 0 0 5px #000;transform:translateY(-1px)}
+.choices .card em,.choices .card[aria-pressed=true] em{background:black;color:#fff}
+.dock{background:#202020}
+.timer{background:white;color:black}
+.titleFit{padding:0 2vw}
+.poster:not(.gold){border-radius:3vmin}
+.answer{background:#fff;color:black}
+.dots .past{background:#888}
+:focus-visible{outline:3px dashed #aaa;outline-offset:2px}
+
+.join .volume{display:flex;gap:12px;align-items:center;font-size:.88em}
+.join #volume{min-width:64px;flex:1;width:auto;padding:0;margin:0;accent-color:white;cursor:pointer}
+#level{font-variant-numeric:tabular-nums;min-width:4ch;text-align:right}
+.actions{flex-shrink:0}
+@media(max-width:740px){footer{flex-direction:column;gap:5px}.actions{max-width:100%;flex-wrap:wrap;justify-content:center}#hint{text-align:center}.actions button{min-height:32px;padding:.45em}}
+[data-urgency]:not([data-urgency=""]){position:relative;display:inline-block;overflow:visible;font-variant-numeric:tabular-nums}
+[data-urgency]:not([data-urgency=""])::after{content:"";position:absolute;left:0;bottom:-5px;width:100%;height:3px;border-radius:4px;background:linear-gradient(to right,white var(--remaining),#ffffff35 var(--remaining))}
+[data-urgency="last"]{transform:scale(1.13);outline:2px solid white;outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){[data-urgency="soon"],[data-urgency="last"]{animation:pressure 1s ease-out infinite}
+@keyframes pressure{0%{box-shadow:0 0 0 1px white}75%,100%{box-shadow:0 0 0 6px transparent}}}
+
+.lobby{background:#000;border:1px solid #555;color:#fff;box-shadow:0 .6vmin #101010}
+.lobby small{color:#ccc}.lobby .qr{background:white;border-radius:1vmin;max-height:100%;object-fit:contain}
+.brief{display:grid;gap:.6vh;min-width:0;font-size:clamp(13px,2.2vmin,42px);line-height:1.2}
+.brief span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.88em;color:#ccc}
+.mix{display:flex;flex-wrap:wrap;gap:10px;font-size:.86em}
+.mix label{display:flex;align-items:center;gap:5px;min-height:32px}
+.join .mix input{width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:white}
+@media(prefers-reduced-motion:no-preference){.person.arrived{animation:arrive .25s ease-out}
+@keyframes arrive{from{opacity:.25;transform:translateY(6px)}}}
+.actions{flex-wrap:wrap;justify-content:flex-end;max-width:72vw}
+@media(max-width:900px){footer{flex-direction:column;gap:4px}.actions{max-width:100%;justify-content:center}}
+#flash{border-radius:12px;color:black;background:white;padding:10px;text-align:center;font-weight:900;letter-spacing:.2em}
+ .sync p{margin:6px 0}.sync button{width:100%}.sync .volume{margin:10px 0}
+ 
+:root{--base:#071334;--tone:#143cac;--gold:#54f2ff;--pink:#e5ff52;--mint:#e5ff52;--ink:#120e21;--soft:#ffffffdf;--dim:#ffffffd9}
+body,body:before{background:radial-gradient(ellipse at 48% -24%,var(--tone),transparent 72%),var(--base);background-attachment:fixed}
+body{font-family:ui-rounded,"Avenir Next",system-ui,sans-serif}
+.hero>svg{width:100%}.hero svg svg,#landing .intro svg svg,.lobby .art svg svg{width:130px;height:130px;transform:none;margin:0;animation:none}.hero p,nav,.hero h1,.intro h1,.logo,.brand{color:var(--gold)}.hero p{color:white}
+h1,.logo,.brand{font-weight:1000;text-shadow:0 .05em 0 #0004}
+body button.primary{background:var(--gold);box-shadow:0 3px 0 var(--tone);color:#100e20}
+input,select,option,dialog,.dock,.join{background:var(--base);color:white}
+select{max-width:60%}body .card[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--tone)}.win h2{overflow-wrap:anywhere;max-width:100%}.line .muted{overflow-wrap:anywhere}.line>b{white-space:nowrap}.line strong{overflow-wrap:anywhere}.answerBtn:active{transform:translateY(3px) scale(.98)}.answerBtn:disabled{opacity:.85}#entryForm{scroll-margin-bottom:18px}#answer:focus{outline:2px solid var(--gold)}.code{font-size:44px;color:var(--gold);letter-spacing:.1em}
+body .lobby,body .black,body .banner,body .poster:not(.gold),.promptBox{background:linear-gradient(125deg,var(--tone),var(--base));border:1px solid #ffffff45;color:white}
+body .win,body .poster.gold,.timer,body .card[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.promptBox{border-radius:22px;padding:24px 18px;font-size:clamp(22px,6vw,32px);font-weight:900;line-height:1.13;letter-spacing:-.04em}
+.answerBtn{min-height:84px;background:var(--gold);color:var(--ink);font-size:17px;line-height:1.15;box-shadow:0 4px #0005}
+.answerBtn:nth-child(2),.answerBtn:nth-child(3){background:var(--pink)}
+#clock:not(.timer){font-size:21px;color:var(--pink)}.timer{color:var(--ink)!important}.line strong{min-width:0}.muted{font-weight:500}
+.gnhome{font:700 15px system-ui;color:var(--gold);text-decoration:none;display:inline-block;padding:12px}
+h1,.promptBox,.answerBtn,.logo,.code{font-family:ui-monospace,monospace;text-transform:uppercase;letter-spacing:-.07em}.promptBox,.answerBtn,button.primary{border-radius:5px!important}.answerBtn{font-size:22px}.answerBtn:nth-child(2){background:#ff86cc}.duel{text-align:center;display:flex;flex-direction:column;gap:20px;min-height:0;flex:1}.duel h2{font:900 clamp(23px,6.6vw,34px)/1.05 system-ui;letter-spacing:-.045em;text-wrap:balance}
+.pair{display:grid;grid-template-columns:1fr 1fr;position:relative;gap:10px;flex:1;min-height:0}
+.pair i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#091633;color:white;padding:10px 0;width:37px;font:bold 13px/17px system-ui}
+button.rival{background:#55e8ff;color:#081435;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:space-between;border-radius:20px;padding:16px 18px;min-height:clamp(200px,32svh,285px);border:0;box-shadow:inset 0 -5px #0002;opacity:1;min-width:0}
+button.rival:last-child{background:#ff91d2}.rival span{font:850 13px system-ui}.rival strong,.rival b{font:900 clamp(17px,5vw,26px)/1.1 system-ui;letter-spacing:-.035em;overflow-wrap:anywhere;width:100%;text-wrap:balance}.rival em{display:block;font:700 .63em/1.18 system-ui;letter-spacing:0;margin-top:8px}.rival b{font-size:clamp(14px,4vw,21px)}button.rival.chosen{outline:3px solid white;outline-offset:2px}button.rival.won{background:#deff53}
+.spot{display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:#ffb077;color:#360e20;min-width:0}.spot .face{width:clamp(54px,16vw,80px);height:auto}.spot>div{min-width:0}.spot strong{display:block;font:1000 clamp(31px,9vw,50px)/1.05 system-ui;letter-spacing:-.05em;overflow-wrap:anywhere}.spot small{color:#581323}
+#stage .duel h2{font-size:4.3vmin}#stage .rival{min-height:0;padding:2vmin 1.8vmin}#stage .rival strong{font-size:3.6vmin}#stage .rival b,#stage .rival span{font-size:2.6vmin}#stage .spot{padding:1.4vmin}#stage .spot strong{font-size:5vmin}#stage .spot .face{width:8vmin}#stage .duel{gap:2vh}
+
+#stage button.rival{padding-inline:max(16px,1.8vmin)}
+.duel{gap:16px}.duel h2{font:900 clamp(23px,6.6vw,34px)/1.06 system-ui;letter-spacing:-.044em;color:#fafcff;text-wrap:balance;text-align:center}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;isolation:isolate}
+button.rival{--wash:#61efff;--shade:#16c9ee;isolation:isolate;position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;gap:8px;align-items:center;justify-items:center;padding:13px 12px 17px;border-radius:19px;min-height:clamp(240px,34svh,306px);background:linear-gradient(150deg,var(--wash) 22%,var(--shade));box-shadow:inset 0 1px #fff9,inset 0 -5px #05142e38;color:#081738}
+button.rival:last-child{--wash:#ffb7e0;--shade:#ff76bb;background:linear-gradient(150deg,var(--wash) 22%,var(--shade))}
+.rival:before{position:absolute;content:"";inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(#ffffff73 .9px,transparent 1.2px) 0 0/7px 7px;mask-image:linear-gradient(black,transparent 60%);pointer-events:none}
+button.rival.won{--wash:#ecff89;--shade:#b3f154;background:linear-gradient(150deg,var(--wash),var(--shade))}
+button.rival.chosen{outline:3px solid white;outline-offset:2px}
+.rival span{grid-row:1;text-transform:uppercase;font-size:11px;font-weight:900;letter-spacing:.085em;line-height:1.15;background:#ffffff75;border-radius:16px;padding:5px 11px}
+.rival .art76{grid-row:2;display:block;width:92%;height:clamp(64px,10vh,100px);filter:drop-shadow(0 4px 0 #09123825)}
+.rival strong{grid-row:3;align-self:center;font-size:clamp(17px,5vw,25px);padding-inline:4px;line-height:1.06;text-transform:none;hyphens:auto}
+.rival.mid76 strong{font-size:clamp(15px,4.4vw,22px)}.rival.long76 strong{font-size:clamp(14px,4vw,20px)}
+.rival em{font-size:max(.64em,11px);text-transform:none;line-height:1.15;margin-top:5px}
+.rival b.digits76{grid-row:4;border-top:1px solid #08173844;padding:10px 0 0;font-variant-numeric:tabular-nums;line-height:1.1;font-size:clamp(15px,4.25vw,21px)}
+.rival b.wide76{font-size:clamp(12px,3.62vw,18px);letter-spacing:-.045em}
+.pair i{z-index:1;pointer-events:none;width:34px;line-height:14px;font-size:12px;top:34%;box-shadow:0 0 0 2px #ffffff26}
+.run76{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.run76>div{background:#ffffff0e;border:1px solid #ffffff21;padding:9px 2px;border-radius:12px;display:grid;gap:4px}
+.run76 small{font-size:10px;letter-spacing:.08em;color:#d3ddff}
+.run76 b{color:#67f5ff;font:900 20px/1 system-ui;font-variant-numeric:tabular-nums}
+.run76>div:last-child b{color:#ebff78}
+.margin76{border-radius:16px;padding:14px;background:#ffffff10;border:1px solid #ffffff28;overflow-wrap:anywhere;font-weight:700}
+.margin76 small{color:#eaff72;display:block;margin-bottom:6px}
+#stage .duel{min-height:0;gap:1.5vh}#stage .duel h2{font-size:4.2vmin}
+#stage button.rival{min-height:0;gap:1vh;padding:1.7vh 1.2vw 2.2vh;border-radius:2.4vmin;grid-template-rows:auto minmax(0,1fr) auto auto}
+#stage .art76{height:100%;width:84%;min-height:0;max-height:19vh}
+#stage .rival strong{font-size:3.7vmin;line-height:1.04}#stage .rival.mid76 strong{font-size:3.1vmin}#stage .rival.long76 strong{font-size:2.7vmin}
+#stage .rival span{font-size:1.8vmin;padding:.5vh 1vw}#stage .rival b{font-size:3.6vmin;padding-top:1vh}
+#stage .rival b.wide76{font-size:2.75vmin}#stage .pair i{width:5vmin;font-size:1.7vmin;line-height:5vmin;padding:0}
+#stage .meta{font-size:2.45vmin;line-height:1.16;margin:0}
+#stage .tvRun{display:block;font-size:.65em;color:#ffc3e3}
+@media(max-height:715px),(max-width:365px){button.rival{min-height:201px;padding:9px 9px 14px;gap:6px}.rival .art76{height:56px}.duel{gap:12px}.run76>div{padding:6px 0}.run76 b{font-size:17px}.run76 small{font-size:9px}.margin76{padding:10px}.pair i{width:28px;padding:7px 0}}
+@media(max-aspect-ratio:6/5){#stage .duel h2{font-size:3.9vmin}#stage .rival em{font-size:2vmin}#stage .pair{gap:2vw}#stage .meta{font-size:2.8vmin}}
+@media(prefers-reduced-motion:reduce){.rival:active{transform:none}}
+
+#show{padding:3.1vh 4vw 2.4vh;gap:2.45vh}
+#phase78{font-size:clamp(14px,2.9vmin,54px);letter-spacing:-.025em;font-weight:850;color:var(--gold);text-align:center;line-height:1.05}
+#phase78.last78{padding:.44em .8em;border-radius:2em;background:var(--gold);color:var(--ink)}
+#time:not([hidden]){display:grid;place-items:center;width:8.7vmin;height:8.7vmin;border-radius:50%;border:0;outline:none;padding:0;font-size:2.4vmin;transform:none;color:white;background:radial-gradient(closest-side,#101018 83%,transparent 85%),conic-gradient(var(--gold) var(--arc78,100%),#ffffff24 0)}
+#time:after{display:none}
+#time[data-urgency="last"]{color:var(--gold);font-weight:950}
+#stage .lead>small{font-size:clamp(13px,2.55vmin,48px);letter-spacing:.04em}
+#stage .room78{position:relative;isolation:isolate;overflow:hidden;padding:2.1vw;gap:1.5vw;background:linear-gradient(135deg,var(--tone,#272727),var(--base,#050505));border:1px solid #ffffff38;box-shadow:0 .7vh #0004}
+.room78:before{content:'';position:absolute;inset:-40%;z-index:-1;background:repeating-radial-gradient(circle at 12% 0,transparent 0 5vmin,#ffffff0b 5.1vmin 5.35vmin);pointer-events:none}
+.room78 small{color:var(--gold);font-size:2.55vmin}
+.room78 h2{font-size:min(8.5vw,16vh);line-height:1;color:white;letter-spacing:.015em;font-variant-numeric:tabular-nums}
+.room78 p{font-size:2.65vmin;color:white;line-height:1.22}
+#stage .room78 .qr{width:min(23vw,44vh);border-radius:1.2vmin;max-height:100%}
+#stage .brief{font-size:2.6vmin}#stage .brief span{color:var(--soft)}
+#stage .brief b{color:var(--gold)}
+.podium78{display:flex;flex:1;min-height:0;align-items:end;justify-content:center;gap:1.15vw}
+.place78{display:flex;justify-content:flex-end;flex-direction:column;align-items:center;gap:1.2vh;width:min(100%,calc(100% / var(--places)));min-width:0;height:100%}
+.place78.p2{order:-1}
+.faces78{display:flex;justify-content:center;width:100%;min-height:0}
+.faces78 .face{width:min(32%,9vmin);height:auto;max-height:11vh}
+.p1 .face:only-child{width:min(90%,15vmin);max-height:16vh}
+.names78{display:grid;width:100%;height:9vh;place-items:center;text-align:center}
+.names78>div,.award78>div{width:100%;overflow-wrap:anywhere;font-size:3.6vmin;font-weight:900;line-height:1.08}
+.step78{display:grid;justify-items:center;align-content:start;border:1px solid #ffffff38;background:#ffffff14;width:100%;height:24%;padding:.9vh 0;border-radius:2.2vmin 2.2vmin .7vmin .7vmin;line-height:1;font-weight:800;font-size:2.5vmin}
+.step78 b{font-size:5vmin;margin-bottom:.55vh}
+.p2 .step78{height:34%}.p1 .step78{height:43%;background:var(--gold);color:var(--ink)}.p1 .step78 b{font-size:8vmin}
+.award78{width:100%;height:6vh;display:grid;align-items:center;color:var(--gold)}.award78>div{font-size:2.7vmin}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes drift78{to{transform:translate(3%,4%)}}
+ @keyframes rise78{from{opacity:.2;transform:translateY(3vh) scale(.95)}}
+ @keyframes highlight78{0%{transform:scale(.85)}45%{transform:scale(1.1)}}
+ .room78:before{animation:drift78 12s ease-in-out infinite alternate}
+ .person.arrived{animation:rise78 .38s ease-out;box-shadow:inset 4px 0 var(--gold)}
+ .last78,.p1 .faces78{animation:highlight78 .58s ease-out}
+ .place78{animation:rise78 .46s ease-out both}
+ .place78.p1{animation-delay:.13s}
+}
+@media(max-aspect-ratio:6/5){
+ #show{padding:2vh 3vw;gap:1.5vh}
+ header .logo{font-size:3.5vmin}#phase78{font-size:2.7vmin}header .right{font-size:2.45vmin}
+ #stage .room78 .qr{width:31vw}.room78 h2{font-size:11vw}
+ .names78{height:6vh}.step78{min-height:8vh}.p1 .step78 b{font-size:6vmin}
+}
+@media(max-height:540px) and (orientation:landscape){.step78{min-height:10vh}.p1 .step78 b{font-size:6vh}}
+
+@media(prefers-reduced-motion:no-preference){
+ .podium78{position:relative;isolation:isolate}
+ .podium78:before,.podium78:after{content:"";position:absolute;left:50%;top:22%;z-index:-1;width:.6vmin;height:1.5vmin;background:var(--mint);pointer-events:none;opacity:0;box-shadow:-20vw 7vh var(--gold),-13vw -7vh var(--mint),-7vw 1vh white,8vw -5vh var(--gold),13vw 9vh white,20vw 1vh var(--mint),23vw 14vh var(--gold),-24vw -9vh white;animation:spark78 1.25s ease-out}
+ .podium78:after{animation-delay:.16s;left:54%;top:25%;height:.6vmin;border-radius:50%}
+ @keyframes spark78{0%{opacity:0;transform:scale(.3)}18%{opacity:1}100%{opacity:0;transform:translateY(11vh) rotate(16deg)}}
+}
+</style>
+<body>
+<main id="landing">
+ <div class="intro"><a class="gnhome" href="index.html">← Game Night</a><div id="illustration"></div><small>Big screen · 2–8 players</small>
+ <h1>Higher or Lower<br><span>Everyone’s in.</span></h1>
+ <p>Put the game on the telly. Play from your own phone.</p></div>
+ <form class="join" id="connectForm">
+ <label>Room code<input required id="entry" minlength="4" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+ <button type="submit" class="primary">Show this room →</button>
+ <button type="button" id="tryDemo">Preview a game</button>
+ <label class="volume">TV volume <input id="volume" type="range" value="65" min="0" max="100" step="5"><output id="level" for="volume">65%</output></label>
+ <details><summary>Sound effects</summary><div class="mix"><label><input type="checkbox" checked id="timers">Countdown</label><label><input type="checkbox" checked id="playsound">Game</label><label><input type="checkbox" checked id="celebrate">Winner</label></div></details>
+ <div class="mix" id="voiceOption" hidden><label><input type="checkbox" id="allowVoice" checked>Let the host read prompts aloud on TV</label></div>
+ <p id="problem"   role="alert" hidden></p>
+ <details class="sync"><summary>AirPlay audio sync</summary>
+ <p>Start mirroring, then test at 0.0 s. If the bell follows the white bar, raise the head start by the gap and test again. Lower it if the bell comes first.</p>
+ <label class="volume">Head start<input type="range" id="lead" min="0" max="5000" step="100" value="0"><output id="leadLabel" for="lead">0.0 s</output></label>
+ <button type="button" id="testSync">Test bell + white bar</button><div id="flash" hidden>NOW</div>
+ <button type="button" id="testSpeech" hidden>Check voice</button>
+ <p id="voiceStatus" role="status"></p><p>For countdowns and celebrations. Larger settings extend the winner reveal on all screens. Live speech can’t be sent ahead of a tap.</p></details>
+ <details><summary>Using Apple TV?</summary><p>Connect this Mac or iPad and Apple TV to the same Wi-Fi network. In Control Centre, choose Screen Mirroring and select your Apple TV. Keep this tab in front. Use a separate phone for your hand.</p></details>
+ <p>This screen only watches. No player slot or login needed.</p></form>
+</main>
+<div id="show" hidden>
+<header><div class="logo">Higher or Lower</div><div id="phase78"></div><div class="right"><small id="tag">Live</small><b id="time" hidden></b><b id="roomKey"></b></div></header>
+<main id="stage" aria-live="polite"></main>
+<footer><span id="hint"></span><div class="actions"><button id="reader" hidden>Enable voice</button><button id="sound">Enable sound</button><button id="step" hidden>Next scene</button><button id="full">Full screen</button><button id="quit">Disconnect</button></div></footer>
+</div>
+<script>
+"use strict";
+function version(items){
+ const str=JSON.stringify(items);let n=2166136261
+ for(let i=0;i<str.length;i++)n=Math.imul(n^str.charCodeAt(i),16777619)
+ return (n>>>0).toString(36)
+}
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const avatars=["<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#59f6ff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M49 35V14\" stroke-width=\"6\"/><circle cx=\"49\" cy=\"12\" r=\"8\"/><rect x=\"3\" y=\"45\" width=\"94\" height=\"24\" rx=\"7\"/><rect x=\"11\" y=\"26\" width=\"78\" height=\"60\" rx=\"14\"/><rect x=\"19\" y=\"35\" width=\"62\" height=\"40\" rx=\"9\" fill=\"#141735\"/><g transform=\"translate(0 -1)\" fill=\"none\" stroke=\"#59f6ff\"><path d=\"M35 47v5m30-5v5\" stroke-width=\"6\"/><path d=\"M40 62Q50 74 60 62\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#dbff54\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M49 35V14\" stroke-width=\"6\"/><circle cx=\"49\" cy=\"12\" r=\"8\"/><rect x=\"3\" y=\"45\" width=\"94\" height=\"24\" rx=\"7\"/><rect x=\"11\" y=\"26\" width=\"78\" height=\"60\" rx=\"14\"/><rect x=\"19\" y=\"35\" width=\"62\" height=\"40\" rx=\"9\" fill=\"#141735\"/><g transform=\"translate(0 -1)\" fill=\"none\" stroke=\"#dbff54\"><path d=\"M31 48l8 3-8 3m30-7v6\" stroke-width=\"6\"/><path d=\"M43 66q11 2 16-6\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ff75bf\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M49 35V14\" stroke-width=\"6\"/><circle cx=\"49\" cy=\"12\" r=\"8\"/><rect x=\"3\" y=\"45\" width=\"94\" height=\"24\" rx=\"7\"/><rect x=\"11\" y=\"26\" width=\"78\" height=\"60\" rx=\"14\"/><rect x=\"19\" y=\"35\" width=\"62\" height=\"40\" rx=\"9\" fill=\"#141735\"/><g transform=\"translate(0 -1)\" fill=\"none\" stroke=\"#ff75bf\"><path d=\"M30 51q5-10 10 0m20 0q5-10 10 0\" stroke-width=\"6\"/><path d=\"M41 61h18q-9 16-18 0Z\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#b9a1ff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M49 35V14\" stroke-width=\"6\"/><circle cx=\"49\" cy=\"12\" r=\"8\"/><rect x=\"3\" y=\"45\" width=\"94\" height=\"24\" rx=\"7\"/><rect x=\"11\" y=\"26\" width=\"78\" height=\"60\" rx=\"14\"/><rect x=\"19\" y=\"35\" width=\"62\" height=\"40\" rx=\"9\" fill=\"#141735\"/><g transform=\"translate(0 -1)\" fill=\"none\" stroke=\"#b9a1ff\"><path d=\"M30 44l9 5m22 0 9-5\" stroke-width=\"6\"/><path d=\"M45 64h10\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#56ffc0\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M49 35V14\" stroke-width=\"6\"/><circle cx=\"49\" cy=\"12\" r=\"8\"/><rect x=\"3\" y=\"45\" width=\"94\" height=\"24\" rx=\"7\"/><rect x=\"11\" y=\"26\" width=\"78\" height=\"60\" rx=\"14\"/><rect x=\"19\" y=\"35\" width=\"62\" height=\"40\" rx=\"9\" fill=\"#141735\"/><g transform=\"translate(0 -1)\" fill=\"none\" stroke=\"#56ffc0\"><path d=\"M30 48l8 6m0-6-8 6m31-6 8 6m0-6-8 6\" stroke-width=\"6\"/><path d=\"M40 62Q50 74 60 62\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ffc17e\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M49 35V14\" stroke-width=\"6\"/><circle cx=\"49\" cy=\"12\" r=\"8\"/><rect x=\"3\" y=\"45\" width=\"94\" height=\"24\" rx=\"7\"/><rect x=\"11\" y=\"26\" width=\"78\" height=\"60\" rx=\"14\"/><rect x=\"19\" y=\"35\" width=\"62\" height=\"40\" rx=\"9\" fill=\"#141735\"/><g transform=\"translate(0 -1)\" fill=\"none\" stroke=\"#ffc17e\"><path d=\"M34 46v7m25-3h10\" stroke-width=\"6\"/><path d=\"M43 66q11 2 16-6\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#89acff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M49 35V14\" stroke-width=\"6\"/><circle cx=\"49\" cy=\"12\" r=\"8\"/><rect x=\"3\" y=\"45\" width=\"94\" height=\"24\" rx=\"7\"/><rect x=\"11\" y=\"26\" width=\"78\" height=\"60\" rx=\"14\"/><rect x=\"19\" y=\"35\" width=\"62\" height=\"40\" rx=\"9\" fill=\"#141735\"/><g transform=\"translate(0 -1)\" fill=\"none\" stroke=\"#89acff\"><path d=\"M29 49h11m20 0h10\" stroke-width=\"6\"/><path d=\"M41 61h18q-9 16-18 0Z\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#e7f8ff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M49 35V14\" stroke-width=\"6\"/><circle cx=\"49\" cy=\"12\" r=\"8\"/><rect x=\"3\" y=\"45\" width=\"94\" height=\"24\" rx=\"7\"/><rect x=\"11\" y=\"26\" width=\"78\" height=\"60\" rx=\"14\"/><rect x=\"19\" y=\"35\" width=\"62\" height=\"40\" rx=\"9\" fill=\"#141735\"/><g transform=\"translate(0 -1)\" fill=\"none\" stroke=\"#e7f8ff\"><path d=\"M32 46v4m33-4v4\" stroke-width=\"6\"/><path d=\"M45 64h10\" transform=\"translate(0 0)\"/></g></g></svg>"]
+function face(n){return avatars[n%8]}
+const logo="<svg viewBox=\"0 0 200 140\" aria-hidden=\"true\"><path d=\"M24 27l4 11 11 4-11 4-4 11-4-11-11-4 11-4zm148 45 5 15 15 5-15 5-5 15-5-15-15-5 15-5zM139 5l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z\" fill=\"white\"/><g transform=\"translate(35 5) rotate(9 65 65)\"><svg width=\"130\" height=\"130\"  viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#59f6ff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M49 35V14\" stroke-width=\"6\"/><circle cx=\"49\" cy=\"12\" r=\"8\"/><rect x=\"3\" y=\"45\" width=\"94\" height=\"24\" rx=\"7\"/><rect x=\"11\" y=\"26\" width=\"78\" height=\"60\" rx=\"14\"/><rect x=\"19\" y=\"35\" width=\"62\" height=\"40\" rx=\"9\" fill=\"#141735\"/><g transform=\"translate(0 -1)\" fill=\"none\" stroke=\"#59f6ff\"><path d=\"M35 47v5m30-5v5\" stroke-width=\"6\"/><path d=\"M40 62Q50 74 60 62\" transform=\"translate(0 0)\"/></g></g></svg></g></svg>"
+const [mode,slug,title,tagline,rules]=["high","higher-or-lower","Higher or Lower","Trust your gut. Build a streak.","Tap the side that fits the title. Both values appear at the reveal. One point per correct prediction. For 0–60 mph, pick the quicker time. Other rounds use the higher value or later year. Personal bests stay on this browser by player name, separately for practice and live games. Ties are excluded."]
+const bank={"Total area · km²":[["Russia",17098242],["Canada",9984670],["United States",9833517],["China",9596960],["Brazil",8515770],["Australia",7741220],["India",3287263],["Argentina",2780400],["Kazakhstan",2724900],["Algeria",2381740],["Democratic Republic of the Congo",2344858],["Saudi Arabia",2149690],["Mexico",1964375],["Indonesia",1904569],["Sudan",1861484],["Libya",1759540],["Iran",1648195],["Mongolia",1564116],["Peru",1285216],["Angola",1246700],["Mali",1240192],["South Africa",1219090],["Colombia",1138910],["Ethiopia",1104300],["Bolivia",1098581],["Mauritania",1030700],["Egypt",1001450],["Tanzania",947300],["Nigeria",923768],["Venezuela",912050],["Namibia",824292],["Mozambique",799380],["Pakistan",796095],["Turkey",783562],["Chile",756102],["Zambia",752618],["Morocco",716550],["Afghanistan",652230],["South Sudan",644329],["France",643801],["Somalia",637657],["Central African Republic",622984],["Ukraine",603550],["Madagascar",587041],["Botswana",581730],["Kenya",580367],["Yemen",527968],["Thailand",513120],["Spain",505370],["Turkmenistan",488100],["Cameroon",475440],["Papua New Guinea",462840],["Sweden",450295],["Uzbekistan",447400],["Iraq",438317],["Paraguay",406752],["Zimbabwe",390757],["Japan",377915],["Germany",357022],["Congo (Brazzaville)",342000],["Finland",338145],["Vietnam",331210],["Malaysia",329847],["Norway",323802],["Côte d'Ivoire",322463],["Poland",312685],["Oman",309500],["Italy",301340],["Philippines",300000],["Ecuador",283561],["Burkina Faso",274200],["New Zealand",268838],["Gabon",267667],["Guinea",245857],["United Kingdom",243610],["Uganda",241038],["Ghana",238533],["Romania",238391],["Laos",236800],["Guyana",214969]],"Premier League goals":[["Alan Shearer",260],["Wayne Rooney",208],["Andrew Cole",187],["Sergio Agüero",184],["Frank Lampard",177],["Thierry Henry",175],["Robbie Fowler",163],["Jermain Defoe",162],["Robin van Persie",144],["Ryan Giggs",109],["Paul Scholes",107],["Darren Bent",106],["Michael Owen",150],["Les Ferdinand",149],["Teddy Sheringham",146],["Jimmy Floyd Hasselbaink",127],["Robbie Keane",126],["Nicolas Anelka",125],["Dwight Yorke",123],["Steven Gerrard",120],["Ian Wright",113],["Dion Dublin",111],["Emile Heskey",110],["Peter Crouch",108],["Didier Drogba",104],["Matt Le Tissier",100]],"Best Picture · film year":[["Gladiator",2000],["A Beautiful Mind",2001],["Chicago",2002],["The Lord of the Rings: The Return of the King",2003],["Million Dollar Baby",2004],["Crash",2005],["The Departed",2006],["No Country for Old Men",2007],["Slumdog Millionaire",2008],["The Hurt Locker",2009],["The King's Speech",2010],["The Artist",2011],["Argo",2012],["Birdman or (The Unexpected Virtue of Ignorance)",2014],["Spotlight",2015],["Moonlight",2016],["The Shape of Water",2017],["Green Book",2018],["Parasite",2019],["Nomadland",2020],["CODA",2021],["Everything Everywhere All at Once",2022],["Oppenheimer",2023],["Anora",2024],["Titanic",1997],["Forrest Gump",1994],["Schindler’s List",1993],["Rocky",1976],["The Godfather",1972]],"Atomic number":[["Hydrogen",1],["Helium",2],["Lithium",3],["Beryllium",4],["Boron",5],["Carbon",6],["Nitrogen",7],["Oxygen",8],["Fluorine",9],["Neon",10],["Sodium",11],["Magnesium",12],["Aluminium",13],["Sulfur",16],["Potassium",19],["Calcium",20],["Chromium",24],["Manganese",25],["Iron",26],["Cobalt",27],["Nickel",28],["Copper",29],["Zinc",30],["Gallium",31],["Krypton",36],["Strontium",38],["Yttrium",39],["Technetium",43],["Silver",47],["Cadmium",48],["Indium",49],["Tin",50],["Iodine",53],["Xenon",54],["Barium",56],["Lanthanum",57],["Cerium",58],["Europium",63],["Dysprosium",66],["Bismuth",83],["Radon",86],["Francium",87],["Actinium",89],["Uranium",92],["Californium",98],["Silicon",14],["Phosphorus",15],["Chlorine",17]],"Premier League assists":[["Ryan Giggs",162],["Kevin De Bruyne",119],["Cesc Fàbregas",111],["Wayne Rooney",103],["Frank Lampard",102],["Dennis Bergkamp",94],["David Silva",93],["Steven Gerrard",92],["James Milner",90],["David Beckham",80],["Christian Eriksen",78],["Teddy Sheringham",75],["Thierry Henry",74],["Ashley Young",74]],"Paris 2024 medals":[["United States of America",126],["People's Republic of China",91],["Japan",45],["Australia",53],["France",64],["Netherlands",34],["Great Britain",65],["Republic of Korea",32],["Italy",40],["Germany",33]],"2019 worldwide box office":[["Avengers: Endgame",2799439100],["The Lion King",1656943394],["Frozen II",1450026933],["Spider-Man: Far from Home",1131927996],["Captain Marvel",1128274794],["Joker",1078751311],["Star Wars: Episode IX - The Rise of Skywalker",1074144248],["Toy Story 4",1073394593],["Aladdin",1050693953],["Jumanji: The Next Level",801693929],["Fast & Furious Presents: Hobbs & Shaw",760732926],["Ne Zha",725920658],["The Wandering Earth",699856699],["How to Train Your Dragon: The Hidden World",521799505],["Maleficent: Mistress of Evil",491730089],["It: Chapter Two",473093228],["My People, My Country",450064993],["Pokémon: Detective Pikachu",433305346],["The Secret Life of Pets 2",431164459],["The Captain",417863545],["Alita: Battle Angel",404980543],["Godzilla: King of the Monsters",387300138],["1917",384593366],["Once Upon a Time in... Hollywood",377426903],["Shazam!",365971656],["Dumbo",353284621],["John Wick: Chapter 3 - Parabellum",327777335],["Crazy Alien",327598891],["Knives Out",312897920],["Terminator: Dark Fate",261119292],["Parasite",258154963],["Us",256022707],["Pegasus",255863112],["Men in Black: International",253890701],["X-Men: Dark Phoenix",252442974],["Glass",246999039]],"UK singles":[["BOHEMIAN RHAPSODY · QUEEN",1975],["RELAX · FRANKIE GOES TO HOLLYWOOD",1983],["HAPPY · PHARRELL WILLIAMS",2013],["SHE LOVES YOU · THE BEATLES",1963],["LOVE IS ALL AROUND · WET WET WET",1994],["BARBIE GIRL · AQUA",1997],["BELIEVE · CHER",1998],["IMAGINE · JOHN LENNON",1975],["EYE OF THE TIGER · SURVIVOR",1982],["UPTOWN FUNK · MARK RONSON FT BRUNO MARS",2014],["BLURRED LINES · ROBIN THICKE/TI/PHARRELL",2013],["SOMEONE LIKE YOU · ADELE",2011],["I WILL ALWAYS LOVE YOU · WHITNEY HOUSTON",1992],["DON'T YOU WANT ME? · HUMAN LEAGUE",1981],["TWO TRIBES · FRANKIE GOES TO HOLLYWOOD",1984],["GANGSTA'S PARADISE · COOLIO FEATURING L.V.",1995],["MY HEART WILL GO ON · CELINE DION",1998],["...BABY ONE MORE TIME · BRITNEY SPEARS",1999],["WONDERWALL · OASIS",1995],["CARELESS WHISPER · GEORGE MICHAEL",1984],["CAN'T BUY ME LOVE · THE BEATLES",1964],["PERFECT DAY · VARIOUS ARTISTS",1997],["KARMA CHAMELEON · CULTURE CLUB",1983],["YMCA · VILLAGE PEOPLE",1978],["WAKE ME UP · AVICII",2013],["TEARS · KEN DODD",1965],["I GOTTA FEELING · BLACK EYED PEAS",2009],["GET LUCKY · DAFT PUNK FT PHARRELL WILLIAMS",2013],["KILLING ME SOFTLY · FUGEES",1996],["THE POWER OF LOVE · JENNIFER RUSH",1985],["COME ON EILEEN · DEXY'S MIDNIGHT RUNNERS",1982],["IT WASN'T ME · SHAGGY FEATURING RIKROK",2001]],"Premier League appearances":[["Gareth Barry",653],["Ryan Giggs",632],["Frank Lampard",609],["David James",572],["Gary Speed",535],["Emile Heskey",516],["Mark Schwarzer",514],["Jamie Carragher",508],["Phil Neville",505],["Rio Ferdinand",504],["Steven Gerrard",504],["Sol Campbell",503],["Paul Scholes",499],["Jermain Defoe",496],["John Terry",492],["Wayne Rooney",491],["Ashley Young",485],["Michael Carrick",481],["Sylvain Distin",469]],"2023 worldwide box office":[["Barbie",1447138421],["The Super Mario Bros. Movie",1360783214],["Oppenheimer",975811333],["Guardians of the Galaxy Vol. 3",845555777],["Fast X",704875015],["Spider-Man: Across the Spider-Verse",690542303],["Full River Red",670491959],["Wonka",634502312],["The Wandering Earth II",615023132],["Mission: Impossible - Dead Reckoning Part One",571125435],["The Little Mermaid",569626289],["No More Bets",532600264],["Elemental",496444308],["Lost in the Stars",487637474],["Ant-Man and the Wasp: Quantumania",476071180],["John Wick: Chapter 4",447176026],["Transformers: Rise of the Beasts",441656550],["Aquaman and the Lost Kingdom",440181226],["Meg 2: The Trench",398500317],["Indiana Jones and the Dial of Destiny",383963057],["Creation of the Gods I: Kingdom of Storms",373044244],["The Hunger Games: The Ballad of Songbirds & Snakes",347628052],["Never Say Never",301957043],["Migration",300187799],["Five Nights at Freddy's",291493620],["The Boy and the Heron",283418454],["Creed III",276148615],["The Flash",271433313],["The Nun II",269667073],["Taylor Swift: The Eras Tour",261656269],["Wish",254997360],["Sound of Freedom",250570396],["Chang An",250319795],["Napoleon",222435664],["Anyone But You",220332985],["Boonie Bears: Guardian Code",218069789],["Trolls Band Together",209646030],["The Marvels",206136825],["Dungeons & Dragons: Honor Among Thieves",205460387],["PAW Patrol: The Mighty Movie",205098869]],"2001 worldwide box office":[["Harry Potter and the Philosopher's Stone",974755371],["The Lord of the Rings: The Fellowship of the Ring",868385360],["Monsters, Inc.",528773250],["Shrek",484944448],["Ocean's Eleven",450717150],["Pearl Harbor",449220945],["The Mummy Returns",433013274],["Jurassic Park III",368780809],["Planet of the Apes",362211740],["Hannibal",351692268],["Rush Hour 2",347325802],["A Beautiful Mind",313542341],["American Pie 2",287553595],["Bridget Jones's Diary",281929795],["Spirited Away",274925095],["Lara Croft: Tomb Raider",274703340],["A.I. Artificial Intelligence",235926552],["The Others",209947037],["The Fast and the Furious",207283925],["Vanilla Sky",203388341],["Cats & Dogs",200687492],["Atlantis: The Lost Empire",186053725],["Moulin Rouge!",179213434],["Dr. Dolittle 2",176104344],["Amélie",173921954],["Black Hawk Down",172989651],["The Princess Diaries",165335153],["Spy Kids",147934180],["The Mexican",147845033],["Swordfish",147080413],["Spy Game",143049560],["Legally Blonde",141774679],["Scary Movie 2",141220678],["Shallow Hal",141069860],["America's Sweethearts",138307673],["Save the Last Dance",131706809],["A Knight's Tale",117487473],["The Score",113579918],["Along Came a Spider",105178561],["Training Day",104876233]],"Population in 2025":[["India",1419316933],["China",1407181209],["United States",338016259],["Indonesia",283587097],["Pakistan",257047044],["Nigeria",244344065],["Brazil",221359387],["Bangladesh",174370536],["Russia",140134279],["Ethiopia",121372632],["Democratic Republic of the Congo",119038825],["Egypt",112870457],["Vietnam",106688169],["Iran",89177357],["Turkey",84625585],["Germany",84012284],["Thailand",70025248],["Tanzania",69145464],["United Kingdom",68751311],["France",68512806],["South Africa",61089926],["Italy",60924851],["Kenya",55751717],["South Korea",51486343],["Uganda",50863850],["Colombia",49842298],["Afghanistan",49474805],["Algeria",47735685],["Argentina",45418098],["Iraq",42917742],["Canada",39187155],["Angola",38984796],["Uzbekistan",37015151],["Ghana",35336133],["Malaysia",34905275],["Yemen",34505496],["Mozambique",34206144],["Peru",32768614],["Côte d'Ivoire",31855971],["Venezuela",31755435],["Cameroon",31518954],["Madagascar",31345040],["Nepal",31334402],["Australia",27490921],["Niger",27322555],["North Korea",26402841],["Syria",24261882],["Taiwan",23600776],["Burkina Faso",23490300],["Mali",22634423],["Sri Lanka",22050561],["Zambia",22021971],["Kazakhstan",20432662],["Somalia",20324160],["Chad",19674004],["Chile",19091343],["Ecuador",18479841],["Netherlands",17833885],["Zimbabwe",17472752],["Cambodia",17230333]],"Video games":[["Minecraft",2011],["Grand Theft Auto V",2013],["Red Dead Redemption 2",2018],["Wii Sports",2006],["PUBG: Battlegrounds",2017],["Terraria",2011],["The Elder Scrolls V: Skyrim",2011],["The Witcher 3: Wild Hunt",2015],["Super Mario Bros.",1985],["Human: Fall Flat",2016],["Animal Crossing: New Horizons",2020],["Stardew Valley",2016],["Overwatch",2016],["Call of Duty: Black Ops III",2015],["Sonic the Hedgehog",1991],["Payday 2",2013],["Cyberpunk 2077",2020],["Hogwarts Legacy",2023],["Super Smash Bros. Ultimate",2018],["Mario Kart Wii",2008],["The Legend of Zelda: Breath of the Wild",2017],["Fallout 4",2015],["Wii Sports Resort",2009],["Super Mario Odyssey",2017],["Borderlands 2",2012],["New Super Mario Bros.",2006],["Monster Hunter: World",2018],["New Super Mario Bros. Wii",2009],["Call of Duty: Black Ops Cold War",2020],["It Takes Two",2021],["Elden Ring",2022],["Black Myth: Wukong",2024]],"Consoles":[["PlayStation 2",2000],["Nintendo Switch",2017],["Nintendo DS",2004],["PlayStation 4",2013],["PlayStation",1994],["Wii",2006],["PlayStation 5",2020],["PlayStation 3",2006],["Xbox 360",2005],["Game Boy Advance",2001],["PlayStation Portable",2004],["Nintendo 3DS",2011],["Family Computer",1983],["Xbox One",2013],["Super Famicom",1990],["Xbox Series X",2020],["Nintendo 64",1996],["Mega Drive",1988],["Atari 2600",1977],["Nintendo Switch 2",2025],["Xbox",2001],["Nintendo GameCube",2001],["Quest 2",2020],["PlayStation Vita",2011],["Game Gear",1990],["Wii U",2012],["Sega Mark III",1985],["PC Engine",1987],["Sega Saturn",1994],["Dreamcast",1998]],"Books":[["A Tale of Two Cities",1859],["The Little Prince",1943],["The Alchemist",1988],["And Then There Were None",1939],["Dream of the Red Chamber",1791],["The Hobbit",1937],["Alice's Adventures in Wonderland",1865],["She: A History of Adventure",1887],["The Da Vinci Code",2003],["Harry Potter and the Chamber of Secrets",1998],["The Catcher in the Rye",1951],["Sophie's World",1991],["The Bridges of Madison County",1992],["One Hundred Years of Solitude",1967],["Lolita",1955],["Heidi",1880],["Anne of Green Gables",1908],["Black Beauty",1877],["The Name of the Rose",1980],["The Eagle Has Landed",1975],["Watership Down",1972],["The Hite Report",1976],["Charlotte's Web",1952],["The Ginger Man",1955],["The Purpose Driven Life",2002],["The Tale of Peter Rabbit",1902],["Jonathan Livingston Seagull",1970],["The Very Hungry Caterpillar",1969],["A Message to Garcia",1899],["To Kill a Mockingbird",1960],["Flowers in the Attic",1979],["Cosmos",1980],["Angels & Demons",2000],["How to Win Friends and Influence People",1936],["The BFG",1982],["Fear of Flying",1973],["How the Steel Was Tempered",1932],["War and Peace",1869],["The Adventures of Pinocchio",1881],["The Diary of Anne Frank",1947]],"YouTube":[["Baby Shark Dance · Pinkfong Baby Shark",2016],["Wheels on the Bus · Cocomelon",2018],["Despacito · Luis Fonsi",2017],["Bath Song · Cocomelon",2018],["Johny Johny Yes Papa · LooLoo Kids",2016],["Phonics Song with Two Words · ChuChu TV",2014],["See You Again · Wiz Khalifa",2015],["Shape of You · Ed Sheeran",2017],["Axel F · Crazy Frog",2009],["Gangnam Style · Psy",2012],["Uptown Funk · Mark Ronson",2014],["Shree Hanuman Chalisa · T-Series Bhakti Sagar",2011],["Dame Tu Cosita · Ultra Records",2018],["Baa Baa Black Sheep · Cocomelon",2018],["Temu's Big Game Ad · Temu",2024],["Waka Waka (This Time for Africa) · Shakira",2010],["Lakdi Ki Kathi · Jingle Toons",2018],["Humpty the train on a fruits ride · Kiddiestv Hindi",2018],["Counting Stars · OneRepublic",2013],["Sugar · Maroon 5",2015],["Baby Shark · Cocomelon",2017],["Roar · Katy Perry",2013],["Dark Horse · Katy Perry",2014],["Perfect · Ed Sheeran",2017],["Sorry · Justin Bieber",2015],["Let Her Go · Passenger",2012],["Girls Like You · Maroon 5",2018]],"Christmas No. 1s":[["I Love Sausage Rolls · LadBaby",2019],["Don’t Stop Me Eatin’ · LadBaby",2020],["There's No One Quite Like Grandma · St Winifred's School Choir",1980],["Don't You Want Me · The Human League",1981],["Save Your Love · Renée and Renato",1982],["Only You · The Flying Pickets",1983],["Do They Know It's Christmas? · Band Aid",1984],["Merry Christmas Everyone · Shakin' Stevens",1985],["Reet Petite · Jackie Wilson",1986],["Always on My Mind · Pet Shop Boys",1987],["Mistletoe and Wine · Cliff Richard",1988],["Do They Know It's Christmas? · Band Aid II",1989],["Saviour's Day · Cliff Richard",1990],["I Will Always Love You · Whitney Houston",1992],["Mr Blobby · Mr Blobby",1993],["Stay Another Day · East 17",1994],["Earth Song · Michael Jackson",1995],["2 Become 1 · Spice Girls",1996],["I Have a Dream / Seasons in the Sun · Westlife",1999],["Can We Fix It? · Bob the Builder",2000],["Somethin' Stupid · Robbie Williams and Nicole Kidman",2001],["Sound of the Underground · Girls Aloud",2002],["Mad World · Michael Andrews and Gary Jules",2003],["Do They Know It's Christmas? · Band Aid 20",2004],["That's My Goal · Shayne Ward",2005],["A Moment Like This · Leona Lewis",2006],["When You Believe · Leon Jackson",2007],["Hallelujah · Alexandra Burke",2008],["Killing in the Name · Rage Against the Machine",2009],["When We Collide · Matt Cardle",2010],["Wherever You Are · Military Wives ft. Gareth Malone",2011],["He Ain't Heavy, He's My Brother · The Justice Collective",2012],["Skyscraper · Sam Bailey",2013],["Something I Need · Ben Haenow",2014],["A Bridge over You · Lewisham and Greenwich NHS Choir",2015],["Rockabye · Clean Bandit ft. Sean Paul and Anne-Marie",2016],["Perfect · Ed Sheeran",2017],["We Built This City · LadBaby",2018],["Sausage Rolls for Everyone · LadBaby ft. Ed Sheeran and Elton John",2021],["Food Aid · LadBaby",2022]],"Skyscrapers":[["Burj Khalifa",828],["Merdeka Maybank Tower",678.9],["Shanghai Tower",632],["Mecca Royal Clock Tower",601],["Ping An Finance Centre",599.1],["Lotte World Tower",554.5],["One World Trade Center",541.3],["Guangzhou CTF Finance Centre",530],["CITIC Tower",527.7],["Taipei 101",508],["Shanghai World Financial Center",492],["International Commerce Centre",484],["Wuhan Greenland Center",475.6],["Central Park Tower",472.4],["Lakhta Center",462],["Landmark 81",461.2],["International Land-Sea Center",458],["The Exchange 106",453.6],["Changsha IFS T1",452.1],["Petronas Tower 1",451.9],["Zifeng Tower",450],["Wuhan Center",443.1]],"Space":[["MERCURY",4879],["VENUS",12104],["EARTH",12756],["MOON",3475],["MARS",6792],["JUPITER",142984],["SATURN",120536],["URANUS",51118],["NEPTUNE",49528],["PLUTO",2376]],"Supercars":[["Rimac Nevera R",1.66],["Corvette ZR1X · Prepared surface",1.68],["Lucid Air Sapphire",1.881],["Porsche Taycan Turbo GT",1.898],["Tesla Model S Plaid",1.98],["Porsche 911 Turbo S (992.2)",2],["Ferrari SF90 Stradale",2],["Porsche Cayenne Turbo Electric",2.1],["Porsche 918 Spyder",2.1],["Porsche 911 Turbo S (992.1)",2.1],["Lamborghini Revuelto",2.2],["Lamborghini Huracán Performante",2.2],["Bugatti Chiron Super Sport",2.2],["Chevrolet Corvette (C8) ZR1",2.2],["Tesla Model S P100D",2.28],["Ferrari 296 GTB",2.3],["McLaren 750S",2.3],["Bugatti Veyron",2.4],["Bugatti Chiron Sport",2.4],["Porsche Taycan Turbo S",2.4],["Tesla Model S Performance",2.4],["Mercedes-AMG GT63 S E Performance",2.4]],"Eurovision 2024":[["Switzerland",591],["Croatia",547],["Ukraine",453],["France",445],["Israel",375],["Ireland",278],["Italy",268],["Armenia",183],["Sweden",174],["Portugal",152],["Greece",126],["Germany",117],["Luxembourg",103],["Lithuania",90],["Cyprus",78],["Latvia",64],["Serbia",54],["United Kingdom",46],["Finland",38],["Estonia",37],["Georgia",34],["Spain",30],["Slovenia",27],["Austria",24],["Norway",16]]}
+const fmt=x=>Number(x).toLocaleString("en-GB")
+const headings={'Video games':'Later Game Release','Consoles':'Later First Launch','Books':'Published Later','YouTube':'Later YouTube Upload','Christmas No. 1s':'Later UK Christmas No. 1','Space':'Larger Equatorial Diameter','Skyscrapers':'Taller Building','Supercars':'Quicker 0–60 mph','Eurovision 2024':'More Eurovision Final Points · 2024','Premier League appearances':'Most Premier League Appearances','Population in 2025':'Larger Population · 2025 Estimate','2001 worldwide box office':'Higher Worldwide Gross · 2001','2023 worldwide box office':'Higher Worldwide Gross · 2023','Premier League goals':'Most Premier League Goals','Premier League assists':'Most Premier League Assists','UK singles':'Later UK Single Release','Paris 2024 medals':'Most Medals at Paris 2024','2019 worldwide box office':'Higher Worldwide Gross · 2019','Total area · km²':'Larger Total Area','Best Picture · film year':'Later Film · Best Picture Winners','Atomic number':'Higher Atomic Number'}
+const heading=q=>headings[q[0]]||'Higher '+q[0]
+const flags76={"Russia":"RU","Canada":"CA","United States":"US","China":"CN","Brazil":"BR","Australia":"AU","India":"IN","Argentina":"AR","Kazakhstan":"KZ","Algeria":"DZ","Saudi Arabia":"SA","Mexico":"MX","Indonesia":"ID","Sudan":"SD","Libya":"LY","Iran":"IR","Mongolia":"MN","Peru":"PE","Angola":"AO","Mali":"ML","South Africa":"ZA","Colombia":"CO","Ethiopia":"ET","Bolivia":"BO","Mauritania":"MR","Egypt":"EG","Tanzania":"TZ","Nigeria":"NG","Venezuela":"VE","Namibia":"NA","Mozambique":"MZ","Pakistan":"PK","Chile":"CL","Zambia":"ZM","Morocco":"MA","Afghanistan":"AF","South Sudan":"SS","France":"FR","Somalia":"SO","Central African Republic":"CF","Ukraine":"UA","Madagascar":"MG","Botswana":"BW","Kenya":"KE","Yemen":"YE","Thailand":"TH","Spain":"ES","Turkmenistan":"TM","Cameroon":"CM","Papua New Guinea":"PG","Sweden":"SE","Uzbekistan":"UZ","Iraq":"IQ","Paraguay":"PY","Zimbabwe":"ZW","Japan":"JP","Germany":"DE","Finland":"FI","Vietnam":"VN","Malaysia":"MY","Norway":"NO","Poland":"PL","Oman":"OM","Italy":"IT","Philippines":"PH","Ecuador":"EC","Burkina Faso":"BF","New Zealand":"NZ","Gabon":"GA","Guinea":"GN","United Kingdom":"GB","Uganda":"UG","Ghana":"GH","Romania":"RO","Laos":"LA","Guyana":"GY","Bangladesh":"BD","South Korea":"KR","Nepal":"NP","Niger":"NE","North Korea":"KP","Syria":"SY","Taiwan":"TW","Sri Lanka":"LK","Chad":"TD","Netherlands":"NL","Cambodia":"KH","Switzerland":"CH","Croatia":"HR","Israel":"IL","Ireland":"IE","Armenia":"AM","Portugal":"PT","Greece":"GR","Luxembourg":"LU","Lithuania":"LT","Cyprus":"CY","Latvia":"LV","Serbia":"RS","Estonia":"EE","Georgia":"GE","Slovenia":"SI","Austria":"AT","Democratic Republic of the Congo":"CD","Turkey":"TR","Congo (Brazzaville)":"CG","Côte d'Ivoire":"CI","United States of America":"US","People's Republic of China":"CN","Great Britain":"GB","Republic of Korea":"KR"}
+function symbol76(pack,n,side){
+ const ink='#081738',pop=side?'#ffc5e5':'#9ffaff'
+ const label=n.split(' · ')[0],stamp=esc(label.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase())
+ const code=flags76[n],flag=code?String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0))):''
+ const seed=[...label].reduce((x,c)=>x+c.codePointAt(0),0)
+ const art=(shape)=>`<svg class="art76" aria-hidden="true" viewBox="0 0 120 82"><g stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="${pop}">${shape}</g></svg>`
+ const type=(x,y,s,z=16,c=ink)=>`<text text-anchor="middle" x="${x}" y="${y}" font-family="system-ui,sans-serif" font-weight="950" font-size="${z}" fill="${c}" stroke="none">${s}</text>`
+ const path=(d,f='none')=>`<path d="${d}" fill="${f}"/>`,dot=(x,y,r,f=ink)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`
+ const star=path('M102 8l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z','#fff')
+ if(pack.startsWith('Premier League')){
+  return art(`<g transform="rotate(${side?8:-8} 60 40)">`+path('M46 8L27 14 12 34 29 45 36 35 36 74 84 74 84 35 91 45 108 34 93 14 74 8Q60 22 46 8Z','#fff')+path('M46 8Q60 31 74 8Q60 16 46 8M28 15L17 30 33 40 37 31 37 14ZM92 15L103 30 87 40 83 31 83 14Z',ink)+path('M38 66H82V72H38Z',pop)+type(60,52,stamp,21)+'</g>')
+ }
+ if(pack==='Space'){
+  const colors={MARS:'#ff7043',MERCURY:'#cebdb8',EARTH:'#53d0ff',URANUS:'#adffe7',NEPTUNE:'#637aff',JUPITER:'#f9b57b',SATURN:'#ffdf89',VENUS:'#f8ad46',PLUTO:'#dfb499',MOON:'#e5e2ec'}
+  const land=n==='EARTH'?path('M38 26l10-10 13 9-9 11 11 5-13 19-4-15-12-7Z M78 26l8 16-10 6-7-13Z','#7ce98a'):/MOON|MERCURY|PLUTO/.test(n)?dot(52,30,6,pop)+dot(70,49,9,pop)+dot(48,55,3):path('M39 26q18 10 42 0M33 39q28 9 54 0M40 55q22 7 40 0')
+  return art(star+dot(14,58,2)+`<g transform="rotate(-16 60 41)">`+dot(60,41,28,colors[n]||pop)+land+(n==='SATURN'?path('M32 36Q-13 51 60 51T88 36'): '')+'</g>')
+ }
+ if(pack==='Supercars')return art(path('M20 62a40 40 0 1 1 80 0Z',ink)+path('M29 53a31 31 0 0 1 62 0L84 52a24 24 0 0 0-48 0Z',pop)+path('M54 56L85 25 64 61Z','#ff704b')+dot(60,57,7,'#fff')+type(60,78,'0–60 MPH',12))
+ if(pack==='Atomic number')return art([0,60,120].map(r=>`<ellipse cx="60" cy="41" rx="40" ry="15" fill="none" transform="rotate(${r} 60 41)"/>`).join('')+dot(60,41,10,'#fff')+dot(21,38,4)+dot(78,10,4)+dot(82,71,4))
+ if(pack==='Books')return art(`<g transform="rotate(${side?9:-9} 60 41)">`+path('M37 8H86V64L79 74H34Q28 74 28 67V17Z','#fff')+path('M29 66V17Q29 11 37 9H84V59H37Q29 60 29 66Z',pop)+path('M39 10V58M38 66H77M49 47H73M54 52H68')+type(61,36,stamp,15)+path('M69 60V77L74 73 79 77V60Z',ink)+'</g>'+star)
+ if(pack==='Video games'||pack==='Consoles')return art(path('M43 21Q25 14 19 37L13 61Q11 79 27 70L43 54H77L93 70Q109 79 107 61L101 37Q95 14 77 21Z','#fff')+path('M35 29h6v7h7v6h-7v7h-6v-7h-7v-6h7ZM60 20Q60 6 72 8L90 8',ink)+dot(84,33,4,pop)+dot(76,44,4,ink)+dot(92,44,4,ink)+path('M55 45h10'))
+ if(pack==='YouTube')return art(`<rect x="13" y="9" width="94" height="64" rx="10" fill="${ink}"/>`+path('M50 20V50L77 35Z','#fff')+`<path d="M24 61h72" stroke="${pop}"/>`+dot(35+seed%45,61,5,'#fff'))
+ if(pack==='Skyscrapers')return art(path('M12 73H108M20 73V42H39V73M80 73V33H99V73M42 73V26L50 20V12H67V21L75 26V73M59 12V4','#fff')+path('M52 30v34m13-34v34M28 52h4m-4 10h4m55-18h5m-5 9h5m-5 9h5')+star)
+ if(pack==='Christmas No. 1s')return art(path('M60 3v10M52 19V11H68V19',ink)+dot(60,47,28,'#fff')+path('M36 34l12 8 12-8 12 8 12-8M36 59l12-8 12 8 12-8 12 8')+star+dot(17,54,2))
+ if(pack==='UK singles')return art([0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{const h=5+(seed*(i+2)+i)%20;return path('M'+(7+i*9.5)+' '+(41-h)+'v'+h*2)}).join('')+dot(60,41,32)+`<path d="M38 39a22 22 0 0 1 21-20M70 62l8-8" stroke="${pop}" fill="none"/>`+dot(60,41,13,pop)+dot(60,41,3))
+ if(pack.endsWith('box office')||pack.startsWith('Best Picture'))return art(`<g transform="rotate(${side?7:-7} 60 42)">`+path('M21 30H99V71H21Z','#fff')+path('M20 31L16 18 94 4 97 17Z',ink)+`<path d="M28 18l9 7m11-11 9 7m11-11 9 7" stroke="#fff"/>`+path('M52 40V62L72 51Z',ink)+path('M29 41v18M91 41v18')+'</g>')
+ if(pack==='Paris 2024 medals')return art(path('M30 6H47L65 40 47 46ZM90 6H73L55 40 73 46Z','#fff')+dot(60,52,24,'#ffda74')+type(60,61,flag||stamp,24))
+ if(pack==='Eurovision 2024')return art(path('M19 61L39 8 49 10 41 61M101 61L81 8 71 10 79 61M18 70H102','#fff')+dot(60,40,23,ink)+type(60,49,flag||stamp,26))
+ return art(dot(60,40,33,'#fff')+path('M29 31H91M29 49H91M60 7Q22 38 60 73Q98 38 60 7')+`<rect x="31" y="20" width="58" height="41" rx="10" fill="${ink}"/>`+type(60,51,flag||stamp,30)+star)
+}
+const later76=new Set(['Video games','Consoles','Books','YouTube','Christmas No. 1s','UK singles','Best Picture · film year'])
+const result76=q=>q[0]==='Supercars'?Number(q[2]>q[4]):Number(q[4]>q[2])
+const decimal76=new Intl.NumberFormat('en-GB',{maximumFractionDigits:3})
+const num76=x=>decimal76.format(x)
+function figure76(k,v){
+ if(later76.has(k))return String(v)
+ if(k.endsWith('box office'))return '$'+num76(v)
+ const units={'Total area · km²':' km²',Space:' km',Skyscrapers:' m',Supercars:' s','Eurovision 2024':' pts'}
+ return num76(v)+(units[k]||'')
+}
+function difference76(q){
+ const k=q[0],w=result76(q),v=Math.round(Math.abs(q[2]-q[4])*1000)/1000
+ const title=q[1+w*2].split(' · ')[0]
+ const name=esc(title),n=num76(v)
+ const plural=(word)=>n+' '+word+(v===1?'':'s')
+ if(k.startsWith('Premier League')){
+  const unit=k.slice(15,-1)
+  return name+(unit==='goal'?' scored ':' recorded ')+n+' more '+unit+(v===1?'':'s')+'.'
+ }
+ if(k==='Paris 2024 medals'||k==='Eurovision 2024')return name+' won by '+plural(k==='Paris 2024 medals'?'medal':'point')+' in this matchup.'
+ if(k==='Supercars')return name+' reached 60 mph '+n+' s quicker.'
+ if(k==='Space')return name+' is '+n+' km wider.'
+ if(k==='Skyscrapers')return name+' is '+n+' m taller.'
+ if(k==='Total area · km²')return name+' covers '+n+' km² more.'
+ if(k==='Population in 2025')return name+' had an estimated '+n+' more people.'
+ if(k==='Atomic number')return name+' has '+n+' more proton'+(v===1?'':'s')+' per atom.'
+ if(k.endsWith('box office'))return name+' grossed $'+n+' more worldwide.'
+ if(later76.has(k))return name+' · '+plural('year')+' later.'
+ return name+' leads by '+n+'.'
+}
+function duel(q,reveal,live=false,pick=null){
+ const k=q[0],win=result76(q)
+ const side=i=>{
+  const winner=reveal&&i===win,selected=pick!=null&&+pick===i
+  const raw=q[1+i*2],value=q[2+i*2],[name,artist]=raw.split(' · ')
+  const size=name.length>32?'long76':name.length>18?'mid76':''
+  const label=winner?'✓ Winner':selected?'Your pick':i?'B':'A'
+  return `<button class="rival ${size} ${winner?'gold won':''} ${selected?'chosen':''}" ${live?'data-a="vote:'+i+'"':'disabled'}>${symbol76(k,raw,i)}<span>${label}</span><strong>${esc(name)}${artist?'<em>'+esc(artist)+'</em>':''}</strong><b class="digits76 ${String(Math.trunc(value)).length>8&&reveal?'wide76':''}">${reveal?esc(figure76(k,value)):selected?'Locked ✓':'?'}</b></button>`
+ }
+ return `<div class="duel"><h2>${esc(heading(q))}</h2><div class="pair">${side(0)}<i>OR</i>${side(1)}</div></div>`
+}
+let animated76='',frame76=0
+function count76(root,s,stamp){
+ if(frame76){window.cancelAnimationFrame?.(frame76);frame76=0}
+ if(!s||s.phase!=='reveal'||stamp<s.until||s.turn+'-'+s.until===animated76)return
+ const nodes=root.querySelectorAll?.('.digits76')
+ if(nodes?.length!==2)return
+ animated76=s.turn+'-'+s.until
+ if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||document.hidden||stamp-s.until>1100)return
+ const [k,,a,,b]=s.q,vals=[a,b],start=later76.has(k)?Math.min(a,b)-5:0
+ let t0,last=-100
+ function step(t){
+  if(t0===undefined)t0=t
+  const p=Math.min(1,(t-t0)/560)
+  if(p===1||t-last>=32){
+   last=t
+   vals.forEach((v,i)=>{
+    const n=start+(v-start)*(1-(1-p)**3)
+    const scale=k==='Supercars'?1000:k==='Skyscrapers'?10:1
+    nodes[i].textContent=figure76(k,p===1?v:Math.floor(n*scale)/scale)
+   })
+  }
+  frame76=p===1?0:requestAnimationFrame(step)
+ }
+ frame76=requestAnimationFrame(step)
+}
+function spot(name,seat,you=false,review=false){
+ return '<div class="spot">'+face(seat)+'<div><small>'+(review?'In the hot seat':you?'Your turn · Answer honestly':'Predict the answer for')+'</small><strong>'+esc(name)+'</strong></div></div>'
+}
+const deckVersion='76-'+version(bank)
+function matrix(text){
+ const src=Array.from(new TextEncoder().encode(text))
+ if(src.length>230)return null
+ const v=src.length<=134?6:9,n=17+4*v,k=v===6?68:116,r=v===6?18:30
+ const bits=[],put=(x,b)=>{for(let i=b-1;i>=0;i--)bits.push((x>>i)&1)}
+ put(4,4);put(src.length,8);src.forEach(b=>put(b,8));put(0,4)
+ const raw=[]
+ for(let i=0;i<bits.length;i+=8)raw.push(bits.slice(i,i+8).reduce((x,y)=>2*x+y,0))
+ for(let i=0;raw.length<k*2;i++)raw.push(i%2?17:236)
+ const mul=(a,b)=>{let c=0;while(b){if(b&1)c^=a;b>>=1;a=(a<<1)^((a&128)?285:0)}return c}
+ let gen=[1],alpha=1
+ for(let i=0;i<r;i++){
+  const g=Array(gen.length+1).fill(0)
+  gen.forEach((x,j)=>{g[j]^=x;g[j+1]^=mul(x,alpha)})
+  gen=g;alpha=mul(alpha,2)
+ }
+ const chunks=[raw.slice(0,k),raw.slice(k)].map(a=>{
+  const d=a.concat(Array(r).fill(0))
+  for(let j=0;j<k;j++){const t=d[j];gen.forEach((x,l)=>{d[j+l]^=mul(x,t)})}
+  return a.concat(d.slice(k))
+ })
+ bits.length=0
+ for(let j=0;j<k+r;j++)for(const c of chunks)put(c[j],8)
+ const grid=Array.from({length:n},()=>Array(n).fill(null))
+ const set=(x,y,b)=>{if(grid[y]&&x>=0&&x<n)grid[y][x]=Number(b)}
+ for(const [x,y] of [[3,3],[n-4,3],[3,n-4]])for(let a=-4;a<=4;a++)for(let b=-4;b<=4;b++)set(x+a,y+b,![2,4].includes(Math.max(Math.abs(a),Math.abs(b))))
+ const centers=v===6?[6,34]:[6,26,46]
+ for(const x of centers)for(const y of centers)if(grid[y][x]===null)for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)set(x+a,y+b,Math.max(Math.abs(a),Math.abs(b))!==1)
+ for(let i=8;i<n-8;i++)if(grid[i][6]===null){set(i,6,i%2===0);set(6,i,i%2===0)}
+ for(let i=0;i<15;i++){
+  const b=(0x77c4>>i)&1
+  set(8,i<6?i:i<8?i+1:n-15+i,b)
+  set(i<8?n-1-i:i===8?7:14-i,8,b)
+ }
+ set(8,n-8,1)
+ if(v===9)for(let i=0;i<18;i++){
+  const a=n-11+i%3,b=Math.floor(i/3),c=(0x9a99>>i)&1
+  set(a,b,c);set(b,a,c)
+ }
+ let z=0,up=true
+ for(let i=n-1;i>0;i-=2){
+  if(i===6)i--
+  for(let a=0;a<n;a++){
+   const y=up?n-1-a:a
+   for(const x of [i,i-1])if(grid[y][x]===null)set(x,y,(bits[z++]||0)^((x+y)%2===0))
+  }
+  up=!up
+ }
+ return grid
+}
+function inviteQR(url){
+ const m=matrix(url)
+ if(!m)return ''
+ const n=m.length+8
+ const path=m.map((row,y)=>row.map((cell,x)=>cell?'M'+(x+4)+' '+(y+4)+'h1v1h-1Z':'').join('')).join('')
+ return '<svg class="qr" viewBox="0 0 '+n+' '+n+'" shape-rendering="crispEdges" role="img" aria-label="Scan to join the game"><rect width="100%" height="100%" fill="white"/><path d="'+path+'" fill="#101010"/></svg>'
+}
+const $=id=>document.getElementById(id)
+$('illustration').innerHTML=logo
+const baseURL='https://most-likely-to-6d930-default-rtdb.europe-west1.firebasedatabase.app/rooms/gn-high-'
+let key='',demo=false,scene=0,screenData=null,offset=0,requestId=0,job,controller,keepAwake,latest='',changedAt=0,cachedQR='',failure=0
+const time=()=>Date.now()+offset
+const safeName=v=>String(v??'').slice(0,16)
+const roomURL=()=>new URL('higher-or-lower.html?room='+key,location.href).href
+function roster(s,ranked=false){
+ const list=ranked?(s.final||[...s.players].sort((a,b)=>b.score-a.score)):s.players
+ const lobby=s.phase==='lobby'||s.phase==='paused'
+ const rows=list.map((p,i)=>{
+  const rank=p.rank??list.findIndex(x=>x.score===p.score)+1
+  const tag=p.ghost?'Absent':p.away?'Away':p.queued?'Next round':p.skipped?'Out':p.judge?'Judge':lobby?(p.host?'Host':'Ready'):p.locked?'Locked ✓':'Choosing'
+  return `<div class="person ${lobby&&arrivals.has(p.seat)?'arrived ':''}${ranked&&rank===1?'first':''}">${ranked?'<i>'+rank+'</i>':''}${face(p.seat)}<strong>${esc(p.name)}${lobby?'':'<span class=tvRun>'+(s.phase==='end'?'Best streak · '+p.best:'Streak · '+p.run)+'</span>'}</strong>${ranked?'<b>'+p.score+' pt'+(p.score===1?'':'s')+'</b>':'<span class="badge '+(p.locked||p.host?'ok':'')+'">'+tag+'</span>'}</div>`
+ }).join('')
+ return `<aside><small>${ranked?'Standings':'Players'}<b>${list.length} / 8</b></small><div class="roster" style="--n:${list.length};--rows:${Math.ceil(list.length/2)}">${rows}</div></aside>`
+}
+function lead(label,right,content,subtitle){
+ return `<section class="lead"><small>${label}<b>${right}</b></small>${content}<div class="meta">${subtitle}</div></section>`
+}
+const poster=(text,tone='')=>`<div class="poster ${tone}"><div class="text" data-fit>${text}</div></div>`
+function spectator(room){
+ if(room.version!==deckVersion)throw Error('Question packs differ. Refresh both pages from the same site.')
+ const rows=Object.entries(room.players||{})
+ if(!rows.length||rows.every(([,p])=>p.ghost||p.left||time()-p.seen>21600000))throw Error('Room closed.')
+ const players=rows.filter(([,p])=>!p.left).map(([k,p])=>({name:safeName(p.name),seat:p.seat,score:p.points,run:p.run||0,best:p.best||0,away:p.away,ghost:p.ghost,queued:p.queued,skipped:mode==="last"&&room.phase==="play"&&!p.points,host:k===room.host,locked:!!room.votes?.[k]})).sort((a,b)=>a.seat-b.seat)
+ const q=room.q||[],star=safeName(room.players[room.star]?.name)
+ const prompt=!q.length?'':mode==='hot'?star+' · '+q[0]:mode==='high'?heading(q)+'. '+q[1]+' or '+q[3]+'?':q[0]
+ const total=Object.keys(room.votes||{}).length
+ const result=room.phase!=='reveal'?'':mode==='hot'?(room.answer===''?'No pick':q[+room.answer+1]):mode==='high'?q[result76(q)*2+1]:rows.filter(([k])=>room.votes?.[k]&&!room.invalid?.[k]).map(([k])=>room.votes[k]).join(' · ')||'No answers'
+ return {adult:room.options.packs.some(k=>k.includes("18+")),star,seat:room.players[room.star]?.seat,q,phase:room.phase,turn:room.turn,players,round:room.round,deadline:room.deadline||0,freeze:room.frozen||0,host:safeName(room.players[room.host]?.name),prompt,total,until:room.until||0,category:room.category,rounds:room.limit&&room.phase!=="lobby"?room.limit:room.options.rounds,seconds:room.options.seconds,result}
+}
+const tips=[tagline,'Use the room code to join from your phone.','Everyone needs to join before the host starts.']
+let arrivals=new Set(),tipStart=0
+
+const game78='high'
+const voice78={
+ punch:[.69,2200,360],mlt:[1.25,860,4100],hot:[.88,400,2850],high:[1.48,1120,5100],last:[.54,1540,180]
+}[game78]
+function tone78(name,profile){
+ const [scale,from,to]=voice78
+ if(name==='deal')return [from,to,.145,.65]
+ if(name==='finalRound')return [to,from,.155,1.05]
+ if(!profile)return profile
+ return [profile[0]*scale,profile[1]*scale,profile[2],profile[3]]
+}
+function last78(s){return !!s.rounds&&s.round===s.rounds}
+let base78=0,turn78='',phaseKey78=''
+function ring78(el,s,t){
+ const remaining=Math.max(0,s.deadline-t)
+ const key=[s.turn,s.round,s.phase].join('/')
+ if(key!==turn78){turn78=key;base78=Math.max(remaining,1)}
+ base78=Math.max(base78,remaining)
+ const arc=Math.round(remaining/base78*100)
+ if(el.dataset.arc!==String(arc)){el.dataset.arc=String(arc);el.style.setProperty('--arc78',arc+'%')}
+}
+function phase78(s,stamp){
+ const el=$('phase78'),waiting=s.phase==='lobby',end=s.phase==='end'&&(!s.until||stamp>=s.until+(game78==='punch'?5000:0))
+ const state=s.freeze?'Paused':end?'Final scores':s.phase==='end'?'Result':({
+ lobby:'Waiting room',paused:'Intermission',play:game78==='mlt'?'Vote':game78==='hot'?'Predict':game78==='high'?'Choose':'Play',opening:'Shuffling',judge:'Judging',result:'Result',reveal:stamp<s.until?'Locked':game78==='last'?'Review':'Reveal'
+ })[s.phase]||''
+ const last=last78(s)&&s.phase==='play'&&!s.freeze
+ const label=waiting||end||!s.round?state:(last?'Final round':'Round '+s.round+(s.rounds?' / '+s.rounds:''))+' · '+state
+ if(el.textContent!==label)el.textContent=label
+ const key=s.phase+s.turn+state+last
+ if(phaseKey78!==key){phaseKey78=key;el.className=last?'last78':''}
+}
+function honour78(s,list){
+ const first=list[0]
+ if(!first)return ''
+ const badges=s.badges
+ if(game78==='hot'&&badges?.length){
+  const a=badges[0]
+  return esc(a.title)+' · '+esc(a.who.join(' & '))+' · '+esc(a.metric)
+ }
+ if(game78==='last'){
+  const clean=first.score===s.lives
+  return (clean?'Perfect survival':first.score===1?'Down to the last life':'Survivors')+' · '+list.filter(p=>p.score===first.score).map(p=>esc(p.name)).join(' & ')
+ }
+ const property=game78==='mlt'?'votes78':game78==='punch'?'streak':'best'
+ const best=Math.max(...list.map(p=>p[property]||0))
+ if(!best)return ''
+ const names=list.filter(p=>p[property]===best).map(p=>esc(p.name)).join(' & ')
+ return (game78==='mlt'?'Most votes':'Best streak')+' · '+names+' · '+best
+}
+function podium78(s){
+ const list=[...(s.final||s.players)].sort((a,b)=>b.score-a.score)
+ if(!list.length||!list[0].score||game78==='punch'&&!s.completed)return null
+ const places=[]
+ for(const [i,p] of list.entries()){
+  const rank=p.rank||list.findIndex(q=>q.score===p.score)+1
+  if(rank>3||game78==='last'&&!p.score)continue
+  if(!places.some(g=>g.rank===rank))places.push({rank,score:p.score,people:[]})
+  places.find(g=>g.rank===rank).people.push(p)
+ }
+ if(!places.length)return null
+ const winners=places[0].people
+ const title=winners.length>1?'Joint winners':'Winner'
+ const blocks=places.map(({rank,people,score})=>`<div class="place78 p${rank}"><div class="faces78">${people.slice(0,3).map(p=>face(p.seat)).join('')}</div><div class="names78"><div data-fit>${people.map(p=>esc(p.name)).join(' & ')}</div></div><div class="step78"><b>${rank}</b><span>${score} ${game78==='last'?'♥':score===1?'pt':'pts'}</span></div></div>`).join('')
+ const honour=honour78(s,list)
+ const body=`<div class="podium78" style="--places:${places.length}">${blocks}</div>`
+ const award=honour?'<div class="award78"><div data-fit>'+honour+'</div></div>':'Round '+s.round
+ return [lead('Final scores',title,body,award)+roster(s,true),'Host · Choose Play again or Back to lobby on your phone.']
+}
+function boardFor(s,stamp){
+ if(s.phase==='end'&&!s.freeze&&(!s.until||stamp>s.until+(game78==='punch'?5000:0))&&(typeof awardIndex==='undefined'||awardIndex<0)){
+  const podium=podium78(s)
+  if(podium)return podium
+ }
+ const view=original78(s,stamp)
+ if(s.phase==='lobby'){
+  const n=s.players.filter(p=>!p.ghost&&!p.away).length
+  const missing=(game78==='punch'?3:2)-n
+  const status=missing>0?'Waiting for '+missing+' more player'+(missing===1?'':'s'):n+' ready · '+esc(s.host)+' can start'
+  if(game78!=='punch')view[0]=view[0].replace(/<div class="brief"><b>[^<]*<\/b>/,()=>'<div class="brief"><b>'+status+'</b>')
+  view[0]=view[0].replace('<div class="lobby">','<div class="lobby room78">')
+ }
+ if(s.phase==='play'&&!s.freeze&&['high','last'].includes(game78)){
+  const eligible=s.players.filter(p=>!p.ghost&&!p.skipped&&(!p.away||p.locked))
+  const n=eligible.filter(p=>p.locked).length
+  const bar='<div class="stars">'+eligible.map((p,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</div>'
+  view[0]=view[0].replace(/(?:\d+ \/ )?\d+ locked in<\/div><\/section>/,()=>n+' / '+eligible.length+' locked in'+bar+'</div></section>')
+ }
+ return view
+}
+
+
+function original78(s,stamp){
+ const label='Round '+s.round+' / '+s.rounds,host='Hosted by '+esc(s.host)
+ if(s.freeze)return [lead(label,'Paused',poster('Time out.'),host)+roster(s,true),'The host can resume from their phone.']
+ if(s.phase==='lobby'){
+  const n=s.players.filter(p=>!p.away).length
+  const content=`<div class="lobby"><div><small>Room code</small><h2>${esc(key)}</h2><p>${demo?'Preview only':cachedQR?'Scan to join on your phone.':'Enter this code on your phone.'}</p></div>${cachedQR||'<div class="art">'+logo+'</div>'}</div>`
+  return [lead(s.adult?'Rude 18+ enabled':'Join the game',host,content,`<div class="brief"><b>${n<2?'Waiting for another player':n+' ready to play'}</b><span>${s.rounds} rounds · ${s.seconds}s</span></div>`)+roster(s),tips[0]]
+ }
+ if(s.phase==='play')return [lead(label,mode==='high'?'Play now':esc(s.category||'Play now'),mode==='high'?duel(s.q,false):mode==='hot'?spot(s.star,s.seat)+poster(esc(s.q[0])):poster(esc(s.prompt)),s.total+' locked in')+roster(s),tagline]
+ if(s.phase==='reveal'){
+  if(stamp<s.until)return [lead(label,'Answers closed',poster('Here we go…'),host),tagline,true]
+  return [lead(label,'Result',mode==='high'?duel(s.q,true):(mode==='hot'?spot(s.star,s.seat,false,true):'')+poster(esc(s.result),'gold'),difference76(s.q))+roster(s,true),'The host advances from their phone.']
+ }
+ const top=Math.max(...s.players.map(p=>p.score)),names=s.players.filter(p=>p.score===top).map(p=>p.name)
+ return [lead('Final scores',names.length===1?'Winner':'Joint winners',poster(esc(names.join(' & ')),'gold'),top+(mode==='last'?' ♥':' points'))+roster(s,true),'Play again from the host phone.']
+}
+function sample(){
+ const names=['Rae','Sam','Lou','Alex','Jo','Kit']
+ const s={phase:['lobby','play','reveal','end'][scene],turn:'demo',star:'Rae',seat:0,q:["Premier League goals","Sergio Agüero",184,"Dion Dublin",111],players:names.map((name,i)=>({name,seat:i,host:!i,run:[2,0,1,1,4,0][i],best:[3,1,2,3,5,1][i],score:[5,2,3,4,9,1][i],locked:scene===1&&i<4})),host:'Rae',round:10,rounds:10,packs:8,seconds:15,total:scene===1?4:0,prompt:"Most Premier League Goals. Sergio Agüero or Dion Dublin?",result:"Sergio Agüero",winners:['Jo'],results:[{name:'Jo',count:4},{name:'Kit',count:2}]}
+ if(scene===1)s.deadline=time()+11000
+ if(scene===2)s.until=time()+Math.max(1550,audioLead+500)
+ updateScreen(s);clearTimeout(job);job=setTimeout(()=>{if(demo)$('step').onclick()},scene===1?12400:scene===2?Math.max(7400,audioLead+4500):7400)
+}
+
+function fit(){
+ for(const el of document.querySelectorAll('[data-fit]')){
+  el.style.fontSize=''
+  const box=el.parentElement,style=getComputedStyle(box)
+  const h=box.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-2
+  let hi=parseFloat(getComputedStyle(el).fontSize),lo=Math.min(hi,Math.max(9,innerHeight*.014))
+  if(el.scrollHeight<=h&&el.scrollWidth<=el.clientWidth+1)continue
+  for(let i=0;i<9;i++){
+   const mid=(lo+hi)/2;el.style.fontSize=mid+'px'
+   if(el.scrollHeight>h||el.scrollWidth>el.clientWidth+1)hi=mid;else lo=mid
+  }
+  el.style.fontSize=lo+'px'
+  if(el.scrollHeight>h+1){
+   el.style.fontSize=Math.max(4,lo*Math.sqrt(h/el.scrollHeight)*.91)+'px'
+  }
+ }
+}
+// Playback lives entirely on this display. Only a user gesture can start audio.
+let ctx,master,noise,enabled=true,previousCue=null
+// Positive values let predictable sounds enter a delayed output path early.
+let audioLead=0,calibrating=false,flashTimer,resetFlash,winPlayed=''
+function setLead(ms){
+ audioLead=Math.max(0,Math.min(5000,Math.round(Number(ms)/100)*100||0))
+ $('lead').value=String(audioLead)
+ $('leadLabel').textContent=(audioLead/1000).toFixed(1)+' s'
+}
+try{setLead(localStorage.getItem('partyTVLead'))}catch{setLead(0)}
+$('lead').oninput=()=>{
+ setLead($('lead').value)
+ try{localStorage.setItem('partyTVLead',String(audioLead))}catch{}
+}
+function stopTest(){
+ clearTimeout(flashTimer);clearTimeout(resetFlash)
+ calibrating=false;$('flash').hidden=true
+ $('testSync').disabled=false;$('lead').disabled=false
+}
+$('testSync').onclick=async()=>{
+ if(calibrating||!$('show').hidden)return
+ stopVoice();$('voiceStatus').textContent=''
+ if(!Number($('volume').value))return problem('Turn up TV volume to test the bell.')
+ enabled=true;activateSound()
+ try{
+  if(!ctx)throw Error()
+  if(ctx.state!=='running')await ctx.resume()
+  if(ctx.state!=='running'||!$('show').hidden)throw Error()
+  problem('')
+  calibrating=true;$('testSync').disabled=true;$('lead').disabled=true
+  effect('bell',false,true)
+  flashTimer=setTimeout(()=>{
+   $('flash').hidden=false
+   resetFlash=setTimeout(stopTest,600)
+  },audioLead)
+ }catch{stopTest();problem('Audio unavailable. Check this browser’s sound settings.')}
+}
+
+const voices=new Set()
+function cutAudio(){
+ for(const v of voices){try{v.stop()}catch{}}
+ voices.clear()
+}
+function soundLabel(){
+ const on=enabled&&ctx?.state==='running'&&Number($('volume').value)>0
+ $('sound').textContent=on?'Mute':'Enable sound'
+ $('sound').setAttribute?.('aria-label',on?'Mute TV sounds':'Enable TV sounds')
+}
+function volumeChanged(){
+ const level=Number($('volume').value)
+ $('level').textContent=level+'%'
+ if(master)master.gain.value=level/100
+ soundLabel()
+}
+function activateSound(){
+ if(!enabled)return
+ try{
+  if(!ctx){
+   const Audio=window.AudioContext||window.webkitAudioContext
+   if(!Audio){$('sound').hidden=true;return}
+   try{ctx=new Audio({latencyHint:'interactive'})}catch{ctx=new Audio()}
+   master=ctx.createGain();master.connect(ctx.destination);volumeChanged()
+   noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.16),ctx.sampleRate)
+   const samples=noise.getChannelData(0)
+   for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+   ctx.onstatechange=soundLabel
+  }
+  if(ctx.state!=='running')ctx.resume().then(soundLabel,soundLabel)
+ }catch{enabled=false}
+ soundLabel()
+}
+function effect(name,urgent=false,test=false){
+ const category=['tick','bell'].includes(name)?'timers':name==='winner'?'celebrate':'playsound'
+ if(!test&&$(category)?.checked===false)return
+ if(!enabled||ctx?.state!=='running'||document.hidden||(!test&&($('show').hidden||failure)))return
+ try{
+  const t=ctx.currentTime
+  const bell=name==='bell',flip=name==='flip'
+  const profile=tone78(name,{join:[1150,3200,.08,.8],deal:[4800,750,.15,.48],lock:[1650,680,.06,.74],ready:[800,4100,.135,.86],pause:[900,450,.09,.65],winner:[700,5300,.159,1.05]}[name])
+  const duration=profile?profile[2]:bell ? .85 : flip ? .125 : .047
+  const env=ctx.createGain(),v=bell?ctx.createOscillator():ctx.createBufferSource()
+  if(bell){
+   // A single resonant strike, with a short pitch transient.
+   v.frequency.setValueAtTime(1450*voice78[0],t);v.frequency.exponentialRampToValueAtTime(1190*voice78[0],t+.018)
+   v.connect(env)
+  }else{
+   v.buffer=noise
+   const filter=ctx.createBiquadFilter()
+   filter.type='bandpass';filter.Q.value=profile?1.65:flip?1.1:3
+   filter.frequency.setValueAtTime(profile?profile[0]:(flip?900:urgent?2950:2400)*voice78[0],t)
+   filter.frequency.exponentialRampToValueAtTime(profile?profile[1]:(flip?4600:1450)*voice78[0],t+duration)
+   v.connect(filter);filter.connect(env)
+  }
+  env.gain.setValueAtTime(0,t)
+  env.gain.linearRampToValueAtTime(profile?profile[3]:bell ? .31 : flip ? .42 : urgent ? 1.35 : .9,t+(flip ? .038 : .002))
+  env.gain.exponentialRampToValueAtTime(.0001,t+duration)
+  env.connect(master);voices.add(v);v.onended=()=>voices.delete(v)
+  v.start(t);v.stop(t+duration+.01)
+  if(name==='winner'){
+   // One short burst of scattered claps using the existing noise buffer.
+   for(let i=1;i<12;i++){
+    const src=ctx.createBufferSource(),g=ctx.createGain(),at=t+i*.058+Math.random()*.025
+    src.buffer=noise;src.connect(g);g.connect(master)
+    g.gain.setValueAtTime(.13*(1-i/14),at)
+    g.gain.exponentialRampToValueAtTime(.0001,at+.095)
+    voices.add(src);src.onended=()=>voices.delete(src);src.start(at);src.stop(at+.1)
+   }
+  }
+ }catch{cutAudio();enabled=false;soundLabel()}
+}
+$('volume').oninput=volumeChanged
+$('sound').onclick=()=>{
+ if(enabled&&ctx?.state==='running'&&Number($('volume').value)>0){enabled=false;cutAudio();soundLabel();resetReader();offerVoice()}
+ else{if(!Number($('volume').value))$('volume').value=65;volumeChanged();enabled=true;activateSound();unlockReader();if(!demo)queue(10)}
+}
+function silence(){cutAudio();previousCue=null}
+function cues(s,stamp){
+ if(failure||document.hidden||s.freeze){
+  if(previousCue){silence();if(s.freeze&&!failure&&!document.hidden)effect('pause')}
+  return
+ }
+ const prev=previousCue
+ const timed=s.deadline&&(s.phase==='play'||s.phase==='judge')
+ const left=timed?Math.max(0,Math.ceil((s.deadline-stamp-audioLead)/1000)):null
+ const same=prev&&prev.turn===s.turn&&prev.phase===s.phase&&prev.deadline===s.deadline
+ const current={turn:s.turn,phase:s.phase,deadline:s.deadline,shown:s.shown,left,stamp,count:s.players?.length,total:s.total,secret:s.until>stamp+audioLead}
+ previousCue=current
+ if(!prev||stamp-prev.stamp>2200)return
+ if(s.phase==='end'&&prev.phase!=='end'&&s.players.some(p=>p.score>0))effect('winner')
+ if(s.phase==='lobby'&&prev.phase==='lobby'&&current.count>prev.count)effect('join')
+ if(s.phase==='play'&&(!same&&prev.phase!=='play'||prev.turn!==s.turn))effect(last78(s)?'finalRound':'deal')
+ if(s.phase==='play'&&same&&s.total>prev.total)effect('lock')
+ if(prev.phase==='play'&&['opening','reveal','judge'].includes(s.phase)&&(prev.left===null||prev.left>1)&&s.total>=2)effect('ready')
+ if(s.until&&s.phase==='reveal'&&!current.secret&&
+   (prev.secret||prev.phase!==s.phase)&&prev.turn===s.turn&&stamp-s.until<800){
+  const id=s.turn+'@'+s.until
+  if(winPlayed!==id){winPlayed=id;effect('winner')}
+ }
+ 
+ 
+ if(!same){
+  // A timeout can move the room into opening before the next display frame.
+  if(prev.turn===s.turn&&prev.phase==='play'&&prev.left===1&&stamp+audioLead>=prev.deadline&&['opening','reveal','judge'].includes(s.phase))effect('bell')
+  return
+ }
+ if(!timed)return
+ current.left=Math.min(prev.left,left)
+ if(left>=prev.left||left>10)return
+ if(left===0)effect('bell')
+ else effect('tick',left<=3)
+}
+
+function countdown(el,s,t){
+ if(el?.style&&el.dataset)ring78(el,s,t)
+ if(!el?.style)return
+ const n=Math.max(0,Math.ceil((s.deadline-t)/1000))
+ const key=n+'-'+!!s.freeze
+ if(el.dataset.seconds===key)return
+ el.dataset.seconds=key
+ el.style.setProperty('--remaining',Math.min(100,n*100/15)+'%')
+ el.dataset.urgency=s.freeze||!n?'':n<=5?'last':n<=10?'soon':n<=15?'bar':''
+}
+function paint(force=false){
+ if(!screenData)return
+ const stamp=time(),s=screenData
+ cues(s,stamp)
+ const clock=$('time')
+ if(!s.deadline)turn78=''
+ clock.hidden=!s.deadline
+ if(s.deadline)countdown(clock,s,s.freeze||stamp)
+ if(s.phase==='lobby'&&!force){
+  const tip=tips[Math.floor((Date.now()-tipStart)/5500)%tips.length]
+  if($('hint').textContent!==tip)$('hint').textContent=tip
+ }
+ if(s.deadline){
+  const n=Math.max(0,Math.ceil((s.deadline-(s.freeze||stamp))/1000))
+  const label=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');if(clock.textContent!==label)clock.textContent=label
+ }
+ const milestone=(s.until>stamp?'secret':s.until&&stamp<=s.until+5000?'winner':'done')+(s.deadline&&stamp>=s.deadline?'out':'')
+ if(!force&&milestone===changedAt)return
+ changedAt=milestone
+ phase78(s,stamp)
+ const [content,hint,wide]=boardFor(s,stamp)
+ $('stage').className=wide?'full':''
+ $('stage').innerHTML=content
+ $('hint').textContent=hint
+ count76($('stage'),s,stamp);requestAnimationFrame(fit)
+}
+function updateScreen(s){
+ const signature=JSON.stringify(s)
+ if(signature===latest)return
+ arrivals=new Set()
+ if(s.phase==='lobby'){
+  if(screenData?.phase!=='lobby')tipStart=Date.now()
+  else for(const p of s.players)if(!screenData.players.some(q=>q.seat===p.seat))arrivals.add(p.seat)
+ }
+ latest=signature;screenData=s;paint(true)
+}
+function statusTV(text,warn=false){$('tag').textContent=text;$('tag').className=warn?'warn':''}
+function problem(msg){$('problem').hidden=!msg;$('problem').textContent=msg}
+// One short-lived availability entry per display. Never write the game record.
+const synth=window.speechSynthesis
+const supportsVoice=!!(synth&&window.SpeechSynthesisUtterance)
+$('voiceOption').hidden=!supportsVoice
+$('testSpeech').hidden=!supportsVoice
+$('testSpeech').onclick=()=>{
+ if(!supportsVoice||!$('show').hidden||calibrating)return
+ if(!readerAllowed()||Number($('volume').value)<=0)return problem('Enable voice and turn up the TV volume first.')
+ problem('');enabled=true;stopVoice()
+ const launched=Date.now()
+ $('voiceStatus').textContent='Waiting for the browser…'
+ say('Now. This is the voice timing check.')
+ if(!utterance){$('voiceStatus').textContent='Voice unavailable.';return}
+ const current=utterance,started=current.onstart,failed=current.onerror
+ current.onstart=()=>{
+  if(current!==utterance)return
+  started()
+  $('voiceStatus').textContent='Browser started speaking after '+((Date.now()-launched)/1000).toFixed(2)+' s. If you hear “Now” later, the output adds delay.'
+ }
+ current.onerror=()=>{if(current===utterance){$('voiceStatus').textContent='Speech unavailable. Check the device voice settings.';failed()}}
+}
+const readerAllowed=()=>supportsVoice&&$('allowVoice').checked!==false
+let voiceReady=false,lease=null,utterance=null,lastRead='',voiceTurn='',voiceTimer=0,voiceError=''
+function voiceOn(){
+ return readerAllowed()&&voiceReady&&enabled&&Number($('volume').value)>0&&!document.hidden&&!$('show').hidden&&!failure
+}
+function stopVoice(){
+ clearTimeout(voiceTimer)
+ if(utterance){utterance=null;try{synth.cancel()}catch{}}
+}
+function dropLease(){
+ const old=lease
+ lease=null
+ if(!old)return
+ old.abort?.abort()
+ fetch(old.url,{method:'DELETE',credentials:'omit',keepalive:true}).catch(()=>{})
+}
+function resetReader(){
+ dropLease();stopVoice();voiceTurn='';lastRead=''
+}
+function offerVoice(){
+ $('reader').hidden=!supportsVoice
+ if(!readerAllowed())return
+ $('reader').textContent=voiceError||(!voiceReady?'Enable voice':utterance?'Stop voice':demo?'Read prompt':'Test voice')
+}
+function failVoice(){
+ if($('show').hidden)$('voiceStatus').textContent='Voice did not start in time. Check the device voice settings.'
+ stopVoice();dropLease();voiceReady=false;voiceError='Retry voice';offerVoice()
+}
+function say(text,prime=false){
+ if(!readerAllowed()||!enabled||Number($('volume').value)<=0)return
+ stopVoice()
+ try{
+  const message=new window.SpeechSynthesisUtterance(text.replace(/___/g,' blank ').replace(/,\s*([.?!,])/g,'$1').replace(/\s+/g,' ').trim())
+  message.lang='en-GB'
+  const english=(synth.getVoices?.()||[]).filter(v=>/^en(?:[-_]|$)/i.test(v.lang))
+  const british=english.filter(v=>/^en[-_]GB/i.test(v.lang))
+  const voice=british.find(v=>v.localService)||english.find(v=>v.localService)||british[0]
+  if(voice)message.voice=voice
+  message.volume=prime?0:Number($('volume').value)/100
+  message.rate=.95
+  if(prime){synth.speak(message);return}
+  if(synth.pending||synth.speaking)synth.cancel()
+  if(synth.paused)synth.resume?.()
+  utterance=message
+  message.onend=()=>{if(utterance===message){utterance=null;clearTimeout(voiceTimer);offerVoice()}}
+  message.onerror=()=>{if(utterance===message)failVoice()}
+  message.onstart=()=>{if(utterance===message)clearTimeout(voiceTimer)}
+  voiceTimer=setTimeout(()=>{if(utterance===message)failVoice()},2200)
+  synth.speak(message)
+  offerVoice()
+ }catch{failVoice()}
+}
+function unlockReader(){
+ if(!readerAllowed()||!enabled||Number($('volume').value)<=0)return
+ voiceReady=true;voiceError=''
+ say('Ready',true)
+ offerVoice()
+}
+$('reader').onclick=()=>{
+ if(utterance){stopVoice();offerVoice();return}
+ if(!readerAllowed()||!enabled||!Number($('volume').value))return
+ voiceReady=true;voiceError=''
+ say(demo&&screenData?.prompt?screenData.prompt:'The host can now read the question on this screen.')
+ if(!demo)queue(10)
+}
+function readerSync(room,view){
+ const voice=voiceOn()
+ const advance=enabled&&Number($('volume').value)>0&&$('celebrate').checked!==false?audioLead:0
+ if((!voice&&!advance)||view.phase==='end'){dropLease();stopVoice();offerVoice();return}
+ if(lease&&lease.room!==room.created)resetReader()
+ const now=time()
+ if(!lease){
+  const id='v'+Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(36)).join('')
+  lease={id,room:room.created,url:baseURL+key+'/readers/'+id+'.json',next:0}
+ }
+ if(now>=lease.next&&!lease.abort){
+  const current=lease,abort=new AbortController()
+  current.next=now+7000;current.abort=abort
+  const timer=setTimeout(()=>abort.abort(),4000)
+  fetch(current.url,{method:'PUT',body:JSON.stringify({room:room.created,seen:now,advance,voice}),credentials:'omit',signal:abort.signal})
+   .then(res=>{if(!res.ok)throw Error()})
+   .catch(()=>{if(lease===current){voiceError='Retry voice';voiceReady=false;lease=null;offerVoice()}})
+   .finally(()=>{clearTimeout(timer);current.abort=null})
+ }
+ if(!voice)return
+ const cmd=room.readVoice
+ const valid=view.phase==='play'&&!view.freeze
+ if(voiceTurn&&(voiceTurn!==view.turn||!valid)){stopVoice();voiceTurn='';offerVoice()}
+ if(!cmd||cmd.id===lastRead)return
+ lastRead=cmd.id
+ if(!valid||cmd.to!==lease.id||cmd.turn!==view.turn||cmd.by!==room.host||Math.abs(now-cmd.at)>2400||!view.prompt)return
+ voiceTurn=view.turn
+ say(view.prompt)
+}
+
+function present(){
+ offerVoice()
+ $('landing').hidden=true;$('show').hidden=false;$('step').hidden=!demo
+ $('quit').textContent=demo?'Exit preview':'Disconnect'
+ $('roomKey').textContent=key
+ $('full').hidden=!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)
+ if(!keepAwake&&navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').then(lock=>{
+  if($('show').hidden){lock.release();return}
+  keepAwake=lock;lock.addEventListener('release',()=>{if(keepAwake===lock)keepAwake=null})
+ }).catch(()=>{})
+}
+function stopWatching(msg=''){
+ closeStream();retryAt=0;stopTest();winPlayed=''
+ resetReader()
+ silence()
+ key='';demo=false;requestId++;controller?.abort();clearTimeout(job);screenData=null;latest='';cachedQR='';offset=0;failure=0
+ $('show').hidden=true;$('landing').hidden=false;$('stage').innerHTML=''
+ $('connectForm').querySelector('button').disabled=false
+ $('connectForm').querySelector('button').textContent='Show this room →'
+ keepAwake?.release().catch(()=>{});keepAwake=null
+ if(/^https?:$/.test(location.protocol))history.replaceState(null,'',location.pathname)
+ problem(msg)
+}
+// The first snapshot establishes room validity and time. Then listen for writes
+// instead of waiting for the next poll. Only reader leases use nested paths.
+let stream=null,streamRoom=null,streamWatch,heartbeat,retryAt=0,streamReady=false
+function closeStream(){
+ const old=stream
+ stream=null;streamRoom=null;streamReady=false
+ clearTimeout(streamWatch);if(heartbeat!=null)clearInterval(heartbeat)
+ old?.close()
+}
+function displayRoom(room){
+ if(!room){stopWatching('Room closed or not found. Check your four-letter code.');return false}
+ let view
+ try{view=spectator(room)}catch(e){stopWatching(e.message);return false}
+ if($('show').hidden)present()
+ failure=0;statusTV('Live')
+ // Drop obsolete speech before starting a new effect or revealing a winner.
+ if(voiceTurn&&(voiceTurn!==view.turn||view.freeze||!['play','opening','reveal','judge'].includes(view.phase))){
+  stopVoice();voiceTurn='';offerVoice()
+ }
+ updateScreen(view)
+ try{readerSync(room,view)}catch{voiceReady=false;voiceError='Retry voice';offerVoice()}
+ return true
+}
+function listen(){
+ if(stream||!window.EventSource||Date.now()<retryAt||document.hidden||!key||demo)return
+ let src
+ try{src=new EventSource(baseURL+key+'.json')}catch{retryAt=Date.now()+30000;return}
+ stream=src
+ function fallback(){
+  if(stream!==src)return
+  closeStream();retryAt=Date.now()+30000;queue(0)
+ }
+ function watchdog(ms=26000){clearTimeout(streamWatch);streamWatch=setTimeout(fallback,ms)}
+ watchdog(3500)
+ function update(event){
+  if(stream!==src||document.hidden)return
+  try{
+   const {path,data}=JSON.parse(event.data)
+   watchdog()
+   // All game actions are conditional writes of a complete room.
+   // A nested reader write cannot change game state or request speech.
+   if(path?.startsWith('/readers/'))return
+   if(event.type!=='put'||path!=='/')return fallback()
+   const first=!streamReady
+   streamRoom=data
+   if(!displayRoom(data)||stream!==src)return
+   if(first){
+    streamReady=true;clearTimeout(job);requestId++;controller?.abort()
+    heartbeat=setInterval(()=>{
+     if(stream!==src||!streamRoom||!screenData||document.hidden)return
+     try{readerSync(streamRoom,screenData)}catch{failVoice()}
+    },1800)
+   }
+  }catch{fallback()}
+ }
+ for(const type of ['put','patch'])src.addEventListener(type,update)
+ src.addEventListener('keep-alive',()=>{if(stream===src)watchdog()})
+ for(const type of ['cancel','auth_revoked','error'])src.addEventListener(type,fallback)
+}
+function queue(delay){
+ clearTimeout(job)
+ if(streamReady){
+  if(streamRoom&&screenData)readerSync(streamRoom,screenData)
+  return
+ }
+ job=setTimeout(refresh,delay)
+}
+async function refresh(){
+ if(demo||document.hidden||!key||streamReady)return
+ const token=++requestId
+ controller?.abort();controller=new AbortController()
+ const abort=controller,timeout=setTimeout(()=>abort.abort(),4000),sent=Date.now()
+ try{
+  const res=await fetch(baseURL+key+'.json',{method:'GET',cache:'no-store',credentials:'omit',signal:abort.signal})
+  if(token!==requestId)return
+  if(res.status===401||res.status===403)return stopWatching('Room access denied. Check your Firebase room permissions.')
+  if(!res.ok)throw Error('Network')
+  const received=Date.now(),room=await res.json()
+  if(token!==requestId||streamReady||document.hidden)return
+  const d=Date.parse(res.headers.get('date'))
+  if(Number.isFinite(d)&&received-sent<1200){
+   // The HTTP date has second precision. Ignore sub-second differences.
+   const drift=d+500-(sent+received)/2
+   if(Math.abs(drift-offset)>1200)offset=drift
+  }
+  if(!displayRoom(room))return
+  listen()
+  queue(screenData.freeze||screenData.phase==='end'?1600:screenData.phase==='lobby'?800:350)
+ }catch(e){
+  if(token!==requestId||streamReady)return
+  if(!screenData)return stopWatching('Could not reach the room. Check the connection and retry.')
+  resetReader();silence();statusTV('Reconnecting',true);failure++;queue(Math.min(4500,350*2**failure))
+ }finally{clearTimeout(timeout)}
+}
+
+function watch(code){
+ if(!/^[A-Z]{4}$/.test(code))return problem('Enter a four-letter room code.')
+ stopWatching();key=code;demo=false;problem('')
+ $('entry').value=key
+ $('connectForm').querySelector('button').disabled=true
+ $('connectForm').querySelector('button').textContent='Connecting…'
+ if(/^https?:$/.test(location.protocol)){
+  history.replaceState(null,'',location.pathname+'#'+key)
+  cachedQR=inviteQR(roomURL())
+ }
+ refresh()
+}
+$('connectForm').onsubmit=e=>{e.preventDefault();activateSound();watch($('entry').value.trim().toUpperCase());if(key)unlockReader()}
+$('tryDemo').onclick=()=>{stopWatching();activateSound();key='DEMO';demo=true;scene=0;unlockReader();present();statusTV('Preview');sample()}
+$('step').onclick=()=>{scene=(scene+1)%4;sample()}
+$('quit').onclick=()=>stopWatching()
+$('full').onclick=async()=>{
+ try{
+  const el=document.documentElement
+  if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+  else await (el.requestFullscreen||el.webkitRequestFullscreen).call(el)
+ }catch{ $('full').textContent='Use browser full screen' }
+}
+function fullLabel(){$('full').textContent=document.fullscreenElement||document.webkitFullscreenElement?'Exit full screen':'Full screen'}
+document.addEventListener('fullscreenchange',fullLabel)
+document.addEventListener('webkitfullscreenchange',fullLabel)
+window.addEventListener('resize',()=>requestAnimationFrame(fit))
+window.addEventListener('pagehide',()=>{closeStream();resetReader();silence()})
+window.addEventListener('pageshow',e=>{if(e.persisted&&key&&!demo)queue(0)})
+window.addEventListener('online',()=>{if(screenData&&!demo)queue(10)})
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){closeStream();controller?.abort();requestId++;clearTimeout(job);resetReader();silence();return}
+ if(!screenData){if(key&&!demo)queue(10);return}
+ present();if(!demo)queue(10)
+})
+setInterval(()=>{if(screenData&&!document.hidden)paint()},50)
+if(/^#[a-z]{4}$/i.test(location.hash))watch(location.hash.slice(1).toUpperCase())
+</script></body></html>
