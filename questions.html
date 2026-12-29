@@ -45,9 +45,9 @@ function version(items){
 }
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const packs=[...new Set(QUESTIONS.filter(q=>q.fresh).map(q=>q.cat))]
-const restricted=['Rude','CAH','Politics']
+const restricted=['Punchline After Dark','Rude','CAH','Politics']
 const $=id=>document.getElementById(id),list=$('list'),dlg=$('sheet')
-const label=k=>k==='CAH'?'Dark humour · 18+':k==='Rude'?'Rude · 18+':k
+const label=k=>k==='Punchline After Dark'?'Punchline After Dark · 18+':k==='CAH'?'Dark humour · 18+':k==='Rude'?'Rude · 18+':k
 const key=q=>q.toLowerCase().replace(/[^a-z0-9]/g,'')
 let data=structuredClone(QUESTIONS),page=0,editing=-1
 const storage='mltDraft-'+version(QUESTIONS)

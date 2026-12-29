@@ -236,7 +236,7 @@ function version(items){
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const avatars=["<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#c298ff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M35 47v5m30-5v5\" stroke-width=\"6\"/><path d=\"M40 62Q50 74 60 62\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ff9adc\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M31 48l8 3-8 3m30-7v6\" stroke-width=\"6\"/><path d=\"M43 66q11 2 16-6\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#a2ecff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M30 51q5-10 10 0m20 0q5-10 10 0\" stroke-width=\"6\"/><path d=\"M41 61h18q-9 16-18 0Z\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ffd892\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M30 44l9 5m22 0 9-5\" stroke-width=\"6\"/><path d=\"M45 64h10\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#e1bcff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M30 48l8 6m0-6-8 6m31-6 8 6m0-6-8 6\" stroke-width=\"6\"/><path d=\"M40 62Q50 74 60 62\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ffb4b0\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M34 46v7m25-3h10\" stroke-width=\"6\"/><path d=\"M43 66q11 2 16-6\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#9bbcff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M29 49h11m20 0h10\" stroke-width=\"6\"/><path d=\"M41 61h18q-9 16-18 0Z\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#bdf9bd\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M32 46v4m33-4v4\" stroke-width=\"6\"/><path d=\"M45 64h10\" transform=\"translate(0 0)\"/></g></g></svg>"]
 function face(n){return avatars[n%8]}
-const logo="<svg viewBox=\"0 0 200 140\" aria-hidden=\"true\"><path d=\"M24 27l4 11 11 4-11 4-4 11-4-11-11-4 11-4zm148 45 5 15 15 5-15 5-5 15-5-15-15-5 15-5zM139 5l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z\" fill=\"white\"/><g transform=\"translate(35 5) rotate(9 65 65)\"><svg width=\"130\" height=\"130\"  viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#c298ff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M35 47v5m30-5v5\" stroke-width=\"6\"/><path d=\"M40 62Q50 74 60 62\" transform=\"translate(0 0)\"/></g></g></svg></g></svg>"
+const logo="<svg viewBox=\"0 0 220 165\" class=\"cover\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke=\"#261443\" stroke-width=\"4.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><ellipse cx=\"113\" cy=\"147\" rx=\"70\" ry=\"10\" fill=\"#261443\" opacity=\".24\" stroke=\"none\"/><g transform=\"rotate(12 146 68)\">\n<path d=\"M104 18H169Q193 18 193 41V76Q193 98 173 98L176 117L145 98H102Q84 98 84 79V38Q84 18 104 18\" fill=\"#ff6faa\"/>\n<path d=\"M98 24H169Q186 24 186 42V66\" fill=\"none\" stroke=\"#ffb7d1\" stroke-width=\"5\"/>\n<path d=\"M147 50Q154 32 167 43Q182 54 147 76Q115 57 127 44Q138 34 147 50\" fill=\"#fff5d5\"/></g>\n<g transform=\"rotate(-12 88 91)\"><path d=\"M28 87Q28 44 86 44Q148 44 148 91Q148 131 92 131L51 149L55 126Q28 116 28 87\" fill=\"#bf7b36\"/>\n<path d=\"M27 82Q27 39 85 39Q147 39 147 86Q147 126 91 126L50 144L54 121Q27 111 27 82\" fill=\"#ffdc64\"/>\n<path d=\"M39 74Q44 53 76 49\" fill=\"none\" stroke=\"#fff3b0\"/>\n<path d=\"M60 72V81M109 72V81\" stroke-width=\"9\"/>\n<path d=\"M65 93Q83 98 106 91Q98 116 82 112Q70 110 65 93Z\" fill=\"#311739\"/>\n<path d=\"M77 107Q86 99 95 106Q85 114 77 107\" fill=\"#ff789a\" stroke=\"none\"/>\n<path d=\"M46 89H55M115 89H124\" stroke=\"#f3945d\" stroke-width=\"6\"/></g><path transform=\"translate(39 55) scale(0.9)\" d=\"M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15\" fill=\"#fff\" stroke=\"none\"/><path transform=\"translate(183 24) scale(0.62)\" d=\"M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15\" fill=\"#fff\" stroke=\"none\"/><path transform=\"translate(202 128) scale(1)\" d=\"M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15\" fill=\"#fff\" stroke=\"none\"/><path transform=\"translate(20 107) scale(0.45)\" d=\"M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15\" fill=\"#fff\" stroke=\"none\"/><path transform=\"translate(159 149) scale(0.56)\" d=\"M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15\" fill=\"#fff\" stroke=\"none\"/></g></svg>"
 function countdown(el,s,t){
  if(!el?.style)return
  const n=Math.max(0,Math.ceil((s.deadline-t)/1000))
@@ -254,11 +254,11 @@ function put(k,x){try{localStorage.setItem('mt2'+k,JSON.stringify(x))}catch{}}
 const me=get('id')||'p'+uid();put('id',me)
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const bank=window.QUESTIONS,versionId=version(bank)
-const newPacks=[...new Set(bank.filter(q=>q.fresh&&!['Rude','Politics','CAH'].includes(q.cat)).map(q=>q.cat))]
-const restricted=['Rude','Politics','CAH']
+const newPacks=[...new Set(bank.filter(q=>q.fresh&&!['Punchline After Dark','Rude','Politics','CAH'].includes(q.cat)).map(q=>q.cat))]
+const restricted=['Punchline After Dark','Rude','Politics','CAH']
 const filters=['All classics','Funny','Savage','Chaotic','Wholesome','High debate','Work','Food',...restricted]
 const packs=newPacks.concat(filters)
-const labels={CAH:'Dark humour · 18+',Rude:'Rude · 18+',Politics:'Politics', 'All classics':'All standard classics'}
+const labels={'Punchline After Dark':'Punchline After Dark · 18+',CAH:'Dark humour · 18+',Rude:'Rude · 18+',Politics:'Politics', 'All classics':'All standard classics'}
 const normal=t=>t.toLowerCase().replace(/^most likely to /,'').replace(/[^a-z0-9]/g,'')
 const library=bank.map((q,i)=>({...q,i,key:normal(q.q)}))
 const bodies=library.map(q=>q.q.replace(/^most likely to\s+/i,'').trim().replace(/[.!?]+$/,''))
@@ -444,7 +444,7 @@ function home(){
  ${website?'<a class="flat" href="questions.html">Browse & edit questions ↗</a>':''}</section>`
 }
 let sessionPrefs79=null
-const adult79=k=>k==='Rude'||k==='CAH'
+const adult79=k=>k==='Punchline After Dark'||k==='Rude'||k==='CAH'
 function standard79(opt){
  if(!Array.isArray(opt?.packs))return defaults()
  const safe=opt.packs.filter(k=>packs.includes(k)&&!adult79(k))
@@ -464,7 +464,7 @@ function settings(){
  packList()
 }
 function packList(){
- $('packlist').innerHTML=packs.map((k,i)=>`${i===newPacks.length?'<h3>July classics</h3>':i===packs.length-3?'<h3>Opt-in only</h3>':''}<label class="line"><input type="checkbox" data-pack="${i}" ${form.packs.includes(k)?'checked':''}><strong>${esc(packName(k))}</strong><small>${groups.get(k).length}</small></label>`).join('')
+ $('packlist').innerHTML=packs.map((k,i)=>`${i===newPacks.length?'<h3>July classics</h3>':i===packs.length-restricted.length?'<h3>Opt-in only</h3>':''}<label class="line"><input type="checkbox" data-pack="${i}" ${form.packs.includes(k)?'checked':''}><strong>${esc(packName(k))}</strong><small>${groups.get(k).length}</small></label>`).join('')
  poolInfo()
 }
 function poolInfo(){
@@ -674,6 +674,12 @@ async function connect(host){
  code=host?Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[n%24]).join(''):$('code').value.toUpperCase().trim()
  check(/^[A-Z]{4}$/.test(code),'Enter a four-letter room code.')
  const s=await transact(roomURL(),s=>{
+  if(s?.tvLobby89===true){
+   const fresh=now()-s.created<3600000
+   if(!host){check(fresh,'Unused TV room expired. Create another room.');return create(me,name,now(),pref())}
+   check(!fresh,'Code in use. Tap Host again.')
+   s=null
+  }
   if(host){check(expired(s,now()),'Room code in use. Tap Host again.');return create(me,name,now(),pref())}
   validate(s);seat(s,me,name,now());maintain(s,now());return s
  })

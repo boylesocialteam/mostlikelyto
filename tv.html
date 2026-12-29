@@ -187,6 +187,11 @@ input,select,option{background:#161616;color:white}
  .podium78:after{animation-delay:.16s;left:54%;top:25%;height:.6vmin;border-radius:50%}
  @keyframes spark78{0%{opacity:0;transform:scale(.3)}18%{opacity:1}100%{opacity:0;transform:translateY(11vh) rotate(16deg)}}
 }
+#stage .wait89{grid-column:1/-1;min-width:0;gap:2vw;padding:3vmin}
+#stage .wait89>svg{max-height:95%;width:min(33vw,52vh)}
+#help89{margin:0;text-align:center}
+#landing #illustration>svg.cover{display:block;width:100%;height:clamp(90px,23vh,300px);transform:none}
+@media(orientation:landscape) and (max-height:800px){#landing .join{gap:1.3vh;padding:2.5vh 2vw}#landing .join button{padding-block:1.5vh}}
 </style>
 <body>
 <main id="landing">
@@ -194,8 +199,9 @@ input,select,option{background:#161616;color:white}
  <h1>Punchline!<br><span>Everyone’s in.</span></h1>
  <p>Put the game on the telly. Keep your cards on your phone.</p></div>
  <form class="join" id="connectForm">
- <label>Room code<input required id="entry" minlength="4" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
- <button type="submit" class="primary">Show this room →</button>
+ <button type="button" class="primary" id="create89">Create room</button><p id="help89">The first phone to join hosts. This display is optional.</p>
+ <label>Or enter a room code<input required id="entry" minlength="4" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+ <button type="submit" id="attach89">Show this room →</button>
  <button type="button" id="tryDemo">Preview a game</button>
  <label class="volume">TV volume <input id="volume" type="range" value="65" min="0" max="100" step="5"><output id="level" for="volume">65%</output></label>
  <details><summary>Sound effects</summary><div class="mix"><label><input type="checkbox" checked id="timers">Countdown</label><label><input type="checkbox" checked id="playsound">Game</label><label><input type="checkbox" checked id="celebrate">Winner</label></div></details>
@@ -233,10 +239,7 @@ function face(n){
  const eyes=['M10 15h1m13 0h1','M8 16l5-3m9 0 5 3','M9 14l4 2m9 0 4-2','M10 15h2m11-2 3 3m0-3-3 3'][n%4]
  return `<svg class="face" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="${[17,10,14,7][n%4]}" fill="${color}"/><path d="${eyes} M11 22Q18 ${n%2?28:31} 25 22" fill="none" stroke="#1c1c1c" stroke-linecap="round" stroke-width="3.4"/></svg>`
 }
-const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#191919" stroke-width="4" stroke-linejoin="round">
-<g transform="rotate(-17 83 78)"><rect x="40" y="24" width="83" height="110" rx="16" fill="#979797"/><rect x="40" y="18" width="83" height="110" rx="16" fill="#bfbfbf"/><path d="M53 32l5 8 9 4-9 4-5 9-3-9-7-4 7-4" fill="#f6f6f6" stroke="none"/></g>
-<g transform="rotate(12 130 78)"><rect x="86" y="17" width="91" height="119" rx="17" fill="#929292"/><rect x="86" y="11" width="91" height="119" rx="17" fill="#d9d9d9"/><path d="M105 49l11 6-11 6m51-12-11 6 11 6" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M108 72q22 8 45 0c-6 37-40 38-45 0" fill="#1c1c1c"/><path d="M119 94q10-16 22 0-9 9-22 0" fill="#ababab" stroke="none"/></g></g>
-<path d="M21 41l-10-3m19-9-6-9m166 61 14-3m-15 15 11 5" stroke="#c3c3c3" stroke-width="5" stroke-linecap="round"/><path fill="#dedede" d="M193 17l5 12 11 5-11 4-5 12-4-12-12-4 12-5zM47 107l4 11 12 5-12 5-4 11-5-11-12-5 12-5z"/></svg>`
+const logo="<svg viewBox=\"0 0 220 165\" class=\"cover\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke=\"#080808\" stroke-width=\"4.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><ellipse cx=\"113\" cy=\"147\" rx=\"70\" ry=\"10\" fill=\"#080808\" opacity=\".24\" stroke=\"none\"/><g transform=\"rotate(-19 90 80)\"><rect x=\"45\" y=\"20\" width=\"84\" height=\"115\" rx=\"11\" fill=\"#171717\" stroke=\"#f8f8f8\" stroke-width=\"3\"/><path d=\"M58 39H104M58 49H95M58 59H80\" stroke=\"white\" stroke-width=\"6\"/><circle cx=\"64\" cy=\"114\" r=\"7\" fill=\"white\"/></g>\n<g transform=\"rotate(14 135 82)\"><rect x=\"93\" y=\"23\" width=\"86\" height=\"119\" rx=\"11\" fill=\"#aaa\"/><rect x=\"91\" y=\"17\" width=\"86\" height=\"117\" rx=\"11\" fill=\"white\"/>\n<path d=\"M105 33H133M105 42H123\" stroke-width=\"5\"/>\n<path d=\"M108 70L124 77L108 83M160 70L144 77L160 83\" fill=\"none\" stroke-width=\"6\"/>\n<path d=\"M113 92Q135 98 156 91C153 124 116 123 113 92\" fill=\"#111\"/><path d=\"M124 109Q135 99 147 108Q136 118 124 109\" stroke=\"none\" fill=\"white\"/></g>\n<path d=\"M57 15L48 5M43 22L30 18M186 70L200 58M189 81L206 80\" stroke=\"white\" stroke-width=\"5\"/><path transform=\"translate(39 55) scale(0.9)\" d=\"M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15\" fill=\"#fff\" stroke=\"none\"/><path transform=\"translate(183 24) scale(0.62)\" d=\"M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15\" fill=\"#fff\" stroke=\"none\"/><path transform=\"translate(202 128) scale(1)\" d=\"M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15\" fill=\"#fff\" stroke=\"none\"/><path transform=\"translate(20 107) scale(0.45)\" d=\"M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15\" fill=\"#fff\" stroke=\"none\"/><path transform=\"translate(159 149) scale(0.56)\" d=\"M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15\" fill=\"#fff\" stroke=\"none\"/></g></svg>"
 function target(s){
  return s.rules.mode==='points'?'First to '+s.goal:s.rules.mode==='rounds'?s.rules.rounds+' rounds':'Endless'
 }
@@ -835,14 +838,66 @@ function present(){
   keepAwake=lock;lock.addEventListener('release',()=>{if(keepAwake===lock)keepAwake=null})
  }).catch(()=>{})
 }
+let waiting89=false,creating89=false
+const createButton89=$('create89')
+async function reserve89(signal){
+ for(let n=0;n<8;n++){
+  const code=Array.from(crypto.getRandomValues(new Uint8Array(4)),i=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[i%24]).join('')
+  const url=baseURL+code+'.json'
+  const res=await fetch(url,{signal,cache:'no-store',headers:{'X-Firebase-ETag':'true'}})
+  const tag=res.headers.get('etag')
+  if(!res.ok||!tag)throw Error()
+  const prev=await res.json(),created=Date.parse(res.headers.get('date'))||Date.now()
+  if(prev!==null&&!(prev?.tvLobby89===true&&created-prev.created>=3600000))continue
+  const put=await fetch(url,{signal,method:'PUT',headers:{'If-Match':tag,'Content-Type':'application/json'},body:JSON.stringify({tvLobby89:true,created})})
+  if(put.status===412)continue
+  if(!put.ok)throw Error()
+  return code
+ }
+ throw Error()
+}
+createButton89.onclick=async()=>{
+ if(creating89||key)return
+ if(!/^https?:$/.test(location.protocol))return problem('Open the hosted website to create live rooms.')
+ creating89=true
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000)
+ try{
+  problem('');activateSound();unlockReader()
+  createButton89.textContent='Creating…'
+  createButton89.disabled=$('tryDemo').disabled=$('attach89').disabled=true
+  const code=await reserve89(ctrl.signal)
+  watch(code)
+ }catch{problem('Could not create a room. Check your connection and try again.')}
+ finally{
+  clearTimeout(timer);creating89=false
+  createButton89.textContent='Create room'
+  createButton89.disabled=$('tryDemo').disabled=false
+  $('attach89').disabled=!!key
+ }
+}
+function waitForHost89(room){
+ if(Date.now()+offset-room.created>=3600000)return stopWatching('Unused room expired. Create another room.')
+ failure=0;statusTV('Waiting')
+ if(!waiting89){
+  waiting89=true;present()
+  $('time').hidden=true
+  $('stage').className=''
+  $('stage').innerHTML=`<div class="lobby wait89"><div><small>Room code</small><h2>${key}</h2><p>${cachedQR?'Scan to join':'Enter this code'} on your phone.</p></div>${cachedQR||logo}</div>`
+  $('hint').textContent='The first phone to join hosts. The TV can disconnect at any time.'
+  if($('phase78'))$('phase78').textContent='Waiting for players'
+ }
+ queue(1200)
+}
+
 function stopWatching(msg=''){
+ waiting89=false
  closeStream();retryAt=0;stopTest();winPlayed=''
  resetReader()
  silence()
  key='';demo=false;requestId++;controller?.abort();clearTimeout(job);screenData=null;latest='';cachedQR='';offset=0;failure=0
  $('show').hidden=true;$('landing').hidden=false;$('stage').innerHTML=''
- $('connectForm').querySelector('button').disabled=false
- $('connectForm').querySelector('button').textContent='Show this room →'
+ $('attach89').disabled=false
+ $('attach89').textContent='Show this room →'
  keepAwake?.release().catch(()=>{});keepAwake=null
  if(/^https?:$/.test(location.protocol))history.replaceState(null,'',location.pathname)
  problem(msg)
@@ -932,12 +987,14 @@ async function refresh(){
    const drift=d+500-(sent+received)/2
    if(Math.abs(drift-offset)>1200)offset=drift
   }
+  if(room?.tvLobby89===true)return waitForHost89(room)
+  waiting89=false
   if(!displayRoom(room))return
   listen()
   queue(screenData.freeze||screenData.phase==='end'?1600:screenData.phase==='lobby'?800:350)
  }catch(e){
   if(token!==requestId||streamReady)return
-  if(!screenData)return stopWatching('Could not reach the room. Check the connection and retry.')
+  if(!screenData&&!waiting89)return stopWatching('Could not reach the room. Check the connection and retry.')
   resetReader();silence();statusTV('Reconnecting',true);failure++;queue(Math.min(4500,350*2**failure))
  }finally{clearTimeout(timeout)}
 }
@@ -946,8 +1003,8 @@ function watch(code){
  if(!/^[A-Z]{4}$/.test(code))return problem('Enter a four-letter room code.')
  stopWatching();key=code;demo=false;problem('')
  $('entry').value=key
- $('connectForm').querySelector('button').disabled=true
- $('connectForm').querySelector('button').textContent='Connecting…'
+ $('attach89').disabled=true
+ $('attach89').textContent='Connecting…'
  if(/^https?:$/.test(location.protocol)){
   history.replaceState(null,'',location.pathname+'#'+key)
   cachedQR=inviteQR(roomURL())
@@ -968,7 +1025,7 @@ function sample(){
  queueDemo()
 }
 function queueDemo(){clearTimeout(job);job=setTimeout(()=>{if(demo&&!$('show').hidden){scene=(scene+1)%10;sample()}},scene===0?8500:scene===1?12400:scene===8?Math.max(6800,audioLead+4300):5200)}
-$('connectForm').onsubmit=e=>{e.preventDefault();activateSound();watch($('entry').value.trim().toUpperCase());if(key)unlockReader()}
+$('connectForm').onsubmit=e=>{e.preventDefault();if(creating89)return;activateSound();watch($('entry').value.trim().toUpperCase());if(key)unlockReader()}
 $('tryDemo').onclick=()=>{stopWatching();activateSound();key='DEMO';demo=true;scene=0;unlockReader();present();statusTV('Preview');sample()}
 $('step').onclick=()=>{scene=(scene+1)%10;sample()}
 $('quit').onclick=()=>stopWatching()

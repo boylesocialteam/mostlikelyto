@@ -203,6 +203,11 @@ body .win,body .poster.gold,.timer,body .card[aria-pressed=true]{background:var(
  .podium78:after{animation-delay:.16s;left:54%;top:25%;height:.6vmin;border-radius:50%}
  @keyframes spark78{0%{opacity:0;transform:scale(.3)}18%{opacity:1}100%{opacity:0;transform:translateY(11vh) rotate(16deg)}}
 }
+#stage .wait89{grid-column:1/-1;min-width:0;gap:2vw;padding:3vmin}
+#stage .wait89>svg{max-height:95%;width:min(33vw,52vh)}
+#help89{margin:0;text-align:center}
+#landing #illustration>svg.cover{display:block;width:100%;height:clamp(90px,23vh,300px);transform:none}
+@media(orientation:landscape) and (max-height:800px){#landing .join{gap:1.3vh;padding:2.5vh 2vw}#landing .join button{padding-block:1.5vh}}
 </style>
 <body>
 <main id="landing">
@@ -210,8 +215,9 @@ body .win,body .poster.gold,.timer,body .card[aria-pressed=true]{background:var(
  <h1>Most Likely To?<br><span>Everyone’s in.</span></h1>
  <p>Put the game on the telly. Vote from your own phone.</p></div>
  <form class="join" id="connectForm">
- <label>Room code<input required id="entry" minlength="4" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
- <button type="submit" class="primary">Show this room →</button>
+ <button type="button" class="primary" id="create89">Create room</button><p id="help89">The first phone to join hosts. This display is optional.</p>
+ <label>Or enter a room code<input required id="entry" minlength="4" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+ <button type="submit" id="attach89">Show this room →</button>
  <button type="button" id="tryDemo">Preview a game</button>
  <label class="volume">TV volume <input id="volume" type="range" value="65" min="0" max="100" step="5"><output id="level" for="volume">65%</output></label>
  <details><summary>Sound effects</summary><div class="mix"><label><input type="checkbox" checked id="timers">Countdown</label><label><input type="checkbox" checked id="playsound">Game</label><label><input type="checkbox" checked id="celebrate">Winner</label></div></details>
@@ -242,7 +248,7 @@ function version(items){
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const avatars=["<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#c298ff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M35 47v5m30-5v5\" stroke-width=\"6\"/><path d=\"M40 62Q50 74 60 62\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ff9adc\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M31 48l8 3-8 3m30-7v6\" stroke-width=\"6\"/><path d=\"M43 66q11 2 16-6\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#a2ecff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M30 51q5-10 10 0m20 0q5-10 10 0\" stroke-width=\"6\"/><path d=\"M41 61h18q-9 16-18 0Z\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ffd892\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M30 44l9 5m22 0 9-5\" stroke-width=\"6\"/><path d=\"M45 64h10\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#e1bcff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M30 48l8 6m0-6-8 6m31-6 8 6m0-6-8 6\" stroke-width=\"6\"/><path d=\"M40 62Q50 74 60 62\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#ffb4b0\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M34 46v7m25-3h10\" stroke-width=\"6\"/><path d=\"M43 66q11 2 16-6\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#9bbcff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M29 49h11m20 0h10\" stroke-width=\"6\"/><path d=\"M41 61h18q-9 16-18 0Z\" transform=\"translate(0 0)\"/></g></g></svg>","<svg class=\"face\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#bdf9bd\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M32 46v4m33-4v4\" stroke-width=\"6\"/><path d=\"M45 64h10\" transform=\"translate(0 0)\"/></g></g></svg>"]
 function face(n){return avatars[n%8]}
-const logo="<svg viewBox=\"0 0 200 140\" aria-hidden=\"true\"><path d=\"M24 27l4 11 11 4-11 4-4 11-4-11-11-4 11-4zm148 45 5 15 15 5-15 5-5 15-5-15-15-5 15-5zM139 5l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z\" fill=\"white\"/><g transform=\"translate(35 5) rotate(9 65 65)\"><svg width=\"130\" height=\"130\"  viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g fill=\"#c298ff\" stroke=\"#160f27\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"4\"><path d=\"M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z\"/><path d=\"M22 31q6-8 18-8\" fill=\"none\" stroke=\"white\"/><g transform=\"translate(0 -4)\" fill=\"none\" stroke=\"#160f27\"><path d=\"M35 47v5m30-5v5\" stroke-width=\"6\"/><path d=\"M40 62Q50 74 60 62\" transform=\"translate(0 0)\"/></g></g></svg></g></svg>"
+const logo="<svg viewBox=\"0 0 220 165\" class=\"cover\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke=\"#261443\" stroke-width=\"4.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><ellipse cx=\"113\" cy=\"147\" rx=\"70\" ry=\"10\" fill=\"#261443\" opacity=\".24\" stroke=\"none\"/><g transform=\"rotate(12 146 68)\">\n<path d=\"M104 18H169Q193 18 193 41V76Q193 98 173 98L176 117L145 98H102Q84 98 84 79V38Q84 18 104 18\" fill=\"#ff6faa\"/>\n<path d=\"M98 24H169Q186 24 186 42V66\" fill=\"none\" stroke=\"#ffb7d1\" stroke-width=\"5\"/>\n<path d=\"M147 50Q154 32 167 43Q182 54 147 76Q115 57 127 44Q138 34 147 50\" fill=\"#fff5d5\"/></g>\n<g transform=\"rotate(-12 88 91)\"><path d=\"M28 87Q28 44 86 44Q148 44 148 91Q148 131 92 131L51 149L55 126Q28 116 28 87\" fill=\"#bf7b36\"/>\n<path d=\"M27 82Q27 39 85 39Q147 39 147 86Q147 126 91 126L50 144L54 121Q27 111 27 82\" fill=\"#ffdc64\"/>\n<path d=\"M39 74Q44 53 76 49\" fill=\"none\" stroke=\"#fff3b0\"/>\n<path d=\"M60 72V81M109 72V81\" stroke-width=\"9\"/>\n<path d=\"M65 93Q83 98 106 91Q98 116 82 112Q70 110 65 93Z\" fill=\"#311739\"/>\n<path d=\"M77 107Q86 99 95 106Q85 114 77 107\" fill=\"#ff789a\" stroke=\"none\"/>\n<path d=\"M46 89H55M115 89H124\" stroke=\"#f3945d\" stroke-width=\"6\"/></g><path transform=\"translate(39 55) scale(0.9)\" d=\"M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15\" fill=\"#fff\" stroke=\"none\"/><path transform=\"translate(183 24) scale(0.62)\" d=\"M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15\" fill=\"#fff\" stroke=\"none\"/><path transform=\"translate(202 128) scale(1)\" d=\"M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15\" fill=\"#fff\" stroke=\"none\"/><path transform=\"translate(20 107) scale(0.45)\" d=\"M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15\" fill=\"#fff\" stroke=\"none\"/><path transform=\"translate(159 149) scale(0.56)\" d=\"M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15\" fill=\"#fff\" stroke=\"none\"/></g></svg>"
 const deckVersion=version(window.QUESTIONS)
 const question=i=>'Who’s most likely to '+window.QUESTIONS[i].q.replace(/^most likely to\s+/i,'').trim().replace(/[.!?]+$/,'')+'?'
 function matrix(text){
@@ -330,7 +336,7 @@ function spectator(room){
  const players=rows.filter(([,p])=>!p.left||room.phase==='end'&&p.points).map(([k,p])=>({name:safeName(p.name),seat:p.seat,score:p.points,votes78:p.received||0,away:p.away,ghost:p.ghost,queued:p.queued,skipped:p.pass,host:k===room.host,locked:!!room.votes?.[k]})).sort((a,b)=>a.seat-b.seat)
  const row=room.history?.at(-1)
  const total=Object.keys(room.votes||{}).length
- return {adult:room.options.packs.some(k=>k==="Rude"||k==="CAH"),phase:room.phase,turn:room.turn,players,round:room.round,deadline:room.deadline||0,freeze:room.frozen||0,host:safeName(room.players[room.host]?.name),prompt:room.phase==='lobby'||room.prompt==null?'':question(room.prompt),total,until:room.until||0,rounds:room.options.rounds,seconds:room.options.seconds,packs:room.options.packs.length,winners:row?.winners||[],results:row?.results||[]}
+ return {adult:room.options.packs.some(k=>k==="Punchline After Dark"||k==="Rude"||k==="CAH"),phase:room.phase,turn:room.turn,players,round:room.round,deadline:room.deadline||0,freeze:room.frozen||0,host:safeName(room.players[room.host]?.name),prompt:room.phase==='lobby'||room.prompt==null?'':question(room.prompt),total,until:room.until||0,rounds:room.options.rounds,seconds:room.options.seconds,packs:room.options.packs.length,winners:row?.winners||[],results:row?.results||[]}
 }
 const tips=['Tap a name, then lock in your vote.','One winner gets two points. Tied winners get one each.','Absent friends can win votes without playing.','Tap the score on your phone to see the standings.']
 let arrivals=new Set(),tipStart=0
@@ -802,14 +808,66 @@ function present(){
   keepAwake=lock;lock.addEventListener('release',()=>{if(keepAwake===lock)keepAwake=null})
  }).catch(()=>{})
 }
+let waiting89=false,creating89=false
+const createButton89=$('create89')
+async function reserve89(signal){
+ for(let n=0;n<8;n++){
+  const code=Array.from(crypto.getRandomValues(new Uint8Array(4)),i=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[i%24]).join('')
+  const url=baseURL+code+'.json'
+  const res=await fetch(url,{signal,cache:'no-store',headers:{'X-Firebase-ETag':'true'}})
+  const tag=res.headers.get('etag')
+  if(!res.ok||!tag)throw Error()
+  const prev=await res.json(),created=Date.parse(res.headers.get('date'))||Date.now()
+  if(prev!==null&&!(prev?.tvLobby89===true&&created-prev.created>=3600000))continue
+  const put=await fetch(url,{signal,method:'PUT',headers:{'If-Match':tag,'Content-Type':'application/json'},body:JSON.stringify({tvLobby89:true,created})})
+  if(put.status===412)continue
+  if(!put.ok)throw Error()
+  return code
+ }
+ throw Error()
+}
+createButton89.onclick=async()=>{
+ if(creating89||key)return
+ if(!/^https?:$/.test(location.protocol))return problem('Open the hosted website to create live rooms.')
+ creating89=true
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000)
+ try{
+  problem('');activateSound();unlockReader()
+  createButton89.textContent='Creating…'
+  createButton89.disabled=$('tryDemo').disabled=$('attach89').disabled=true
+  const code=await reserve89(ctrl.signal)
+  watch(code)
+ }catch{problem('Could not create a room. Check your connection and try again.')}
+ finally{
+  clearTimeout(timer);creating89=false
+  createButton89.textContent='Create room'
+  createButton89.disabled=$('tryDemo').disabled=false
+  $('attach89').disabled=!!key
+ }
+}
+function waitForHost89(room){
+ if(Date.now()+offset-room.created>=3600000)return stopWatching('Unused room expired. Create another room.')
+ failure=0;statusTV('Waiting')
+ if(!waiting89){
+  waiting89=true;present()
+  $('time').hidden=true
+  $('stage').className=''
+  $('stage').innerHTML=`<div class="lobby wait89"><div><small>Room code</small><h2>${key}</h2><p>${cachedQR?'Scan to join':'Enter this code'} on your phone.</p></div>${cachedQR||logo}</div>`
+  $('hint').textContent='The first phone to join hosts. The TV can disconnect at any time.'
+  if($('phase78'))$('phase78').textContent='Waiting for players'
+ }
+ queue(1200)
+}
+
 function stopWatching(msg=''){
+ waiting89=false
  closeStream();retryAt=0;stopTest();winPlayed=''
  resetReader()
  silence()
  key='';demo=false;requestId++;controller?.abort();clearTimeout(job);screenData=null;latest='';cachedQR='';offset=0;failure=0
  $('show').hidden=true;$('landing').hidden=false;$('stage').innerHTML=''
- $('connectForm').querySelector('button').disabled=false
- $('connectForm').querySelector('button').textContent='Show this room →'
+ $('attach89').disabled=false
+ $('attach89').textContent='Show this room →'
  keepAwake?.release().catch(()=>{});keepAwake=null
  if(/^https?:$/.test(location.protocol))history.replaceState(null,'',location.pathname)
  problem(msg)
@@ -899,12 +957,14 @@ async function refresh(){
    const drift=d+500-(sent+received)/2
    if(Math.abs(drift-offset)>1200)offset=drift
   }
+  if(room?.tvLobby89===true)return waitForHost89(room)
+  waiting89=false
   if(!displayRoom(room))return
   listen()
   queue(screenData.freeze||screenData.phase==='end'?1600:screenData.phase==='lobby'?800:350)
  }catch(e){
   if(token!==requestId||streamReady)return
-  if(!screenData)return stopWatching('Could not reach the room. Check the connection and retry.')
+  if(!screenData&&!waiting89)return stopWatching('Could not reach the room. Check the connection and retry.')
   resetReader();silence();statusTV('Reconnecting',true);failure++;queue(Math.min(4500,350*2**failure))
  }finally{clearTimeout(timeout)}
 }
@@ -913,15 +973,15 @@ function watch(code){
  if(!/^[A-Z]{4}$/.test(code))return problem('Enter a four-letter room code.')
  stopWatching();key=code;demo=false;problem('')
  $('entry').value=key
- $('connectForm').querySelector('button').disabled=true
- $('connectForm').querySelector('button').textContent='Connecting…'
+ $('attach89').disabled=true
+ $('attach89').textContent='Connecting…'
  if(/^https?:$/.test(location.protocol)){
   history.replaceState(null,'',location.pathname+'#'+key)
   cachedQR=inviteQR(roomURL())
  }
  refresh()
 }
-$('connectForm').onsubmit=e=>{e.preventDefault();activateSound();watch($('entry').value.trim().toUpperCase());if(key)unlockReader()}
+$('connectForm').onsubmit=e=>{e.preventDefault();if(creating89)return;activateSound();watch($('entry').value.trim().toUpperCase());if(key)unlockReader()}
 $('tryDemo').onclick=()=>{stopWatching();activateSound();key='DEMO';demo=true;scene=0;unlockReader();present();statusTV('Preview');sample()}
 $('step').onclick=()=>{scene=(scene+1)%4;sample()}
 $('quit').onclick=()=>stopWatching()

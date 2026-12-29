@@ -1,4 +1,20 @@
-# Game Night v8.7 · Homepage
+# Game Night v8.9
+
+After active games finish, replace the homepage and all six pairs of phone and TV pages together. Refresh every device. The update archive assumes v8.8. Use the full site for earlier installations.
+
+Choose TV display and a game, then Create room. Scan the QR code or enter the code in that game on a phone. The first phone to join hosts. Any game can also start from a phone. The display can attach or disconnect at any time. Property Wars has View board in the phone menu during play.
+
+The five new TV creators reserve a code with a conditional write under the existing game path. Firebase rules must allow the temporary record with tvLobby89 and created. Unclaimed codes expire logically after one hour and can be reused. Property Wars keeps its existing lobby format. Test on your hosted site before a party.
+
+## Earlier releases
+
+# Game Night v8.8 · Most Likely To
+
+Punchline After Dark adds 120 original questions for adults. In Game settings & packs, choose Clear, then select Punchline After Dark under Opt-in only, confirm everyone playing and watching is 18+, and save. It can also be mixed with other packs. It is excluded from the default, New mix and classic filters.
+
+Finish existing Most Likely To rooms before updating. Back up any local question edits first. Replace most-likely.html, most-likely-tv.html, questions.html and questions.js together, then refresh phones and shared screens. The question editor stores drafts separately for each library version.
+
+## Game Night v8.7 · Homepage
 
 For an existing 8.6 installation, replace index.html only. Existing games and room data are unchanged. Room codes are scoped to each game. Join room passes the code to the selected game, where players finish joining. Use TV display to host Property Wars, or to display one of the other five games hosted on a phone.
 
@@ -186,7 +202,7 @@ Tap the score button for standings, a refresh, pause, timer extension, host tran
 
 ## Questions
 
-There are 1,417 questions, including 1,267 original questions and 150 additions. The default uses 135 new questions. New mix includes Christmas Day as well. In settings, Clear and select just the packs you want. All standard classics includes the July bank except Rude, Politics and Dark humour. Those three packs are opt-in. The original material has not been age-certified.
+There are 1,537 questions, including 1,267 original questions, 150 earlier additions and 120 in Punchline After Dark. The default uses 135 new questions. New mix includes Christmas Day as well. In settings, Clear and select just the packs you want. All standard classics includes the July bank except Rude, Politics and Dark humour. Those three packs and Punchline After Dark are opt-in. The original material has not been age-certified.
 
 Shuffling alternates between chosen packs while they have cards, avoids duplicates and deprioritises up to 100 recent questions on the host device. A smaller pool can run out of spare skips. If a game needs more questions than the selection offers, reduce rounds or add packs.
 
