@@ -1,4 +1,65 @@
-# Game Night v7.9
+# Game Night v8.7 · Homepage
+
+For an existing 8.6 installation, replace index.html only. Existing games and room data are unchanged. Room codes are scoped to each game. Join room passes the code to the selected game, where players finish joining. Use TV display to host Property Wars, or to display one of the other five games hosted on a phone.
+
+Quick Play considers player count, availability of a shared screen and whether to include Punchline. Check individual packs for adult content. Recently opened stores up to three game identifiers in this browser. Use Clear recent games to remove them. The standalone preview is for offline practice.
+
+# Game Night v8.6 · Property Wars
+
+## Updating from v8.5
+
+Finish any matches, replace property-wars.html and property-wars-tv.html together, refresh all devices and open a new room. Earlier clients and rooms are incompatible. No hub, card library or Firebase configuration changes are needed.
+
+## Choosing the game length
+
+On the host phone, open Match settings in the lobby. Practice uses the same Game length menu.
+
+- Fixed games run for 4, 6, 8, 10, 20, 25 or 30 rounds. Eight is the default. Nobody goes bankrupt, and the highest total wealth wins.
+- Last Player Standing has no round limit. If you owe more than your available cash for rent, an event or upkeep, you pay what you can and go bankrupt. Paying an exact bill or choosing to spend your last pound is safe. Unused perks expire and properties go back on sale without their houses. You can watch the rest of the match and retain host controls.
+- Rising upkeep is optional and starts enabled in Last Player Standing. Each remaining player owes £15 at the end of round 11, £30 after round 12 and £15 more each round thereafter. If the same bill eliminates everyone left, the highest cash balance before that bill wins. Equal leaders share the win. With upkeep off, games may run indefinitely.
+- In Last Player Standing, the live board ranks players by cash. Eliminated players keep their finishing places. The final survivor wins. If the host ends early, the wealthiest remaining player wins. Play again resets all seats and retains the settings.
+
+## Reconnecting
+
+- Refresh the same tab to recover the phone seat or TV board automatically when browser storage is available. After closing a tab, use the same room code in the original browser and profile. A new browser cannot take over an existing seat.
+- A missing TV does not stop a running match. Reopen the display with the original code. You may need to tap Enable sound again. A visible display requests a screen wake lock where supported.
+- Phones appear away after 35 seconds without a heartbeat. Once away, a seat rolls automatically and passes on purchases. The ordinary turn timer still applies before the away threshold. Reconnect to take back the next available decision.
+- After 45 seconds of host inactivity a connected phone takes over. If all phones are away while the TV is running, the match pauses when detected. Reconnect and use Resume. A room without any connected devices has no background referee.
+
+## Host controls
+
+During play, open the phone menu and choose Manage players. Pass on a pending offer, skip a roll, transfer hosting to a connected phone, or replace an away player with a computer. A replaced player cannot rejoin that match. The computer keeps the portfolio and buys affordable properties. Play again retains computers. Back to lobby removes them. Pause before discussing a replacement if needed.
+
+## Before a party
+
+Test with a hosted display and two separate phone profiles. Try refreshing mid-turn, locking one phone, rejoining, handing over host controls and reopening the display. Confirm sound and wake behaviour on the device used for mirroring. The offline preview only runs practice and cannot validate the live connection.
+
+
+## Game rules
+
+Default length is eight rounds with 15 seconds per live decision. Use Play, Properties, Standings and Activity on your phone. Properties includes the board route. Activity shows the last 32 actions. Finish old games before upgrading and start a new room afterwards. Version 8.6 rooms use new rules and cannot be joined by earlier versions.
+
+The six event stops share 54 cards, shuffled without replacement. Active perks appear in Play and Properties. Discounts apply to the next purchase, rent holidays to the next rent payment, and double rent to the next unprotected collection. One charge per eligible action. Bonuses expire at the end. Free renovations choose the highest upgraded rent, with £150 cash if no property qualifies.
+
+Final scores count cash, property and house values, then district bonuses. Equal leaders share the win. The TV cycles through qualifying awards after the podium. Reduced motion keeps the final standings still. Phones show all six awards, including shared awards. Biggest Spender counts actual property and house costs. Lucky Devil counts positive card payouts.
+
+The TV shows a landscape for each stop, a district skyline, owner tokens and house markers. Roll dice on your phone, follow the highlighted token and choose Buy or Pass after the roll. The decision clock starts after movement. Reduced motion follows device preferences. Vibration depends on browser support.
+
+30 stops, with eight properties and two events per district. The badge by the rent shows the owner. A house icon marks an upgrade.
+
+From v8.0, finish current games, replace both Property Wars HTML pages together and refresh all devices. Create a fresh room.
+
+For an existing V7.9 installation, replace index.html and add property-wars.html and property-wars-tv.html alongside it. Keep both pages on the same HTTPS site. The previous five games and their data files are unchanged.
+
+On the TV source device choose TV then Property Wars. Open a new room, enable sound and mirror the display to Apple TV if desired. Players open the QR link on their phones or enter the code under Play. The first phone hosts. Choose a fixed length or Last Player Standing, then start with two to eight players. Each player needs a separate device or browser profile. Rejoin with the same browser and code. The TV can reopen an existing code. To stop a TV session, close its page. A stalled display does not block an active match.
+
+The new Firebase REST room path is rooms/gn-wars-ABCD, using the existing database. No database rules are changed. Verify the intended read and conditional write permissions on this path before use. This client-managed release is for trusted groups, with public game information and no server referee. Room codes are for joining, not access control. Closing the site does not delete remote rooms. Offline practice and the preview never need Firebase.
+
+Each player starts with £1,500. Base rent is half price plus £100 for a house. Owning 2, 3 or 4+ sites in a district boosts that whole rent by 15%, 30% or 50% respectively, rounded to the nearest pound and capped at available cash. Build one house per site for £150 before rolling, at most once per turn. First departure is free of any lap bonus. Subsequent laps add £250. Final wealth includes all purchases, house costs and £200 for owning sites in all three areas. Equal totals tie. The clock skips an unanswered roll and passes on an unanswered purchase. Host inactivity allows takeover after 45 seconds.
+
+Location names are used for fictional play. Prices and events are invented. Artwork is illustrative.
+
+## Earlier releases
 
 ## Final QA and mobile improvements
 
@@ -16,6 +77,8 @@ Open the TV page for the matching game on a second browser, enter the room code 
 
 Use Play again for the same settings or Back to lobby to change packs or invite friends. Both actions are on the host phone. Keep the TV connected for the next match. For an active V7.7 group, finish first and reload the pages together so the host sees the new lobby option. Practice and TV demos run separately.
 
+Default length is eight rounds with 15 seconds per live decision. Use Play, Properties, Standings and Activity on your phone. Properties includes the board route. Activity shows the last 32 actions. Finish old games before upgrading and start a new room afterwards. Version 8.5 rooms use new rules and cannot be joined by earlier versions.
+
 The TV shows a final-round cue only for a known round limit. Podiums use shared places on ties. Highlights reflect votes received, winning or correct streaks, prediction awards or lives left, depending on the game. The Hot Seat retains its additional Awards control.
 
 
@@ -28,7 +91,9 @@ Finish active Last One Standing rooms before replacing both pages. Reload all ph
 
 Update both phone and TV pages and packs/high.json together. Finish any active Higher or Lower game first and refresh both devices. The scoring rules changed for Supercars, so old versions cannot join new Higher or Lower rooms.
 
-Select the side matching the heading. In Supercars, choose the shorter published time. In year categories, choose the later year. All other categories use the higher number. A correct answer is still one point. Misses and wrong picks break a streak. Personal bests are saved on each browser by name, separately for practice and live play. Equal names on one browser share that record. The TV shows round streaks and each player's best streak from this game only.
+Select the side matching the heading. In Supercars, choose the shorter published time. In year categories, choose the later year. All other categories use the higher number. A correct answer is still one point. Misses and wrong picks break a streak. Personal bests are saved on each browser by name, separately for practice and live play. Equal names on one browser share that record. Default length is eight rounds with 15 seconds per live decision. Use Play, Properties, Standings and Activity on your phone. Properties includes the board route. Activity shows the last 32 actions. Finish old games before upgrading and start a new room afterwards. Version 8.5 rooms use new rules and cannot be joined by earlier versions.
+
+The TV shows round streaks and each player's best streak from this game only.
 
 The game uses fixed published figures. Acceleration testing conditions can differ. The Corvette ZR1X uses the [Chevrolet prepared-surface result](https://news.chevrolet.com/newsroom.detail.html/Pages/news/us/en/2026/jan/0113-zr1x.html). The illustration on each card is decorative. Flag glyphs depend on device support. Count-ups respect reduced-motion preferences.
 

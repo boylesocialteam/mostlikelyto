@@ -1,42 +1,296 @@
-<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100e21"><title>Game Night · Party games</title>
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100f21"><title>Game Night · Party games</title>
 <script>if(new URLSearchParams(location.search).has('room'))location.replace('most-likely.html'+location.search)</script>
-<style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -40%,#373060,transparent 66%),#100e21;color:#fff9e8;font:16px/1.4 ui-rounded,"Avenir Next",system-ui,sans-serif;min-height:100svh}
-main{max-width:1130px;margin:auto;padding:clamp(22px,5vw,68px) 24px 35px}
-header{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
-h1{display:flex;align-items:center;font:850 clamp(38px,6.3vw,74px)/1 "Helvetica Neue",system-ui,sans-serif;letter-spacing:-.069em;margin:0;white-space:nowrap}
-h1 svg{width:1.15em;margin-right:.13em;transform:none}h1 span{color:#ffe881;margin-left:.07em}
-nav{padding:5px;background:#0d0b1d;border-radius:50px;border:1px solid #ffffff29;display:flex}
-button{font:inherit;font-size:15px;font-weight:800;background:none;border:0;color:#dad5f3;padding:12px 21px;cursor:pointer;border-radius:50px;display:flex;align-items:center;justify-content:center;gap:8px}button[aria-pressed=true]{background:#ffe881;color:#171127}
-nav svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9}
-.intro{display:flex;align-items:center;gap:12px;margin:40px 0 18px;color:#dcd6f8;font-weight:650}.intro:after{content:"";height:1px;flex:1;background:#ffffff24}
-section{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
-a{position:relative;isolation:isolate;overflow:hidden;grid-column:span 2;background:linear-gradient(130deg,var(--bg),var(--end));border-radius:26px;border:1px solid #ffffff35;box-shadow:inset 0 1px #fff2,0 7px 0 #070513;color:white;text-decoration:none;padding:24px;display:flex;flex-direction:column;min-height:254px;transition:transform .16s}
-a:nth-child(-n+2){grid-column:span 3;min-height:223px}
-a:before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(circle at 82% 25%,#ffffff26,transparent 47%)}
-a:nth-child(2){--accent:white}a:nth-child(2):before{background:radial-gradient(#ffffff15 1px,transparent 1.7px) 0 0/10px 10px}
-a:nth-child(3) h2{font-style:italic}a:nth-child(4) h2{font-family:monospace;letter-spacing:-.08em;text-transform:uppercase}a:nth-child(5) h2{font-family:Georgia;font-style:italic}
-a>svg{position:absolute;right:-5%;width:52%;top:7%;z-index:-1;filter:drop-shadow(0 7px 0 #0002)}
-a:nth-child(-n+2)>svg{width:46%;top:12%;right:0}
-small{font-size:10px;letter-spacing:.14em;font-weight:850;text-transform:uppercase;color:var(--accent)}
-h2{margin:24px 0 10px;font-size:clamp(29px,3.5vw,43px);letter-spacing:-.066em;line-height:.99;font-weight:1000;width:62%;text-wrap:balance}
-a:nth-child(-n+2) h2{width:60%;margin-top:17px}
-p{margin:0 0 16px;font-size:15px;font-weight:550;max-width:88%;text-wrap:balance}a:nth-child(-n+2) p{max-width:60%}
-b{margin-top:auto;font-size:14px;color:var(--accent);display:flex;gap:8px;align-items:center}b:after{content:"→";font-size:21px}
-footer{font-size:13px;color:#bfb8da;margin:30px 0;text-align:center}
-@media(hover:hover){a:hover{transform:translateY(-4px)}}a:active{transform:translateY(3px)}:focus-visible{outline:3px solid white;outline-offset:3px}
-@media(max-width:920px){section{grid-template-columns:1fr 1fr}section a:nth-child(n){grid-column:span 1;min-height:218px;padding:20px}a:last-child{grid-column:1/-1!important}a:last-child>svg{width:240px;right:1%}a:nth-child(n)>svg{max-width:210px}h2{font-size:32px}}
-@media(max-width:675px){main{padding:26px 16px}header{justify-content:center;gap:22px}h1{font-size:clamp(35px,11vw,55px)}nav{width:100%}button{flex:1;padding:11px 4px}.intro{margin:22px 2px 12px;font-size:14px}section{display:flex;flex-direction:column;gap:15px}section a:nth-child(n){padding:18px 20px;min-height:160px;border-radius:22px}section a:nth-child(n)>svg{top:50%;transform:translateY(-50%);width:45%;right:-2%}section a:nth-child(n) h2{margin:10px 0 6px;font-size:clamp(26px,7vw,34px);width:64%}section a:nth-child(n) p{max-width:60%;font-size:14px;margin-bottom:6px}small{font-size:9px}}
-@media(prefers-reduced-motion:reduce){a{transition:none}}
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffe376;--base:#100f21;--text:#fcf9ff;--muted:#c1bed7;--line:#ffffff24}
+body{margin:0;color:var(--text);font:16px/1.4 "Avenir Next",ui-rounded,system-ui,sans-serif;background:radial-gradient(ellipse at 63% -20%,#332957,transparent 55%),var(--base);min-height:100svh}
+main{width:min(1180px,93%);margin:auto;padding:max(26px,env(safe-area-inset-top)) 0 max(25px,env(safe-area-inset-bottom))}
+h1,h2,h3,p{margin:0}
+header,.tools,.titleline,.switch,.stats,.actions,.recent,.howtop,.foot,button,.launch,.modes{display:flex;align-items:center}
+header,.titleline,.actions,.howtop,.foot{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:22px;gap:16px}
+h1{display:flex;align-items:center;font:950 clamp(32px,3.6vw,48px)/1 "Helvetica Neue",system-ui,sans-serif;letter-spacing:-.07em}
+h1 svg{width:1.1em;margin-right:.13em}
+h1 span{color:var(--gold);margin-left:.07em}
+.tools{gap:14px}.switch{gap:4px;padding:4px;border:1px solid var(--line);border-radius:18px;background:#100e20}
+button,a,input,select{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,.launch{cursor:pointer;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;font-size:14px;font-weight:800;min-height:44px;border:1px solid transparent;border-radius:13px;padding:0 16px;background:transparent;transition:background .15s,transform .15s}
+button:active,.launch:active{transform:scale(.96)}
+:focus-visible{outline:3px solid #ffe376;outline-offset:3px}
+.switch button{color:var(--muted);min-height:40px}
+.switch [aria-pressed=true]{background:#3e375e;color:white;box-shadow:inset 0 1px #ffffff25}
+svg.ico{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gold{background:var(--gold);color:#1e1832;box-shadow:0 3px #c69a49}
+.soft{background:#ffffff0a;border-color:var(--line)}
+.titleline{gap:12px;margin:26px 0 19px}
+#heading{font-size:clamp(24px,3vw,36px);line-height:1.16;font-weight:900;letter-spacing:-.045em}
+#hint,.foot{color:var(--muted);font-size:14px}
+#hint{margin-top:6px}#quick svg{color:var(--gold)}
+.recent{gap:9px;flex-wrap:wrap;margin:0 0 18px}
+.recent span{font-size:13px;color:var(--muted);font-weight:700}
+.recent button{font-size:13px;border:1px solid var(--line);min-height:38px;padding:0 12px;background:#ffffff08;border-radius:26px}
+.recent button:before{content:"";width:9px;height:9px;background:var(--accent);border-radius:50%}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:21px}
+article{position:relative;border-radius:24px;background:linear-gradient(125deg,var(--deep),#19182c 90%);box-shadow:inset 0 0 0 1px var(--line),0 6px 0 #090814;transition:transform .18s ease;min-width:0}
+article>a{display:block;text-decoration:none;border-radius:24px}
+.art{border-radius:24px 24px 0 0;overflow:hidden;position:relative;isolation:isolate;width:100%;aspect-ratio:2.25;background:radial-gradient(ellipse at 76% 53%,var(--bright),transparent 60%),linear-gradient(121deg,var(--tone),var(--shade));container-type:inline-size}
+.art:before,.art:after{content:"";position:absolute;inset:0;z-index:-1}
+.art:before{background:repeating-conic-gradient(from 28deg at 75% 55%,#ffffff14 0 9deg,transparent 10deg 24deg);mask-image:linear-gradient(95deg,transparent,#000);-webkit-mask-image:linear-gradient(95deg,transparent,#000)}
+.art:after{background:radial-gradient(#fff5 1px,transparent 1.25px) 0 0/7px 7px;mask-image:linear-gradient(45deg,#000,transparent 40%,transparent 65%,#000);-webkit-mask-image:linear-gradient(45deg,#000,transparent 40%,transparent 65%,#000);border-radius:inherit;box-shadow:inset 0 1px #fff5}
+.cover{position:absolute;width:53%;height:auto;right:0;top:50%;transform:translateY(-50%);transition:transform .22s ease}
+h3{position:absolute;left:5.5%;top:50%;transform:translateY(-50%) rotate(-4deg);font:1000 italic 7.9cqw/.98 "Arial Black","Helvetica Neue",system-ui,sans-serif;letter-spacing:-.052em;text-transform:uppercase;text-shadow:0 .08em 0 var(--shadow),.045em .1em 0 var(--shadow);color:white}
+h3 span{display:block;color:var(--accent);font-size:1.13em}
+article:nth-child(2) h3{font-style:normal;letter-spacing:-.065em;font-size:9cqw;line-height:.86}
+article:nth-child(3) h3{font-size:9cqw}
+article:nth-child(5) h3,article:nth-child(6) h3{font-size:7.2cqw}
+article:nth-child(5) h3 span{font-size:1em}
+.details{padding:16px 18px 18px}
+.stats{gap:13px;color:#e7e4fa;font-size:13px;font-weight:670;white-space:nowrap;line-height:1.2}
+.stats span,.tag{display:inline-flex;align-items:center;gap:5px}
+.stats svg.ico{width:16px;height:16px;color:var(--accent)}
+.tag{font-weight:800;color:var(--accent);font-size:12px;margin-left:auto}
+.details p{font-size:14px;color:#d3cfe5;margin:10px 0 15px;min-height:2.8em}
+.actions{height:38px}
+.actions b{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--accent)}
+.info{position:absolute;bottom:15px;right:12px;padding:0 9px;gap:5px;color:#dedbf1;font-size:13px}
+.info svg.ico{width:17px}
+.foot{margin-top:26px;gap:12px}.foot button{color:var(--muted);font-size:13px;padding:0 4px}
+dialog{margin:auto;background:#211e37;color:white;border-radius:24px;border:1px solid #ffffff30;padding:24px;width:min(440px,94vw);max-height:92svh;overflow:auto;box-shadow:0 20px 100px #060413cc}
+dialog::backdrop{background:#070616d9}
+.howtop{gap:8px;margin-bottom:12px}dialog h2{font-size:25px;line-height:1.12;letter-spacing:-.03em}
+#close{width:44px;padding:0;background:#ffffff10;flex:none}
+dialog p,dialog li{font-size:15px;color:#e0ddee;margin:10px 0}ol{padding-left:24px}li::marker{color:var(--gold);font-weight:bold}
+dialog label{display:block;font-weight:700;font-size:14px;margin:16px 0 7px}
+dialog .check{display:flex;align-items:center;gap:10px;min-height:38px;margin:8px 0}
+input,select{display:block;padding:12px;border:1px solid #ffffff38;background:#121027;border-radius:12px;width:100%;min-height:48px;color:#fff}
+input[type=checkbox]{width:21px;min-height:21px;accent-color:var(--gold)}
+#room{font-size:24px;letter-spacing:.3em;text-align:center;text-transform:uppercase;font-weight:800}
+dialog .gold,dialog .soft{width:100%;margin-top:16px;min-height:49px}
+dialog .art{border-radius:15px}.meta{color:var(--accent);font-size:14px;font-weight:750;margin:12px 0}
+[hidden]{display:none!important}
+@media(hover:hover){article:hover{transform:translateY(-4px)}article:hover .cover{transform:translateY(-51%) rotate(3deg) scale(1.045)}.info:hover,.soft:hover,.recent button:hover{background:#ffffff18}.gold:hover{background:#fff09e}}
+article:has(>a:active){transform:translateY(3px) scale(.985)}
+@media(max-width:990px){section{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}main{max-width:820px}}
+@media(max-width:735px){header{flex-wrap:wrap;gap:18px;padding-bottom:16px}.tools{display:contents}.switch{order:3;flex:1 0 100%}.switch button{flex:1}#join{padding:0 12px}.titleline{margin:20px 0 15px;flex-wrap:wrap}.titleline>div{display:contents}#hint{order:3;flex-basis:100%;margin:0;font-size:13px}.foot{flex-wrap:wrap;font-size:12px}.details{padding:12px}.info{right:4px;bottom:9px}.details p{font-size:13px;min-height:4.2em;margin:9px 0}.stats{gap:9px;flex-wrap:wrap}.tag{margin:0}.recent{flex-wrap:nowrap;overflow:auto;padding:4px 0}.recent span{white-space:nowrap}.recent button{min-height:44px}}
+@media(max-width:585px){
+main{padding-top:max(17px,env(safe-area-inset-top));width:93%}
+h1{font-size:clamp(25px,7.6vw,35px)}
+#join{font-size:13px}
+section{gap:16px 11px}
+article,article>a{border-radius:17px}
+.art{aspect-ratio:1.08;border-radius:17px 17px 0 0}
+.cover{width:78%;right:11%;top:32%}
+h3,article:nth-child(n) h3{left:0;top:77%;transform:translateY(-50%) rotate(-3deg);width:100%;font-size:13cqw;text-align:center;line-height:.94}
+article:nth-child(2) h3,article:nth-child(6) h3{font-size:12.2cqw}
+article:nth-child(5) h3{font-size:12.4cqw}
+.details{padding:10px 10px 5px}.details p{display:none}
+.stats{font-size:11.5px;row-gap:6px;column-gap:8px}.stats svg.ico{width:13px;height:13px}.stats span{gap:3px}.stats .tag{flex-basis:100%;font-size:12px}
+.actions{height:44px}.actions b{font-size:13px;gap:3px}.actions svg.ico{width:16px}
+.info{bottom:5px;right:4px;width:42px;padding:0}.info .ico{width:19px}.info span{display:none}
+#quick{padding:0 10px;font-size:13px}#heading{font-size:23px}
+dialog .art{aspect-ratio:2.25}dialog .cover{width:53%;right:0;top:50%}dialog h3{left:5.5%;top:50%;width:auto;font-size:7.8cqw;text-align:left}
+}
+@media(max-width:365px){#join svg{display:none}.stats{font-size:10px;column-gap:5px}#heading{font-size:20px}#quick{font-size:12px}#quick svg{width:16px}.details{padding-inline:7px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+
+dialog h3.plain87{position:static;font:800 17px system-ui;text-transform:none;letter-spacing:0;text-shadow:none;transform:none;width:auto;text-align:left;color:var(--gold)}
+@media(min-width:991px) and (max-width:1120px){.details{padding-inline:13px}.stats{gap:8px;font-size:12px}.tag{font-size:11px}}
+@media(max-width:585px){dialog .art h3{font-size:7.25cqw}.info{width:44px}}
+article:nth-child(2){background:linear-gradient(125deg,#232323,#121212)}
+.art h3{pointer-events:none;white-space:nowrap}
+article:nth-child(1) h3 span,article:nth-child(4) h3 span{font-size:1em}
+@media(min-width:586px){article:nth-child(5) h3,article:nth-child(6) h3{font-size:6.95cqw}}
+@media(max-width:585px){.art h3{font-size:12cqw}.art:before{background:repeating-conic-gradient(from 28deg at 50% 32%,#ffffff12 0 9deg,transparent 10deg 24deg);mask-image:none;-webkit-mask-image:none}.recent{scrollbar-width:none}dialog .art h3{font-size:7.1cqw}article:nth-child(5) h3,article:nth-child(6) h3{font-size:12cqw}.titleline{row-gap:8px}}
+@media(max-width:350px){.titleline{column-gap:5px}#heading{font-size:19px}#quick,#tvHelp{font-size:12px;padding-inline:8px}.stats{column-gap:4px}#tvHelp svg{display:none}}
+@media(min-width:991px) and (min-aspect-ratio:16/10) and (max-height:830px){main{max-width:1090px;padding-top:16px}header{padding-bottom:14px}.titleline{margin:16px 0}.details{padding-block:12px}.details p{min-height:0;font-size:13px;margin:9px 0}.info{bottom:9px}.art{aspect-ratio:2.5}.cover{width:50%}.foot{margin-top:15px}}
 </style>
 <main><header><h1 aria-label="Game Night"><svg viewBox="0 0 80 80" aria-hidden="true"><path fill="#ffe881" d="M69 45A33 33 0 1 1 36 7Q19 33 45 47Q57 53 69 45Z"/><path fill="#fff9e8" d="M56 1Q57 20 77 22Q58 24 56 43Q53 24 34 22Q53 20 56 1"/><circle cx="22" cy="39" r="4" fill="#141122"/><circle cx="34" cy="51" r="4" fill="#141122"/><circle cx="46" cy="62" r="4" fill="#141122"/></svg>Game<span>Night</span></h1>
-<nav aria-label="Device"><button aria-pressed="true" onclick="choose(false)"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>Play</button><button aria-pressed="false" onclick="choose(true)"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg>TV display</button></nav></header>
-<div class="intro" aria-live="polite">Pick a game to host or join</div><section><a style="--bg:#6944ce;--end:#23143f;--accent:#e1baff" data-play="most-likely.html" data-tv="most-likely-tv.html" href="most-likely.html"><svg viewBox="0 0 200 140" aria-hidden="true"><path d="M24 27l4 11 11 4-11 4-4 11-4-11-11-4 11-4zm148 45 5 15 15 5-15 5-5 15-5-15-15-5 15-5zM139 5l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="white"/><g transform="translate(35 5) rotate(9 65 65)"><svg width="130" height="130"  viewBox="0 0 100 100" aria-hidden="true"><g fill="#c298ff" stroke="#160f27" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"><path d="M7 41Q7 11 48 11T93 45Q94 79 54 81L26 95L29 78Q5 72 7 41Z"/><path d="M22 31q6-8 18-8" fill="none" stroke="white"/><g transform="translate(0 -4)" fill="none" stroke="#160f27"><path d="M35 47v5m30-5v5" stroke-width="6"/><path d="M40 62Q50 74 60 62" transform="translate(0 0)"/></g></g></svg></g></svg><small>2–8 players</small><h2>Most Likely To?</h2><p>Pick a mate. See who agrees.</p><b>Play now</b></a><a style="--bg:#222222;--end:#111111;--accent:#ffffff" data-play="punchline.html" data-tv="tv.html" href="punchline.html"><svg viewBox="0 0 200 140" aria-hidden="true"><path d="M24 27l4 11 11 4-11 4-4 11-4-11-11-4 11-4zm148 45 5 15 15 5-15 5-5 15-5-15-15-5 15-5zM139 5l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="white"/><g transform="translate(35 5) rotate(9 65 65)"><svg width="130" height="130" aria-hidden="true" viewBox="0 0 100 100"><g transform="rotate(-17 40 50)" stroke="white" stroke-width="2"><rect x="10" y="13" width="55" height="72" rx="6"/><path d="M18 25h36M18 32h23" stroke-width="4"/></g><g transform="rotate(13 62 55)"><rect x="37" y="15" width="55" height="75" rx="6" fill="white" stroke="#111" stroke-width="3"/><path d="M50 47q2-11 9-5m11 0q6-6 9 5M50 54q16 25 29 0Z" stroke="black" stroke-width="4" stroke-linecap="round"/></g></svg></g></svg><small>3–8 players · 18+</small><h2>Punchline</h2><p>Play your funniest card.</p><b>Play now</b></a><a style="--bg:#c3333c;--end:#360e20;--accent:#ffad72" data-play="the-hot-seat.html" data-tv="the-hot-seat-tv.html" href="the-hot-seat.html"><svg viewBox="0 0 200 140" aria-hidden="true"><path d="M24 27l4 11 11 4-11 4-4 11-4-11-11-4 11-4zm148 45 5 15 15 5-15 5-5 15-5-15-15-5 15-5zM139 5l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="white"/><g transform="translate(35 5) rotate(9 65 65)"><svg width="130" height="130"  viewBox="0 0 100 100" aria-hidden="true"><g fill="#ff784f" stroke="#160f27" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"><path d="M48 94Q5 90 11 51L23 60Q18 36 38 25L36 4Q63 13 67 39L78 23Q112 88 48 94Z"/><path d="M26 70Q26 54 49 35Q51 48 65 51Q91 84 51 88Q32 89 26 70" stroke="none" fill="#ffe18a"/><g transform="translate(0 9)" fill="none" stroke="#160f27"><path d="M35 47v5m30-5v5" stroke-width="6"/><path d="M40 62Q50 74 60 62" transform="translate(0 0)"/></g></g></svg></g></svg><small>2–8 players</small><h2>The Hot Seat</h2><p>How well do you know your mates?</p><b>Play now</b></a><a style="--bg:#143cac;--end:#071334;--accent:#54f2ff" data-play="higher-or-lower.html" data-tv="higher-or-lower-tv.html" href="higher-or-lower.html"><svg viewBox="0 0 200 140" aria-hidden="true"><path d="M24 27l4 11 11 4-11 4-4 11-4-11-11-4 11-4zm148 45 5 15 15 5-15 5-5 15-5-15-15-5 15-5zM139 5l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="white"/><g transform="translate(35 5) rotate(9 65 65)"><svg width="130" height="130"  viewBox="0 0 100 100" aria-hidden="true"><g fill="#59f6ff" stroke="#160f27" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"><path d="M49 35V14" stroke-width="6"/><circle cx="49" cy="12" r="8"/><rect x="3" y="45" width="94" height="24" rx="7"/><rect x="11" y="26" width="78" height="60" rx="14"/><rect x="19" y="35" width="62" height="40" rx="9" fill="#141735"/><g transform="translate(0 -1)" fill="none" stroke="#59f6ff"><path d="M35 47v5m30-5v5" stroke-width="6"/><path d="M40 62Q50 74 60 62" transform="translate(0 0)"/></g></g></svg></g></svg><small>2–8 players</small><h2>Higher or Lower</h2><p>Trust your gut. Build a streak.</p><b>Play now</b></a><a style="--bg:#097655;--end:#042d27;--accent:#b6ef67" data-play="last-one-standing.html" data-tv="last-one-standing-tv.html" href="last-one-standing.html"><svg viewBox="0 0 200 140" aria-hidden="true"><path d="M24 27l4 11 11 4-11 4-4 11-4-11-11-4 11-4zm148 45 5 15 15 5-15 5-5 15-5-15-15-5 15-5zM139 5l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="white"/><g transform="translate(35 5) rotate(9 65 65)"><svg width="130" height="130"  viewBox="0 0 100 100" aria-hidden="true"><g fill="#ffbb53" stroke="#160f27" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"><circle cx="20" cy="27" r="16"/><circle cx="80" cy="27" r="16"/><path d="M9 58Q11 15 50 15T91 58Q95 92 50 92T9 58Z"/><path d="M41 16l9 19 9-19M11 50l13 6-13 3m78-9-13 6 13 3" fill="#211325"/><ellipse cx="50" cy="71" rx="23" ry="16" fill="#fff1c6" stroke="none"/><path d="M45 62h10l-5 5Z" fill="#231127"/><g transform="translate(0 2)" fill="none" stroke="#160f27"><path d="M35 47v5m30-5v5" stroke-width="6"/><path d="M40 62Q50 74 60 62" transform="translate(0 5)"/></g></g></svg></g></svg><small>2–8 players</small><h2>Last One Standing</h2><p>Think fast. Protect your lives.</p><b>Play now</b></a></section>
-<footer>One phone each &nbsp; · &nbsp; No accounts &nbsp; · &nbsp; TV optional</footer></main>
+<div class="tools"><nav class="switch" aria-label="Device"><button id="play" aria-pressed="true" onclick="choose(false)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2H17V22H7ZM11 18H13"/></svg>Play</button><button id="tv" aria-pressed="false" onclick="choose(true)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4H22V18H2ZM8 22H16M12 18V22"/></svg>TV display</button></nav><button id="join" class="gold"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H21V20H13M3 12H16M11 7L16 12L11 17"/></svg>Join room</button></div></header>
+<div class="titleline"><div><h2 id="heading">Pick a game</h2><p id="hint" aria-live="polite">One phone each. No accounts. Only Property Wars needs a TV.</p></div>
+<button id="quick" class="soft"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6H6Q9 6 12 12T18 18H21M17 14L21 18L17 22M3 18H6L9 15M14 8L17 6H21M17 2L21 6L17 10"/></svg>Quick Play</button><button id="tvHelp" class="soft" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 11V17M12 7V7.1"/></svg>TV setup</button></div>
+<div class="recent" id="recent" hidden></div>
+<section aria-label="Games"><article style="--tone:#7144d9;--shade:#482198;--bright:#bf7bff;--accent:#ffdf75;--deep:#31224e;--shadow:#321570"><a data-play="most-likely.html" data-tv="most-likely-tv.html" href="most-likely.html">
+ <div class="art"><svg viewBox="0 0 220 165" class="cover" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g stroke="#261443" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="113" cy="147" rx="70" ry="10" fill="#261443" opacity=".24" stroke="none"/><g transform="rotate(12 146 68)">
+<path d="M104 18H169Q193 18 193 41V76Q193 98 173 98L176 117L145 98H102Q84 98 84 79V38Q84 18 104 18" fill="#ff6faa"/>
+<path d="M98 24H169Q186 24 186 42V66" fill="none" stroke="#ffb7d1" stroke-width="5"/>
+<path d="M147 50Q154 32 167 43Q182 54 147 76Q115 57 127 44Q138 34 147 50" fill="#fff5d5"/></g>
+<g transform="rotate(-12 88 91)"><path d="M28 87Q28 44 86 44Q148 44 148 91Q148 131 92 131L51 149L55 126Q28 116 28 87" fill="#bf7b36"/>
+<path d="M27 82Q27 39 85 39Q147 39 147 86Q147 126 91 126L50 144L54 121Q27 111 27 82" fill="#ffdc64"/>
+<path d="M39 74Q44 53 76 49" fill="none" stroke="#fff3b0"/>
+<path d="M60 72V81M109 72V81" stroke-width="9"/>
+<path d="M65 93Q83 98 106 91Q98 116 82 112Q70 110 65 93Z" fill="#311739"/>
+<path d="M77 107Q86 99 95 106Q85 114 77 107" fill="#ff789a" stroke="none"/>
+<path d="M46 89H55M115 89H124" stroke="#f3945d" stroke-width="6"/></g><path transform="translate(39 55) scale(0.9)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(183 24) scale(0.62)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(202 128) scale(1)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(20 107) scale(0.45)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(159 149) scale(0.56)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/></g></svg><h3 aria-label="Most Likely To?">Most<span>Likely To?</span></h3></div>
+ <div class="details"><div class="stats"><span aria-label="2 to 8 players"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8A4 4 0 1 1 5 8A4 4 0 1 1 13 8M2 20V18Q2 14 9 14T16 18V20M17 5Q23 8 17 11M19 15Q23 16 22 20"/></svg>2–8</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 6V12L16 14"/></svg>10–15 min</span><span class="tag">Voting</span></div>
+ <p>Vote for the mate who fits the prompt.</p><div class="actions"><b><span>Play now</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5L21 12L14 19"/></svg></b></div></div></a>
+ <button class="info" data-how="0" aria-label="How to play Most Likely To?"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 11V17M12 7V7.1"/></svg><span>How to play</span></button></article><article style="--tone:#343538;--shade:#060607;--bright:#606064;--accent:#ffffff;--deep:#212125;--shadow:#000000"><a data-play="punchline.html" data-tv="tv.html" href="punchline.html">
+ <div class="art"><svg viewBox="0 0 220 165" class="cover" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g stroke="#080808" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="113" cy="147" rx="70" ry="10" fill="#080808" opacity=".24" stroke="none"/><g transform="rotate(-19 90 80)"><rect x="45" y="20" width="84" height="115" rx="11" fill="#171717" stroke="#f8f8f8" stroke-width="3"/><path d="M58 39H104M58 49H95M58 59H80" stroke="white" stroke-width="6"/><circle cx="64" cy="114" r="7" fill="white"/></g>
+<g transform="rotate(14 135 82)"><rect x="93" y="23" width="86" height="119" rx="11" fill="#aaa"/><rect x="91" y="17" width="86" height="117" rx="11" fill="white"/>
+<path d="M105 33H133M105 42H123" stroke-width="5"/>
+<path d="M108 70L124 77L108 83M160 70L144 77L160 83" fill="none" stroke-width="6"/>
+<path d="M113 92Q135 98 156 91C153 124 116 123 113 92" fill="#111"/><path d="M124 109Q135 99 147 108Q136 118 124 109" stroke="none" fill="white"/></g>
+<path d="M57 15L48 5M43 22L30 18M186 70L200 58M189 81L206 80" stroke="white" stroke-width="5"/><path transform="translate(39 55) scale(0.9)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(183 24) scale(0.62)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(202 128) scale(1)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(20 107) scale(0.45)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(159 149) scale(0.56)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/></g></svg><h3 aria-label="Punchline">Punch<span>line</span></h3></div>
+ <div class="details"><div class="stats"><span aria-label="3 to 8 players"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8A4 4 0 1 1 5 8A4 4 0 1 1 13 8M2 20V18Q2 14 9 14T16 18V20M17 5Q23 8 17 11M19 15Q23 16 22 20"/></svg>3–8</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 6V12L16 14"/></svg>15–30 min</span><span class="tag">Cards · 18+</span></div>
+ <p>Fill the blanks. Make the judge laugh.</p><div class="actions"><b><span>Play now</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5L21 12L14 19"/></svg></b></div></div></a>
+ <button class="info" data-how="1" aria-label="How to play Punchline"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 11V17M12 7V7.1"/></svg><span>How to play</span></button></article><article style="--tone:#df3849;--shade:#941737;--bright:#ff8844;--accent:#ffe78b;--deep:#492134;--shadow:#81122b"><a data-play="the-hot-seat.html" data-tv="the-hot-seat-tv.html" href="the-hot-seat.html">
+ <div class="art"><svg viewBox="0 0 220 165" class="cover" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g stroke="#500f24" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="113" cy="147" rx="70" ry="10" fill="#500f24" opacity=".24" stroke="none"/><path d="M110 142Q33 146 39 81Q57 98 65 53Q79 72 74 86Q116 43 102 6Q141 19 142 61Q159 51 158 30Q196 67 179 111L196 99Q190 140 157 144" fill="#ff9327"/>
+<path d="M78 109Q93 84 85 64Q105 72 99 91Q128 70 120 32Q147 64 140 93Q164 86 164 68L166 111" fill="#ffeb66" stroke="none"/>
+<g transform="rotate(-7 110 105)"><path d="M70 125L65 146H79L87 125M140 123L146 146H159L154 122" fill="#e59548"/>
+<rect x="63" y="61" width="97" height="66" rx="20" fill="#a4173a"/><rect x="70" y="59" width="83" height="54" rx="17" fill="#fa4761"/>
+<path d="M81 77Q83 67 96 67" fill="none" stroke="#ffaaa3"/>
+<rect x="48" y="106" width="128" height="28" rx="10" fill="#c52347"/><rect x="63" y="100" width="96" height="22" rx="10" fill="#ff7076"/>
+<rect x="43" y="88" width="32" height="40" rx="13" fill="#fa4659"/><rect x="147" y="88" width="32" height="40" rx="13" fill="#fa4659"/>
+<path d="M96 81H97M125 81H126" stroke-width="7"/></g><path transform="translate(39 55) scale(0.9)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(183 24) scale(0.62)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(202 128) scale(1)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(20 107) scale(0.45)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(159 149) scale(0.56)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/></g></svg><h3 aria-label="The Hot Seat">The Hot<span>Seat</span></h3></div>
+ <div class="details"><div class="stats"><span aria-label="2 to 8 players"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8A4 4 0 1 1 5 8A4 4 0 1 1 13 8M2 20V18Q2 14 9 14T16 18V20M17 5Q23 8 17 11M19 15Q23 16 22 20"/></svg>2–8</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 6V12L16 14"/></svg>10–15 min</span><span class="tag">Predictions</span></div>
+ <p>Can you predict your friend’s answer?</p><div class="actions"><b><span>Play now</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5L21 12L14 19"/></svg></b></div></div></a>
+ <button class="info" data-how="2" aria-label="How to play The Hot Seat"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 11V17M12 7V7.1"/></svg><span>How to play</span></button></article><article style="--tone:#2150dc;--shade:#17288b;--bright:#1a9bff;--accent:#92fffa;--deep:#202d57;--shadow:#10267b"><a data-play="higher-or-lower.html" data-tv="higher-or-lower-tv.html" href="higher-or-lower.html">
+ <div class="art"><svg viewBox="0 0 220 165" class="cover" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g stroke="#08194b" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="113" cy="147" rx="70" ry="10" fill="#08194b" opacity=".24" stroke="none"/><g transform="rotate(-10 108 84)">
+<path d="M32 73L84 21L128 69V81H104V131H58V85H32Z" fill="#0797ba"/>
+<path d="M32 73L80 14L128 73H101V119H58V73Z" fill="#65ffec"/>
+<path d="M52 60L80 26L93 43" stroke="#e5fff8" fill="none" stroke-width="6"/>
+<path d="M114 53L154 53L154 96L181 96V107L133 157L85 107V96L114 96Z" fill="#9e458d"/>
+<path d="M110 42H154V96H181L133 147L85 96H110Z" fill="#ff839e"/>
+<path d="M119 82V51H145" fill="none" stroke="#ffdce3" stroke-width="6"/>
+<path d="M52 93H30M50 104H38M164 71H188M164 58H179" stroke="#fff" stroke-width="5"/></g><path transform="translate(39 55) scale(0.9)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(183 24) scale(0.62)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(202 128) scale(1)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(20 107) scale(0.45)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(159 149) scale(0.56)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/></g></svg><h3 aria-label="Higher or Lower">Higher<span>or Lower</span></h3></div>
+ <div class="details"><div class="stats"><span aria-label="2 to 8 players"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8A4 4 0 1 1 5 8A4 4 0 1 1 13 8M2 20V18Q2 14 9 14T16 18V20M17 5Q23 8 17 11M19 15Q23 16 22 20"/></svg>2–8</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 6V12L16 14"/></svg>5–10 min</span><span class="tag">Trivia</span></div>
+ <p>Compare two options and build a streak.</p><div class="actions"><b><span>Play now</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5L21 12L14 19"/></svg></b></div></div></a>
+ <button class="info" data-how="3" aria-label="How to play Higher or Lower"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 11V17M12 7V7.1"/></svg><span>How to play</span></button></article><article style="--tone:#13805a;--shade:#094b48;--bright:#5eb637;--accent:#ceff80;--deep:#173936;--shadow:#073d32"><a data-play="last-one-standing.html" data-tv="last-one-standing-tv.html" href="last-one-standing.html">
+ <div class="art"><svg viewBox="0 0 220 165" class="cover" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g stroke="#052c29" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="113" cy="147" rx="70" ry="10" fill="#052c29" opacity=".24" stroke="none"/><g transform="rotate(13 117 87)"><path d="M81 28H162Q163 62 134 79Q164 98 166 138H77Q77 103 107 80Q80 60 81 28" fill="#baf9ce"/><path d="M92 46H152Q146 62 123 78V105L154 130H90L119 105V78Q98 65 92 46" fill="#ffcf4d" stroke="none"/>
+<path d="M95 43H144M86 122L98 107" fill="none" stroke="white" stroke-width="6"/>
+<rect x="66" y="17" width="110" height="19" rx="8" fill="#9bf459"/><rect x="65" y="128" width="112" height="19" rx="8" fill="#79d746"/></g>
+<g transform="rotate(-15 70 109)"><path d="M70 145Q15 104 39 83Q56 70 70 90Q86 69 103 84Q123 105 70 145" fill="#d82654"/><path d="M70 137Q15 96 39 75Q56 62 70 82Q86 61 103 76Q123 97 70 137" fill="#ff617a"/><path d="M43 90Q43 80 54 80" fill="none" stroke="#ffd6d7"/></g><path transform="translate(39 55) scale(0.9)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(183 24) scale(0.62)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(202 128) scale(1)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(20 107) scale(0.45)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(159 149) scale(0.56)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/></g></svg><h3 aria-label="Last One Standing">Last One<span>Standing</span></h3></div>
+ <div class="details"><div class="stats"><span aria-label="2 to 8 players"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8A4 4 0 1 1 5 8A4 4 0 1 1 13 8M2 20V18Q2 14 9 14T16 18V20M17 5Q23 8 17 11M19 15Q23 16 22 20"/></svg>2–8</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 6V12L16 14"/></svg>10–20 min</span><span class="tag">Survival</span></div>
+ <p>Race the clock with a unique answer.</p><div class="actions"><b><span>Play now</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5L21 12L14 19"/></svg></b></div></div></a>
+ <button class="info" data-how="4" aria-label="How to play Last One Standing"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 11V17M12 7V7.1"/></svg><span>How to play</span></button></article><article style="--tone:#137879;--shade:#094050;--bright:#1dbaa0;--accent:#ffdb84;--deep:#17343f;--shadow:#073736"><a data-play="property-wars.html" data-tv="property-wars-tv.html" href="property-wars.html">
+ <div class="art"><svg viewBox="0 0 220 165" class="cover" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g stroke="#0c3031" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="113" cy="147" rx="70" ry="10" fill="#0c3031" opacity=".24" stroke="none"/><g transform="rotate(-8 100 76)">
+<path d="M58 71L119 26L174 72V129H58Z" fill="#ffc472"/><path d="M59 66L103 28L146 67V128H59Z" fill="#fff2cb"/>
+<path d="M135 24H153V59H135Z" fill="#e75c43"/><path d="M101 15L139 20L191 70L158 71Z" fill="#bf4534"/>
+<path d="M40 71L102 14L164 70L152 81L102 37L51 82Z" fill="#ff7a45"/><path d="M84 128V88H111V128" fill="#236459"/>
+<rect x="119" y="81" width="17" height="21" rx="2" fill="#6ad3c6"/><circle cx="102" cy="63" r="9" fill="#f4b547"/></g>
+<g transform="rotate(14 152 117)"><path d="M123 97L139 82H180L186 90V130L171 146H128L123 139Z" fill="#e6af56"/>
+<rect x="123" y="94" width="49" height="52" rx="8" fill="#fffbe0"/><path d="M135 107h.1M159 107h.1M147 120h.1M135 133h.1M159 133h.1" stroke-width="7"/>
+<path d="M175 99L183 92" stroke-width="3"/></g><path transform="translate(39 55) scale(0.9)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(183 24) scale(0.62)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(202 128) scale(1)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(20 107) scale(0.45)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/><path transform="translate(159 149) scale(0.56)" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fff" stroke="none"/></g></svg><h3 aria-label="Property Wars">Property<span>Wars</span></h3></div>
+ <div class="details"><div class="stats"><span aria-label="2 to 8 players"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8A4 4 0 1 1 5 8A4 4 0 1 1 13 8M2 20V18Q2 14 9 14T16 18V20M17 5Q23 8 17 11M19 15Q23 16 22 20"/></svg>2–8</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 6V12L16 14"/></svg>15–30+ min</span><span class="tag">TV required</span></div>
+ <p>Buy local landmarks and collect rent.</p><div class="actions"><b><span>Join on phone</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5L21 12L14 19"/></svg></b></div></div></a>
+ <button class="info" data-how="5" aria-label="How to play Property Wars"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 11V17M12 7V7.1"/></svg><span>How to play</span></button></article></section>
+<div class="foot"><button id="help"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 11V17M12 7V7.1"/></svg>How to get started</button><span>Times are estimates for a typical game.</span><button id="clear" hidden>Clear recent games</button></div>
+</main>
+<dialog id="sheet" aria-labelledby="dialogTitle"><div class="howtop"><h2 id="dialogTitle"></h2><button id="close" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div><div id="content"></div></dialog>
 <script>
-function choose(tv){
-document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(tv))))
-document.querySelector('.intro').textContent=tv?'Pick the game being hosted on a phone':'Pick a game to host or join'
-document.querySelectorAll('a').forEach(a=>{a.href=tv?a.dataset.tv:a.dataset.play;a.querySelector('b').textContent=tv?'Open TV display':'Play now'})
+const games=[{"name":"Most Likely To?","tag":"Voting","time":"10–15","difficulty":"Easy","style":"Social voting","rules":["Read the question together.","Pick a player and lock in your vote.","The most votes earn two points. Tied leaders get one each."],"accent":"#ffdf75","min":2},{"name":"Punchline","tag":"Cards · 18+","time":"15–30","difficulty":"Easy","style":"Comedy cards","rules":["Read the black prompt card.","Choose a response for each blank, in order.","The judge picks their favourite. Pass the role on next round."],"accent":"#ffffff","min":3},{"name":"The Hot Seat","tag":"Predictions","time":"10–15","difficulty":"Easy","style":"Personal predictions","rules":["One person takes the hot seat and answers privately.","Everyone else predicts their answer.","Score a point for a correct guess. The hot seat rotates."],"accent":"#ffe78b","min":2},{"name":"Higher or Lower","tag":"Trivia","time":"5–10","difficulty":"Easy","style":"Head-to-head trivia","rules":["Read the comparison at the top.","Tap the side you think fits it.","Both figures are revealed. Each correct pick scores a point."],"accent":"#92fffa","min":2},{"name":"Last One Standing","tag":"Survival","time":"10–20","difficulty":"Medium","style":"Timed word game","rules":["Type an answer that fits the category.","Only the first player to submit a duplicate keeps it. The host reviews answers.","Miss or get rejected and lose a life. Be the last player left or have the most lives at the limit."],"accent":"#ceff80","min":2},{"name":"Property Wars","tag":"TV required","time":"15–30+","difficulty":"Medium","style":"Local board game","rules":["Roll through Bedworth, Nuneaton and Coventry.","Buy properties, build houses and collect rent from visitors.","Finish with the most wealth, or choose Last Player Standing and avoid bankruptcy."],"accent":"#ffdb84","min":2}]
+const preview87=false
+const el=id=>document.getElementById(id)
+const cards=Array.from(document.querySelectorAll('article'))
+const links=cards.map(card=>card.querySelector('a'))
+const panel=el('sheet'),body87=el('content')
+let display=false,recent=[],pool=[],pick=-1
+const recentKey='game-night-opened-1'
+try{
+ const saved=JSON.parse(localStorage.getItem(recentKey)||'[]')
+ if(Array.isArray(saved))recent=[...new Set(saved.filter(i=>Number.isInteger(i)&&i>=0&&i<cards.length))].slice(0,3)
+}catch{}
+function recents(){
+ el("clear").hidden=!recent.length
+ el('recent').hidden=!recent.length
+ el('recent').innerHTML='<span>Recently opened</span>'+recent.map(i=>`<button data-open="${i}" style="--accent:${games[i].accent}">${games[i].name}</button>`).join('')
 }
+function remember(i){
+ recent=[i,...recent.filter(n=>n!==i)].slice(0,3)
+ try{localStorage.setItem(recentKey,JSON.stringify(recent))}catch{}
+ recents()
+}
+function action(i){
+ if(preview87)return display?'TV demo':'Try game'
+ if(display)return i===5?'Host on TV':'Open TV'
+ return i===5?'Join on phone':'Play now'
+}
+function choose(tv){
+ display=tv
+ el('play').setAttribute('aria-pressed',String(!tv))
+ el('tv').setAttribute('aria-pressed',String(tv))
+ el('heading').textContent=tv?'Choose a TV game':'Pick a game'
+ el('hint').textContent=preview87?'Practice preview · Live rooms are available on the hosted site.':tv?'For Property Wars, create the room here. For other games, host on a phone first.':'One phone each. No accounts. Only Property Wars needs a TV.'
+ el('join').hidden=tv
+ el('quick').hidden=tv
+ el('tvHelp').hidden=!tv
+ links.forEach((a,i)=>{
+ a.href=tv?a.dataset.tv:a.dataset.play
+ a.querySelector('b span').textContent=action(i)
+ a.setAttribute('aria-label',games[i].name+' · '+action(i)+' · '+games[i].tag)
+ })
+}
+function show87(title,markup){
+ el('dialogTitle').textContent=title
+ body87.innerHTML=markup
+ if(!panel.open)panel.showModal()
+ panel.scrollTop=0
+ el('close').focus()
+}
+function launch87(i){
+ if(panel.open)panel.close()
+ links[i].click()
+}
+function how(i,random=false){
+ const g=games[i]
+ show87(random?'Your quick pick':g.name,`<div style="${cards[i].getAttribute('style')}">${links[i].querySelector('.art').outerHTML}
+ <div class="meta">${g.name} · ${g.min}–8 players · ${g.tag}</div>
+ <p>${g.style} · ${g.difficulty} · About ${g.time} minutes</p>
+ <ol>${g.rules.map(step=>'<li>'+step+'</li>').join('')}</ol>
+ <p>${i===5?'Shared screen required for live play. Open TV display → Property Wars first. Each player then joins by phone.':display?'Host on a phone, then enter its room code on this display.':'Host on one phone. Friends can join with the room code. A shared display is optional.'}</p>
+ <button class="gold" data-open="${i}">${action(i)} →</button>
+ ${random?'<button class="soft" id="again">Pick another game</button>':''}</div>`)
+}
+function quick87(){
+ show87('Quick Play',`<p>Tell us who’s playing and we’ll pick a game for the group.</p>
+ <form id="quickForm"><label for="players">Players</label><select id="players">${[2,3,4,5,6,7,8].map(n=>`<option ${n===4?'selected':''}>${n}</option>`).join('')}</select>
+ <label class="check"><input type="checkbox" id="big"> We have a shared screen</label>
+ <label class="check"><input type="checkbox" id="adult"> Include Punchline (18+)</label>
+ <p>Check the packs in each game before playing. Some include adult prompts.</p><button class="gold">Pick for us →</button></form>`)
+ el('quickForm').onsubmit=e=>{
+ e.preventDefault()
+ pool=games.map((_,i)=>i).filter(i=>games[i].min<=+el('players').value&&(i!==5||el('big').checked)&&(i!==1||el('adult').checked))
+ pick=-1;shuffle87()
+ }
+}
+function shuffle87(){
+ const others=pool.filter(i=>i!==pick)
+ pick=others[Math.floor(Math.random()*others.length)]
+ how(pick,true)
+}
+function join87(){
+ show87('Join a room',`<p>Choose the game your host opened, then enter the four letters on their screen.</p>
+ <form id="joinForm"><label for="game">Game</label><select id="game" required><option value="">Choose a game</option>${games.map((g,i)=>`<option value="${i}">${g.name}</option>`).join('')}</select>
+ <label for="room">Room code</label><input placeholder="ABCD" id="room" required maxlength="4" pattern="[a-zA-Z]{4}" title="Enter four letters" autocapitalize="characters" autocomplete="off" spellcheck="false">
+ ${preview87?'<p>Practice preview only. Use the hosted site to join a live room.</p><button type="button" class="gold" id="practice87">Try a practice game</button>':'<button class="gold">Continue to game →</button>'}</form>`)
+ el('room').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)}
+ el('joinForm').onsubmit=e=>{
+ e.preventDefault()
+ const i=+el('game').value,code=el('room').value.toUpperCase()
+ if(preview87||!el('game').value||!links[i]||!/^[A-Z]{4}$/.test(code))return
+ remember(i);location.href=links[i].dataset.play+'?room='+code
+ }
+ if(preview87)el('practice87').onclick=()=>{if(el('game').reportValidity())launch87(+el('game').value)}
+}
+function explain87(){
+ show87('Set up a game',`<h3 class="plain87">Playing on phones</h3><p>Pick a game and host a room. Your friends choose Join room, select the same game and enter the four-letter code.</p>
+ <h3 class="plain87">Adding a TV</h3><p>Open Game Night on a separate device, choose TV display and select the same game. For Apple TV, mirror that device via AirPlay. Keep the display tab visible.</p>
+ <h3 class="plain87">Property Wars</h3><p>Start this game on the shared screen. Scan the QR code or enter the room code on each phone. The first phone becomes the host.</p>
+ <button class="gold" id="switch87">${display?'Back to phone games':'Choose a TV game'} →</button>`)
+ el('switch87').onclick=()=>{panel.close();choose(!display);window.scrollTo(0,0)}
+}
+links.forEach((a,i)=>a.addEventListener('click',()=>remember(i)))
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ if(b.dataset.open!==undefined)launch87(+b.dataset.open)
+ if(b.dataset.how!==undefined)how(+b.dataset.how)
+ if(b.id==='again')shuffle87()
+})
+el('join').onclick=join87
+el('quick').onclick=quick87
+el('help').onclick=el('tvHelp').onclick=explain87
+el('close').onclick=()=>panel.close()
+el('clear').onclick=()=>{recent=[];try{localStorage.removeItem(recentKey)}catch{}recents()}
+choose(new URLSearchParams(location.search).get('display')==='tv')
+recents()
+
 </script></html>
