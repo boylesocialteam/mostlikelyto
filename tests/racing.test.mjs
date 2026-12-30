@@ -1,0 +1,113 @@
+// Horse Racing rules. node --test tests/racing.test.mjs
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'
+import * as E from '../racing/engine.js'
+import {payout, pays, checkSlip, bestReturn, drawOrder, returned, hits} from '../racing/bets.js'
+import {card, price, TYPES, length, prepare, race, position} from '../racing/course/engine.js'
+import {FLAT, JUMP} from '../racing/course/horses.js'
+import {held} from '../credits.js'
+const T0 = 1e12, ids = n => Array.from({length: n}, (_, i) => 'p' + i)
+let seq = 0
+const sys = {draw: () => [3, 7, 1, 2, 4, 5, 6, 8], sim: () => 1 + seq++ % 1000, uid: () => 's' + seq++}
+function room(n = 2, opts = {}, s = sys) {
+  const g = E.newRoom(T0, true); ids(n).forEach((id, i) => E.join(g, id, 'P' + i, T0)); Object.assign(g.opts, opts)
+  E.act(g, 'p0', 'start', null, T0, s); g.tv = T0; return g
+}
+const alive = (g, t) => { g.tv = t; for (const p of g.players) p.seen = t }
+const toBet = (g, t = g.deadline, s = sys) => { alive(g, t); E.maintain(g, t, s); assert.equal(g.phase, 'betting'); return t }
+const v = (g, slip, op = 'o' + seq++) => ({sid: g.sid, n: g.round, op, slip})
+const sum = g => g.players.reduce((n, p) => n + E.worth(p), 0)
+
+test('slips: only real bets with whole credits are accepted', () => {
+  assert.equal(checkSlip([['w1', 5], ['p1', 5], ['f12', 10]]), 20)
+  for (const bad of [[], null, [['w9', 5]], [['w0', 5]], [['f11', 5]], [['w1', 0]], [['w1', 1.5]], [['w1', -5]], [['w1', 5], ['w1', 5]], [['x1', 5]], [['w1', '5']], [['f1', 5]], [['w12', 5]]]) assert.throws(() => checkSlip(bad))
+})
+test('payouts: win at full odds, place at a fifth, forecast in exact order', () => {
+  const R = card('k', 'mile').map((r, i) => ({...r, odds: ['5/1', '5/4', 'EVS', '11/2', '10/1', '20/1', '7/2', '3/1'][i]})), o = [1, 2, 3, 4, 5, 6, 7, 8]
+  assert.equal(payout([['w1', 10]], o, R), 60); assert.equal(payout([['p1', 10]], o, R), 20); assert.equal(payout([['p3', 10]], o, R), 12)
+  assert.equal(payout([['p4', 10]], o, R), 0); assert.equal(payout([['w2', 10]], o, R), 0); assert.equal(payout([['w3', 10]], [3, 1, 2, 4, 5, 6, 7, 8], R), 20)
+  assert.equal(payout([['f12', 10]], o, R), 10 * pays('f12', R)); assert.equal(payout([['f21', 10]], o, R), 0)
+  assert.equal(payout([['p2', 5]], o, R), 6); assert.equal(hits([['w1', 1], ['w2', 1], ['p2', 1]], o).length, 2)
+})
+test('best return matches a full search', () => {
+  const R = card('zz', 'chase'), slip = [['w1', 10], ['p2', 20], ['f34', 5], ['w3', 5]]; let best = 0
+  for (let a = 1; a < 9; a++) for (let b = 1; b < 9; b++) for (let c = 1; c < 9; c++) if (new Set([a, b, c]).size === 3) best = Math.max(best, payout(slip, [a, b, c], R))
+  assert.equal(bestReturn(slip, R), best)
+})
+test('the draw is a fair order for the odds: 80,000 races', () => {
+  const R = card('fair', 'mile'), w = R.map(r => 1 / (price(r.odds) + 1)), tot = w.reduce((a, b) => a + b), wins = Array(9).fill(0), n = 80000
+  for (let i = 0; i < n; i++) { const o = drawOrder(R, () => (E.randomBelow(2 ** 31) + .5) / 2 ** 31); wins[o[0]]++; if (i < 50) assert.deepEqual([...o].sort(), [1, 2, 3, 4, 5, 6, 7, 8]) }
+  R.forEach((r, i) => { const p = w[i] / tot; assert.ok(Math.abs(wins[i + 1] / n - p) < 5 * Math.sqrt(p * (1 - p) / n), r.odds + ' ' + wins[i + 1] / n + ' ' + p) })
+})
+test('every kind of bet returns less than it takes on average, or close to level', () => {
+  for (let k = 0; k < 30; k++) { const R = card('ev' + k, 'mile'), w = R.map(r => 1 / (price(r.odds) + 1)), tot = w.reduce((a, b) => a + b)
+    for (let i = 0; i < 8; i++) { assert.ok(w[i] / tot * pays('w' + (i + 1), R) < 1); for (let j = 0; j < 8; j++) if (i !== j) assert.ok(w[i] / tot * w[j] / (tot - w[i]) * pays('f' + (i + 1) + (j + 1), R) <= 1) } }
+})
+test('a full race: hold, lock, one draw, one payment', () => {
+  const g = room(); let t = toBet(g); const before = sum(g)
+  E.act(g, 'p0', 'bet', v(g, [['w3', 100]]), t + 1000, sys); assert.equal(g.players[0].wallet.bal, 900); assert.equal(g.phase, 'betting')
+  E.act(g, 'p1', 'bet', v(g, [['p5', 50]]), t + 2000, sys)
+  assert.equal(g.phase, 'race'); assert.deepEqual(g.race.order, [3, 7, 1, 2, 4, 5, 6, 8]); assert.equal(sum(g), before)
+  const R = E.runnersOf(g), lock = structuredClone(g.race); t = g.deadline - 1; alive(g, t); E.maintain(g, t, sys); assert.equal(g.phase, 'race')
+  t++; E.maintain(g, t, sys); assert.equal(g.phase, 'results'); assert.deepEqual(g.race, lock)
+  assert.equal(E.worth(g.players[0]), 900 + returned('w3', 100, R)); assert.equal(E.worth(g.players[1]), 950)
+  const paid = sum(g); E.maintain(g, t + 1, sys); assert.equal(sum(g), paid); assert.equal(held(g.players[0].wallet) || 0, 0); assert.deepEqual(g.history[0], [1, g.race.type, 3, 7, 1])
+})
+test('results wait until the TV has shown the finish and the replay', () => {
+  const g = room(); const t = toBet(g); for (const id of ids(2)) E.act(g, id, 'bet', v(g, [['w1', 10]]), t + 500, sys)
+  assert.equal(g.race.startAt, t + 500 + E.TIME.lead); assert.equal(g.race.endAt - g.race.startAt, Math.round(length(g.race.type, g.race.sim) * 1000)); assert.ok(g.race.endAt - g.race.startAt > TYPES[g.race.type].sec * 1000 + 5000)
+  prepare(g.race.id, g.race.order, g.race.type, {sim: g.race.sim}); assert.ok(Math.abs(race.resultsAt * 1000 - (g.race.endAt - g.race.startAt)) < 2); assert.deepEqual(race.results.map(h => h.i + 1), g.race.order)
+  const s = race.base; assert.equal(race.field.map(h => [position(h, s), h.i + 1]).sort((a, b) => b[0] - a[0])[0][1], g.race.order[0])
+})
+test('repeat, late, forged and overspent bets are refused', () => {
+  const g = room(3); const t = toBet(g), one = v(g, [['w1', 400]])
+  E.act(g, 'p0', 'bet', one, t + 1, sys); E.act(g, 'p0', 'bet', one, t + 2, sys); assert.equal(g.players[0].wallet.bal, 600)
+  assert.throws(() => E.act(g, 'p0', 'bet', v(g, [['w2', 1]]), t + 3, sys)); assert.throws(() => E.act(g, 'p1', 'bet', v(g, [['w1', 1001]]), t + 3, sys)); assert.throws(() => E.act(g, 'p1', 'bet', {...v(g, [['w1', 1]]), n: 9}, t + 3, sys)); assert.throws(() => E.act(g, 'zz', 'bet', v(g, [['w1', 1]]), t + 3, sys))
+  E.act(g, 'p0', 'cancel', {sid: g.sid, n: g.round}, t + 4, sys); assert.equal(g.players[0].wallet.bal, 1000)
+  assert.throws(() => E.act(g, 'p1', 'bet', v(g, [['w1', 5]]), g.deadline + 1, sys))
+})
+test('nobody bets: no race, no charge, and the meeting still ends', () => {
+  const g = room(2, {rounds: 3}); let t = g.deadline, n = 0
+  while (g.phase !== 'end' && n++ < 50) { alive(g, t); E.maintain(g, t, sys); t = Math.max(t, g.deadline || t) }
+  assert.equal(g.phase, 'end'); assert.equal(sum(g), 2000); assert.equal(g.history.length, 0)
+})
+test('hold when the TV is gone, resume when it is back', () => {
+  const g = room(); let t = toBet(g); for (const id of ids(2)) E.act(g, id, 'bet', v(g, [['w1', 10]]), t + 1, sys)
+  t = g.deadline; for (const p of g.players) p.seen = t; E.maintain(g, t, sys); assert.equal(g.phase, 'results'); t = g.deadline; for (const p of g.players) p.seen = t; E.maintain(g, t, sys); assert.equal(g.phase, 'hold'); assert.equal(g.hold, 'tv')
+  g.tv = t + 5; E.maintain(g, t + 5, sys); assert.equal(g.phase, 'betting'); assert.equal(g.round, 2)
+})
+test('ending early returns open stakes, but a locked race is always run and paid', () => {
+  let g = room(); let t = toBet(g); E.act(g, 'p0', 'bet', v(g, [['w1', 300]]), t + 1, sys); E.act(g, 'p0', 'finish', null, t + 2, sys); assert.equal(g.phase, 'end'); assert.equal(E.worth(g.players[0]), 1000)
+  g = room(); t = toBet(g); for (const id of ids(2)) E.act(g, id, 'bet', v(g, [['w1', 300]]), t + 1, sys); E.act(g, 'p0', 'finish', null, t + 2, sys); assert.equal(g.phase, 'race')
+  t = g.deadline; alive(g, t); E.maintain(g, t, sys); t = g.deadline; alive(g, t); E.maintain(g, t, sys); assert.equal(g.phase, 'end'); assert.equal(E.worth(g.players[0]), 700)
+})
+test('the programme: every setting ends with their feature and no simulation repeats', () => {
+  for (const c of E.CHOICES.card) for (const r of E.CHOICES.rounds) { const o = {...E.DEFAULTS, card: c, rounds: r}; for (let n = 1; n <= r; n++) assert.ok(TYPES[E.typeOf(o, n)]); assert.ok(E.programme(o)); assert.ok(E.minutes(o) > 2) }
+  assert.equal(E.typeOf({card: 'mixed', rounds: 4}, 4), 'national')
+})
+test('Firebase round trip: empty lists and nulls dropped, game carries on', () => {
+  const clean = x => Array.isArray(x) ? x.length ? x.map(clean) : undefined : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, q]) => [k, clean(q)]).filter(([, q]) => q !== undefined && q !== null)) : x
+  let g = room(3, {rounds: 3}), t = g.deadline, n = 0, max = 0
+  while (g.phase !== 'end' && n++ < 80) {
+    g = E.normal(JSON.parse(JSON.stringify(clean(g)))); alive(g, t); E.maintain(g, t, sys)
+    if (g.phase === 'betting') for (const p of [...g.players]) if (g.bets[p.id]?.st === 'open') E.act(g, p.id, 'bet', v(g, [['w' + (1 + n % 8), 10], ['p2', 5]]), t + 1, sys)
+    max = Math.max(max, JSON.stringify(g).length); t = Math.max(t + 2, g.deadline || 0)
+  }
+  assert.equal(g.phase, 'end'); assert.equal(g.history.length, 3); assert.equal(E.awards(g).length, 6); assert.ok(max < 6000, 'room size ' + max)
+})
+test('400 random meetings never create or lose a credit by mistake', () => {
+  for (let k = 0; k < 400; k++) {
+    const g = room(2 + k % 7, {rounds: 10, card: E.CHOICES.card[k % 4]}, {...sys, uid: () => 'm' + k}); let t = g.deadline, expect = sum(g), n = 0
+    while (g.phase !== 'end' && n++ < 200) {
+      alive(g, t); E.maintain(g, t, {...sys, draw: r => drawOrder(r, () => Math.random() || .5)})
+      if (g.phase === 'betting') for (const p of [...g.players]) { const b = g.bets[p.id]; if (b?.st !== 'open') continue; const bal = p.wallet.bal, a = Math.max(1, Math.floor(bal * Math.random())), x = 1 + E.randomBelow(8), y = 1 + E.randomBelow(8); E.act(g, p.id, 'bet', v(g, [[x === y ? 'w' + x : ['w' + x, 'p' + y, 'f' + x + y][E.randomBelow(3)], a]]), t + 1, {...sys, draw: r => drawOrder(r, () => Math.random() || .5)}) }
+      if (g.phase === 'results' && g.last.order && g.last.at === t) { expect += g.last.rows.reduce((q, r) => q + r.net, 0); assert.equal(sum(g), expect) }
+      for (const p of g.players) assert.ok(Number.isSafeInteger(p.wallet.bal) && p.wallet.bal >= 0)
+      t = Math.max(t + 2, g.deadline || 0)
+    }
+    assert.equal(g.phase, 'end')
+  }
+})
+test('the 3D scene was built from the same race files as the rules', () => {
+  const app = fs.readFileSync(new URL('../tv/racing/app.js', import.meta.url), 'utf8')
+  for (const n of [...FLAT, ...JUMP]) assert.ok(app.includes(n.replaceAll("'", "\\'")) || app.includes(n), n)
+})
