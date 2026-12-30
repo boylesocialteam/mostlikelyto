@@ -1,3 +1,150 @@
+# Game Night v9.4
+
+## Race Day
+
+Kingswood Park now has named meetings, an opening programme, going and a feature race. Each horse has consistent speed, stamina, jumping, ground preference and consistency ratings. Five simulated runs are generated for this card. The latest figure is on the right. Form contributes 34% of the rating. Race suitability, ground and consistency make up the rest. The best rated horse gets the shortest price in that race's price list. The draw remains random and weighted by those odds. The names are real but none of these numbers represent real-world form.
+
+The TV shows players beside their runners during the race. The phone pins your horses above the field. Existing racing URLs and database paths still work.
+
+## Roulette
+
+New players start on Quick. A saved Table choice takes priority. The TV lists confirmed selections for the 4.2 seconds after betting closes. Long lists show a count for additional bets. The list disappears when the wheel begins spinning.
+
+## Property Wars
+
+The game shuffles seats before each match. Order reverses after each round, so the player who ends a round starts the next. The host keeps control. Auto chooses 16 rounds for two players, 12 for three, 10 for four and 8 for five to eight. The host can override this.
+
+Fixed matches start with one rent-free round. Houses cost £150 and count for £120 each. Upgrading four houses to a hotel costs £200 and changes the improvement value from £480 to £720. The base property price still counts in full. Compulsory bills and rent can take cash below zero by up to half the total base price of your properties. Debt counts against wealth and incoming funds pay it off first. Buying and building still require cash. Last Player Standing keeps its original elimination and valuation rules.
+
+## Playing Race Day
+
+A new game for two to eight players. Bets go on phones and the race runs in 3D on the TV. A TV or shared screen is required.
+
+## Playing
+
+1. On the TV device open Game Night, choose TV display, Race Day, then Create room. The racecourse is about 25 MB the first time.
+2. Scan the QR code or enter the code on each phone. The first phone hosts. A phone can also host first and the TV can then show that code.
+3. The host picks the race programme, number of races, betting time and starting credits. Defaults: mixed card, 6 races, 45 seconds, 1,000 credits, about 14 minutes.
+4. Choose a bet type and a chip, tap a horse, then Confirm. Betting closes early once everyone has confirmed or sat out.
+5. Highest balance after the last race wins. Equal leaders share the win.
+
+| Bet | Wins when | Pays |
+|---|---|---|
+| Win | First past the post | Full odds |
+| Place | First three | One fifth of the odds |
+| Each way | One win bet and one place bet | As above |
+| Forecast | First and second in the right order | Shown on the racecard |
+
+Stakes come back with winning bets. Winnings are rounded down to a whole credit.
+
+Every racecard has eight runners from 622 real horse names. The finishing order is drawn from the browser's secure random generator when betting closes, weighted by the odds, and saved in the room. The 3D race then shows that order using one of 1,000 simulations for that type of race. The game tries to avoid repeating simulations during a match.
+
+## What happens when something drops
+
+- **TV refreshed mid-race:** it rejoins the same race at the right moment. Tap once for sound.
+- **TV gone:** the race is finished and paid, then the game waits for a TV.
+- **Phone gone:** confirmed bets still run. Rejoin with the same browser and code.
+- **3D will not run:** the race is shown as a live running order instead, and play carries on.
+- **Host gone:** another phone takes over after 45 seconds.
+
+## Horses called by number
+
+The commentator calls every runner by name except 63 whose recordings were not clear. Those are called "Number three" and so on. They are listed, with the reason, in `racing/NAMES-BY-NUMBER.csv`.
+
+Phones show the running order about a second and a half behind the TV, so they never give the finish away.
+
+## On the TV
+
+Move the pointer to show Mute, Sound settings, Full screen and Disconnect. Keys: M mutes, C turns the commentator on or off, F is full screen. Picture quality adjusts itself; add `?quality=low`, `medium`, `high` or `ultra` to the TV address to fix it.
+
+## Good to know
+
+Rooms are stored at `rooms/gn-racing-CODE` in the existing database. Credits are fictional, exist only inside one match and have no cash value. This is a client-managed game for trusted groups, like the others: somebody inspecting the database could read the result after betting closes. Place returns vary with the field.
+
+The race itself is developed in the separate Game Night Racing project. `tv/racing/` is its built copy, and `racing/course/` holds the same race files for the phones. Update both together.
+
+## Earlier releases
+
+# Game Night v9.2
+
+This release adds Roulette 9.2 to Game Night 9.0.3. It retains the latest Property Wars board, hotel rules, TV and phone screens, homepage and Firebase settings.
+
+Use the update package only over Game Night 9.0.3. See DEPLOYMENT.md for installation and TEST-RESULTS.md for outstanding browser checks. The included dealer voice is marked for non-commercial use only in ASSETS-AND-LICENCES.md.
+
+## The two wheels
+
+The TV uses the 3D wheel. Move the pointer to show the controls and choose **Classic wheel** to compare. The choice is remembered on that device. Add `?wheel=classic` or `?wheel=real` to the TV address to force one. If the 3D wheel cannot run well, the TV changes to the classic wheel by itself.
+
+## Sound
+
+Move the pointer on the TV to show Mute and Sound settings. Creating or opening a room turns sound on. After refreshing the TV, tap Turn on sound or press any key. Phones make no sound during a TV game.
+
+To change the dealer's voice or words, see `tools/voice.py`.
+
+## Betting on a phone
+
+Pick a chip, then tap the table or drag the chip on. Table and Quick at the top are two views of the same slip. Tap the slip bar to see or change each bet. Turn the phone on its side for the wide table. The menu has How to play, Standings, Previous rounds and Vibration.
+
+See CHANGELOG.md, TEST-RESULTS.md and ASSETS-AND-LICENCES.md. `tests/` and `tools/` are for development and need not be uploaded.
+
+## Earlier releases
+
+The following notes apply to prior versions. Use the instructions above for this release.
+
+# Game Night v9.0.3 · Property Wars
+
+For v9.0.2, finish current Property Wars games and copy the four files in the update ZIP to the existing site root together. Refresh the TV and all phones and create a fresh room. Room format 92 is incompatible with earlier Property Wars rooms. For a fresh installation serve the contents of the full release folder over HTTPS.
+
+The TV now focuses on landings and shows payments between players. Surprise cards have illustrated fronts and a shared back. Swipe the phone route and tap a property to preview its deed and rent.
+
+Before rolling, open Properties to build once per turn. Each street can have four houses at £150 each, then a £200 hotel. Stations cannot be developed. The full £800 cost of a hotel and its preceding houses counts towards your assets.
+
+Earlier release notes follow. Use the installation instructions above for this release.
+
+# Game Night v9.0.2 · Property Wars
+
+Finish any Property Wars matches first. On a v9.0.1 site, replace index.html, property-wars.html, property-wars-tv.html and README.md together at the existing site root. Refresh all screens and create a new room. The new board uses room version 91 and cannot resume version 86 rooms. For a fresh installation serve the contents of the full folder over HTTPS, including the existing tv and roulette directories.
+
+Choose TV display, open Property Wars and create a room. Join by QR code or room code. The first phone hosts and the TV takes no seat. Phone-only play and practice remain available.
+
+The board has 26 streets, four stations and ten Surprise spaces. Swipe the phone route and tap an unowned property to preview rent and affordability. Houses are for streets only. One to four stations earn £75, £125, £200 and £300 respectively. Only streets count towards the three-town wealth bonus.
+
+This release also clears the previous match from the lobby, corrects house prompts and shortens the wait after reconnecting during a finished turn. Roulette remains on wheel 9.1.2.
+
+# Game Night v9.0.1 · Roulette
+
+The TV uses wheel 9.1.2. The original Claude handoff describes 9.0. See ROULETTE-UPDATE.md for the new behaviour and test status.
+
+European roulette on the big screen, with betting on phones. A TV or shared display is required.
+
+## Updating from v8.9
+
+Add `roulette.html`, `roulette-tv.html`, `credits.js`, the `roulette` folder and the `tv` folder, and replace `index.html` and `README.md`. No other game file changes. Keep the `tv` folder beside `tv.html`: they are different things. Serve over HTTPS as usual. No install or build is needed. The `tests` folder is optional and need not be published.
+
+Roulette stores rooms at `rooms/gn-roulette-CODE` in the existing database. Check that your Firebase rules allow reads and conditional writes there, as they do for `rooms/gn-wars-CODE`. No rules or live data were changed by this release.
+
+## Playing
+
+1. On the TV device open Game Night, choose TV display, then Roulette, then Create room. Tap Enable sound.
+2. Scan the QR code or enter the code on each phone. The first phone hosts. The TV never takes a seat. A phone can also host first and the TV can then show that code.
+3. The host picks settings and starts with two to eight players. Defaults are 1,000 credits, 10 rounds and 30 seconds to bet.
+4. Pick a chip, tap the table and confirm. Unconfirmed chips are not played. Betting closes early once everyone has confirmed or sat out.
+5. Highest balance after the last round wins. Equal leaders share the win.
+
+Confirmed bets still play if a phone disconnects. Rejoin with the same browser and code. New players start in the next round with the opening credits. If the TV drops, the current round is finished and paid, then the game waits for a TV. Pause takes effect after the current round. Ending during betting returns that round's stakes. Ending during a spin pays it first.
+
+Credits are fictional, exist only inside one match and have no cash value.
+
+This is a client-managed game for trusted groups, like the others. The saved result is in the room record from the moment bets lock, so somebody inspecting the database could read it during the spin, after betting has closed. A modified client could also write false data. There is no server referee.
+
+`credits.js` holds the reusable credit wallet for future games. See the comments at the top of that file.
+
+## Tests
+
+`node --test tests/engine.test.mjs` needs only Node 22. `node tests/e2e.mjs` and `node tests/practice.mjs` need Playwright with Chromium. They use a local stand-in for Firebase and never contact the live database.
+
+## Earlier releases
+
 # Game Night v8.9
 
 After active games finish, replace the homepage and all six pairs of phone and TV pages together. Refresh every device. The update archive assumes v8.8. Use the full site for earlier installations.

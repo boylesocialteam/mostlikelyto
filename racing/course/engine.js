@@ -1,0 +1,86 @@
+// Race logic. The finishing order is fixed before the start and rendering can never alter it.
+// V2.3 added race types, distances and fences. V2.4 adds real horse names, varied prices and the numbered simulations in sims.js.
+import {runners} from './runners.js';import {script,hash,rng,SIMS} from './sims.js';import {FLAT,JUMP} from './horses.js';
+const {sin,cos,exp,PI,min,max,floor}=Math,T=2*PI;
+const cl=x=>min(1,max(0,x));export const smooth=x=>cl(x)**2*(3-2*cl(x));export {SIMS};
+// sec = winning time. run = metres actually galloped on screen; f = the race's official distance in furlongs, used for every graphic.
+export const TYPES={
+ sprint:{name:'KINGSWOOD DASH',label:'Flat Sprint',kind:'flat',dist:'5F',f:5,sec:30,run:520,round:false,jumps:[],gap:.85},
+ mile:{name:'KINGSWOOD MILE',label:'Flat Mile',kind:'flat',dist:'1M',f:8,sec:45,run:782,round:false,jumps:[],gap:1},
+ stayers:{name:"KINGSWOOD STAYERS' CUP",label:'Flat Stayers',kind:'flat',dist:'1M 4F',f:12,sec:60,run:1040,round:true,jumps:[],gap:1.15},
+ hurdles:{name:'GAME NIGHT HURDLE',label:'Hurdles',kind:'hurdle',dist:'2M',f:16,sec:75,run:1100,round:true,jumps:[-195,-75,45,155,505,662],gap:1.35},
+ chase:{name:'KINGSWOOD CHASE',label:'Steeplechase',kind:'chase',dist:'3M',f:24,sec:90,run:1330,round:true,jumps:[-215,-118,-21,76,172,490,574,658],gap:1.6},
+ national:{name:'KINGSWOOD NATIONAL',label:'National',kind:'national',dist:'4M 2F',f:34,sec:120,run:1640,round:true,jumps:[-490,-392,-296,-204,-110,-16,78,172,312,494,592],gap:1.9}
+};
+export const race={field:[],order:[],results:[],replayAt:0,resultsAt:0,id:'mile',type:TYPES.mile,base:45,start:18,sim:1};
+// ---- the racecard: names, prices and form. The same id and race type always give the same card, so phones and the TV agree.
+const BOOKS=['5/4 4/1 11/2 7/1 10/1 14/1 20/1 33/1','2/1 3/1 6/1 8/1 10/1 12/1 16/1 25/1','5/2 4/1 9/2 7/1 8/1 12/1 14/1 20/1','3/1 7/2 5/1 6/1 8/1 10/1 12/1 16/1','4/1 9/2 5/1 6/1 7/1 8/1 10/1 12/1','6/4 5/2 6/1 10/1 12/1 16/1 25/1 40/1','EVS 9/2 6/1 8/1 14/1 16/1 25/1 50/1','3/1 4/1 9/2 5/1 7/1 8/1 10/1 12/1','11/4 10/3 5/1 13/2 9/1 11/1 14/1 18/1','7/4 11/4 13/2 9/1 11/1 14/1 20/1 28/1'].map(b=>b.split(' '));
+export const price=o=>{if(o==='EVS')return 1;const [a,b]=o.split('/').map(Number);return a/b};
+const grounds=['Good','Good to soft','Soft']
+const fixtures={
+ mixed:['Kingswood Festival','Champions Day','The Gold Cup Meeting'],
+ flat:['Summer Stakes','The Mile Festival','Champions Day'],
+ jumps:['Winter Festival','National Day','The Jump Festival'],
+ quick:['Friday Night Racing','The Speed Series','Sprint Saturday']
+}
+export function meeting(sid,mode='mixed'){
+ const index=hash(sid+'|meeting')%3
+ return {name:fixtures[mode][index],going:grounds[hash(sid+'|turf')%3],colour:['#ffc54b','#5ce3da','#ffa39b'][index]}
+}
+// Abilities persist for each name. Today's race history is fictional and seeded by the card.
+export function rating(h,Y,going){
+ const long=Math.min(1,(Y.f-5)/24), jumping=Y.kind!=='flat'
+ const ability=(1-long)*h.speed+long*h.stamina
+ const fit=ability*(jumping ? .65 : 1)+(jumping ? .35*h.jumping : 0)
+ const form=[...h.form].reduce((a,x,i)=>a+(i+1)*('12345678'.includes(x)?(9-Number(x))/8:0),0)/15
+ return 0.51*fit+0.34*form+0.1*(1-Math.abs(grounds.indexOf(going)-h.surface)/2)+0.05*h.consistency
+}
+export function card(key,id='mile'){
+ const Y=TYPES[id]||TYPES.mile,r=rng(hash(key+'|card|'+id)),pool=Y.kind==='flat'?FLAT:JUMP,used=new Set()
+ while(used.size<8)used.add(pool[floor(r()*pool.length)])
+ const odds=BOOKS[floor(r()*BOOKS.length)].slice().sort((a,b)=>price(a)-price(b))
+ const going=meeting(key.split('/')[0]).going
+ const field=[...used].map((name,i)=>{
+  const a=rng(hash('ability|'+name)), speed=a(),stamina=a(),jumping=a(),consistency=a(),surface=floor(a()*3)
+  const flat=Y.kind==='flat', long=Y.f>=12
+  let form=''
+  for(let j=0;j<5;j++){
+   const distance=r(), base=distance*stamina+(1-distance)*speed
+   const run=(flat?base:base*.65+jumping*.35)+(r()-.5)*(.95-.55*consistency)
+   form+=!flat&&r()<.15*(1-jumping)?'PFU'[floor(r()*3)]:String(max(1,min(8,1+floor(8*(1-run)))))
+  }
+  const h={number:i+1,name,speed,stamina,jumping,consistency,surface,form}
+  h.rating=rating(h,Y,going)
+  h.note=!flat&&jumping>.78?'Jumps well':long&&stamina>.74?'Stayer':!long&&speed>.74?'Speed':grounds[surface]===going?'Ground suits':consistency>.75?'Consistent':''
+  return h
+ })
+ // Rank against the same eight prices on every device. Only the lock determines the result.
+ field.slice().sort((a,b)=>b.rating-a.rating||a.number-b.number).forEach((h,i)=>h.odds=odds[i])
+ return field
+}
+// seconds from the off to the result card, for whoever is running the clock
+export const length=(id,sim)=>TYPES[id].sec+script(id,TYPES[id],sim).gaps.reduce((a,b)=>a+b)+6.45;
+export function prepare(key,finish,id='mile',{sim,runners:custom}={}){
+ const Y=TYPES[id]||TYPES.mile;race.id=TYPES[id]?id:'mile';race.type=Y;race.base=Y.sec;race.start=800-Y.run;race.speed=(Y.run+12)/Y.sec;race.serial=(race.serial||0)+1;
+ const r=rng(hash(key+'|race')),C=card(key,race.id),S=script(race.id,Y,sim??1+hash(key+'|sim')%SIMS);race.sim=S.n;race.script=S;
+ race.field=runners.map((h,i)=>({...h,...C[i],...(custom?.[i]||{}),i,score:Math.log(r()+1e-12)*(price(C[i].odds)+1),phase:r()*T,lane:r()}));
+ race.results=finish?finish.map(n=>race.field[n-1]):race.field.slice().sort((a,b)=>b.score-a.score);   // chance of winning follows the price
+ let sec=Y.sec;race.results.forEach((h,i)=>{sec+=S.gaps[i];h.finish=sec;h.w=S.waves[i];h.d=S.draw[i];let s=0;for(let k=0;k<5;k++)s+=h.w[k]*(k+1)*PI*cos((k+1)*PI);h.exit=s/sec});
+ race.replayAt=sec+1.25;race.resultsAt=race.replayAt+5.2;race.plan=null;
+}
+export function position(h,t){
+ const q=min(1,t/h.finish),v=(race.type.run+12)/h.finish;let d=0;for(let k=0;k<5;k++)d+=h.w[k]*sin((k+1)*PI*q);
+ if(t>h.finish)d+=h.exit*1.4*(1-exp((h.finish-t)/1.4));   // carries its finishing speed past the post, then settles
+ return race.start+v*t-12*(1-exp(-v*t/12))+d*smooth(t/3)
+}
+export function locate(t){
+ // on the round course the field moves across to save ground on the inside rail
+ const k=race.type.round?smooth(t/9):0;
+ for(let h of race.field){h.x=position(h,t);const z=(h.d-3.5)*1.32;h.z=z+(1.7+(h.d-3.5)*1.06-z)*k+.16*sin(t*.73+h.phase)}
+ race.order=race.field.slice().sort((a,b)=>b.x-a.x)
+}
+// moment a runner's nose reaches a point on the course
+export function arrive(h,x){let a=0,b=h.finish+8;for(let i=0;i<34;i++){const m=(a+b)/2;position(h,m)<x?a=m:b=m}return (a+b)/2}
+// official distance left, the way a racecard writes it
+export const furlongs=left=>max(0,left)/race.type.run*race.type.f;
+export function distance(f){if(f<1){const y=max(0,Math.round(f*22)*10);return y+'Y'}const n=floor(f+.001),m=floor(n/8),r=n%8;return [m?m+'M':'',r?r+'F':''].filter(Boolean).join(' ')}
