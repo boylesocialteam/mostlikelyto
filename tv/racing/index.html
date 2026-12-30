@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Game Night Racing: Kingswood Park V2.5</title>
+<meta name="claude:search" content="Virtual horse racing broadcast for a TV screen: eight 3D thoroughbreds and jockeys run six kinds of race at the fictional Kingswood Park, from a five furlong sprint to hurdles, a steeplechase and a long-distance national, with a parade, live running order, photo finish replay and results. Includes a horse inspection view with orbit camera and slow motion. Also known as Game Night Racing V2.5.">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%}body{margin:0;background:#040d18;display:grid;place-items:center;height:100dvh;color:#fff;font:14px Arial,Helvetica,sans-serif;overflow:hidden}
+main{position:relative;width:min(100vw,177.7778dvh);aspect-ratio:16/9;container-type:inline-size;background:#0a1526;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#tv{touch-action:none}
+.embed nav,.embed #go{display:none!important}.embed #world,.embed #tv{pointer-events:none}
+nav{position:absolute;right:3%;top:4%;display:flex;gap:.45cqw;transition:opacity .3s}nav.quiet:not(:hover):not(:focus-within){opacity:0}
+button{font:600 max(12px,1.12cqw) "GN Broadcast",Arial,Helvetica,sans-serif;color:#fff;background:#0a1d30e0;border:1px solid #ffffff50;border-radius:0;padding:.7em .95em;cursor:pointer}
+select{font:600 max(12px,1.12cqw) "GN Broadcast",Arial,sans-serif;color:#fff;background:#0a1d30e0;border:1px solid #ffffff50;border-radius:0;padding:.7em .8em;cursor:pointer}select:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button:hover,button:focus-visible,button[aria-pressed=true]{background:#fff1bd;color:#112639}button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#go{position:absolute;bottom:6%;right:4%;font-size:max(15px,1.45cqw);font-weight:800;letter-spacing:.03em;background:#e12342;border:none;padding:1em 1.5em}#go:hover,#go:focus-visible{background:#bf1033;color:#fff}
+#loading{position:absolute;inset:0;background:#071a40;display:grid;place-content:center;gap:1.2cqw;text-align:left;z-index:5}#loading b{font-size:max(18px,2.6cqw)}#loading p{margin:0;font-size:max(12px,1.15cqw);color:#c9d8f5}#loading a{color:#ffda79}#loading div{width:32cqw;height:4px;background:#ffffff2a}#bar{display:block;height:100%;width:4%;background:#e12342;transition:width .3s}
+#fps{position:fixed;left:8px;bottom:8px;z-index:9;background:#000b;color:#fff;font:600 13px ui-monospace,Menlo,monospace;padding:6px 9px;white-space:pre}
+#lab{position:absolute;left:3%;top:4%;width:max(250px,25cqw);background:#071a40f0;border-left:5px solid #e12342;z-index:2}
+#lab header{display:flex;flex-direction:column;gap:.25em;background:#0645c5;padding:.7em .9em}#lab header b{font-size:max(13px,1.15cqw)}#lab i{font-style:normal;font-size:max(12px,1cqw);color:#e6efff}
+#lab .g{display:flex;flex-wrap:wrap;gap:4px;padding:.7em .9em 0}#lab .g span{flex-basis:100%;font-size:max(11px,.85cqw);color:#a9c2f2}#lab button{padding:.45em .6em;font-size:max(11px,.88cqw)}#lab footer{padding:.9em}#lab small{display:block;margin-top:.8em;font-size:11px;line-height:1.35;color:#a9c2f2}
+@media(prefers-reduced-motion:reduce){nav,#bar{transition:none}}
+</style></head><body>
+<main id="stage"><canvas id="world"></canvas><canvas id="tv" aria-label="Kingswood Park virtual flat racing broadcast"></canvas>
+<nav><select id="types" aria-label="Race type" hidden></select><button id="pause" hidden>Pause</button><button id="inspect" hidden>Inspect horse</button><button id="quality">Quality: Auto</button><button id="sound">Sound on</button><button id="voice" aria-pressed="false">Commentary</button><button id="full">Full screen</button></nav>
+<button id="go" hidden>Start demo race</button>
+<section id="loading"><b>Kingswood Park</b><p>Bringing the runners into the parade ring</p><div><span id="bar"></span></div></section>
+</main>
+<!--APP--><script type="module" src="./app.js"></script>
+</body></html>
