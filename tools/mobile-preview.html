@@ -1,0 +1,14 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Roulette phone preview · Game Night</title>
+<style>*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#1a1c1b;color:#eef3ef;font:15px system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:12px}nav button{font:600 14px system-ui;color:inherit;background:#2b2f2d;border:1px solid #454b48;border-radius:9px;min-height:38px;padding:0 13px;cursor:pointer}nav [aria-pressed=true]{background:#f0ca78;color:#26180a;border-color:#f0ca78}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden}#phone{position:absolute;left:50%;top:50%;border-radius:44px;padding:11px;background:#050606;box-shadow:0 0 0 2px #4b514e,0 24px 60px #000a}iframe{display:block;border:0;border-radius:34px;width:100%;height:100%;background:#062a1f}
+@media(max-width:640px),(max-height:560px){nav{display:none}#phone{left:0;top:0;width:100%!important;height:100%!important;transform:none!important;border-radius:0;padding:0;box-shadow:none}iframe{border-radius:0}}</style>
+<body><nav aria-label="Screen size"></nav><div id="stage"><div id="phone"><iframe title="Roulette on a phone" allow="autoplay; fullscreen"></iframe></div></div>
+<script>
+const PAGE = "PHONE", SIZES = [['iPhone SE', 375, 667], ['iPhone 14 in Safari', 390, 664], ['iPhone 16', 393, 852], ['iPhone Pro Max', 430, 932], ['iPad', 768, 1024]]
+const nav = document.querySelector('nav'), phone = document.getElementById('phone'), stage = document.getElementById('stage'); let pick = 2, side = false
+function fit() { const [, a, b] = SIZES[pick], w = (side ? b : a) + 22, h = (side ? a : b) + 22, k = Math.min(1, (stage.clientWidth - 24) / w, (stage.clientHeight - 16) / h); phone.style.cssText = `width:${w}px;height:${h}px;transform:translate(-50%,-50%) scale(${k})`; for (const x of nav.children) x.setAttribute('aria-pressed', x.dataset.i === 'side' ? side : +x.dataset.i === pick) }
+nav.innerHTML = SIZES.map(([n], i) => `<button type="button" data-i="${i}">${n}</button>`).join('') + '<button type="button" data-i="side">On its side</button>'
+nav.onclick = e => { const i = e.target.dataset.i; if (!i) return; i === 'side' ? side = !side : pick = +i; fit() }
+addEventListener('resize', fit); fit(); document.querySelector('iframe').srcdoc = PAGE
+</script></body></html>
