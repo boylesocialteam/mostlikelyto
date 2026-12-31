@@ -1,4 +1,17 @@
-# Race Day v9.9.3
+# Race Day v9.10
+
+New horse and jockey movement on the TV. The race engine, betting, cash-out, audio and room format are unchanged from v9.9.3.
+
+For v9.9.3, merge the update-only contents into the Game Night root, keeping the folder structure, then refresh the TV. Phones do not need updating and open rooms carry on. For v9.9, v9.9.1 or v9.9.2, install the updates up to v9.9.3 first.
+
+- **Walk:** rebuilt. The back stays level, the neck does the nodding, and each hoof stays on its spot while it is on the ground. Each horse carries its head and tail a little differently.
+- **Gallop:** hooves no longer slide under the horse. Each horse has its own knee action, reach and head carriage, and stretches out in the drive to the line.
+- **Whip:** jockeys use the whip over about the last furlong and a half, with the arm, shoulder and stick all moving. Never before landing over the last or after the line, and never more than six strokes on the Flat or seven over jumps, as in Britain.
+- **Jumping:** 18 styles instead of 8, built on both recorded leaps. At any one fence all eight horses jump differently, and each horse has a few favourites.
+
+The movement is all in `tv/racing/motion.js`. Jump styles are in `STYLES` and the whip plan is in `whipping`.
+
+## Previous changes in v9.9.3
 
 The TV now continues the forward parade walk when betting closes. The race still starts on the original room clock.
 

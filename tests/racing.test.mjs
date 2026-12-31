@@ -224,3 +224,23 @@ test('VoiceStudio jump commentary has the reviewed Johnny’s Jury clip and inta
   const [at,len]=n[flat+index][0]
   assert.equal(createHash('sha256').update(data.subarray(at,at+len)).digest('hex'),'a15518a5220ebf0980a8781dda342abf7ec951da8c10885969fa5d97ead2ac5a')
 })
+
+test('jumping: at every fence the eight horses all jump differently', async () => {
+  const M = await import('../tv/racing/motion.js'), {prepare, race} = await import('../racing/course/engine.js')
+  assert.ok(Object.keys(M.STYLES).length >= 18)
+  for (const id of ['hurdles', 'chase', 'national']) for (let sim = 1; sim <= 20; sim++) {
+    prepare('deal' + sim, null, id, {sim}); const plans = race.field.map(h => M.plan(h, race, {stride: 7.24, size: 1, nose: .14}))
+    race.type.jumps.forEach((_, n) => assert.equal(new Set(plans.map(p => p.leaps[n].S.style)).size, 8))
+  }
+})
+test('the whip: only near the finish, never past the line or before the last landing, and within the British limits', async () => {
+  const M = await import('../tv/racing/motion.js'), {prepare, race} = await import('../racing/course/engine.js')
+  for (const id of Object.keys(TYPES)) for (let sim = 1; sim <= 40; sim++) {
+    prepare('whip' + sim, null, id, {sim})
+    for (const h of race.field) {
+      const last = race.type.jumps.length ? M.plan(h, race, {stride: 7.24, size: 1, nose: .14}).leaps.at(-1).x1 : -1e9, w = M.whipping(h, race, last)
+      assert.ok(w.at.length >= 2 && w.at.length <= (race.type.jumps.length ? 7 : 6)); assert.deepEqual(w, M.whipping(h, race, last))
+      w.at.forEach((x, i) => { assert.ok(x > last && x > 600 && x + 7.24 * 1.5 < 800); if (i) assert.ok(x > w.at[i - 1] + 7.24 * 1.5) })
+    }
+  }
+})

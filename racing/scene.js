@@ -1,7 +1,7 @@
 // Keeps the 3D racecourse mounted behind the TV page and tells it which race to show. It never decides anything.
 // ?quality=low, medium, high or ultra on the TV page's address fixes the picture quality. Otherwise it adjusts itself.
 const quality = new URLSearchParams(globalThis.location?.search ?? '').get('quality')
-export const FILE = 'tv/racing/index.html?embed&v=993' + (/^(low|medium|high|ultra)$/.test(quality) ? '&quality=' + quality : '')
+export const FILE = 'tv/racing/index.html?embed&v=9100' + (/^(low|medium|high|ultra)$/.test(quality) ? '&quality=' + quality : '')
 export function createScene(host, {now, onState = () => {}}) {
   let frame, state = 'loading', want = '', tries = 0, watch, dead = false
   const set = s => { if (state !== s) { state = s; onState(s) } }
