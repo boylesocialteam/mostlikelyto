@@ -11,7 +11,7 @@ import {inviteQR, crown} from './shared.js'
 import {$, cr, signed, num, ball, describe, btn, title, named, status, summary, roundLine, rejoin, say, network, modal, rules, fullscreen, esc, pin} from './ui.js'
 
 const live = location.protocol.startsWith('http')
-let g = null, room = '', client, practice = null, wheel = null, busy = false, sid = null, drawn = '', qr = ['', '']
+let g = null, room = '', client, practice = null, wheel = null, busy = false, sid = null, drawn = '', joined = null, qr = ['', '']
 client = createClient({tv: true, onRoom: accept, onNetwork: network, onClosed(why) { leave(); if (why) say(why) }})
 const now = () => practice ? practice.now() : client.now()
 // Sound belongs to this page, not to the wheel or the match, so it survives rematches, new rooms and a wheel reload.
@@ -80,7 +80,7 @@ const STATUS = {in: ['ok', 'Bets in'], pass: ['', 'Sitting out'], away: ['dim', 
 function betting() {
   const fresh = g.opts.secs * 1000 - (g.deadline - now()) < 1800
   return `${fresh ? `<div class="title-card"><small>${roundLine(g)}</small><h2>Place your bets</h2><i></i></div>` : ''}
-  <div class="side${fresh ? ' late' : ''}"><div class="glass"><small>${roundLine(g)}</small><h2>Place your bets</h2><div id="seats"></div><div class="pot"><span>On the table</span><b id="pot">0</b></div></div></div>
+  <div class="side${fresh ? ' late' : ''}"><small>${roundLine(g)}</small><h2>Place your bets</h2><div id="seats" class="plates"></div><div class="pot"><span>On the table</span><b id="pot">0</b></div></div>
   <div class="corner up1"><div class="ring clock"></div><strong id="ready"></strong></div><div class="five" id="five" aria-hidden="true"></div>`
 }
 function updateBetting() {
@@ -97,17 +97,34 @@ function updateBetting() {
   if ($('five').textContent !== five) { $('five').textContent = five; if (five && !calm) { $('five').classList.remove('beat'); void $('five').offsetWidth; $('five').classList.add('beat') } }
 }
 
-// ---- Winnings and standings share one board: the same rows first show the result, then climb or fall.
+// ---- Who has bet on what: stays in the top right corner from the spin until the standings.
+const SHORT = {red: 'Red', blk: 'Black', odd: 'Odd', evn: 'Even', low: '1–18', high: '19–36', d1: '1st 12', d2: '2nd 12', d3: '3rd 12', k1: 'Col 1', k2: 'Col 2', k3: 'Col 3', c0: '0–3'}
+const short = ({id, type, nums}) => SHORT[id] ?? (type === 'straight' ? String(nums[0]) : type === 'line' || type === 'street' && nums[0] ? nums[0] + '–' + nums.at(-1) : nums.join('/'))
+// Biggest stakes first, as many as fit on one line. result is only passed once the round is settled.
+function picks(result = -1) {
+  const over = result >= 0, rows = g.players.filter(p => g.bets[p.id]?.st === 'in').map(p => {
+    const all = g.bets[p.id].slip.map(([id, a]) => ({s: SPOTS.get(id), a})).sort((x, y) => y.a - x.a), hit = x => over && x.s.nums.includes(result)
+    let n = 0, room = 24
+    for (const x of all) { room -= short(x.s).length + 2.4; if (n && room < (n < all.length - 1 ? 3 : 0)) break; n++ }
+    const chip = x => `<i class="${x.s.id === 'red' || x.s.id === 'blk' ? x.s.id : ''}${hit(x) ? ' hit' : ''}">${x.s.type === 'straight' ? num(x.s.nums[0]) : short(x.s)}</i>`, rest = all.slice(n)
+    return `<div class="${over ? all.some(hit) ? 'won' : 'lost' : ''}">${pin(p)}<b>${named(p)}</b><span>${all.slice(0, n).map(chip).join('')}${rest.length ? `<i class="more${rest.some(hit) ? ' hit' : ''}">+${rest.length}</i>` : ''}</span></div>`
+  })
+  return rows.length ? `<aside class="picks${over ? ' over' : ''}" style="--n:${rows.length}"><header><b>Who’s on what</b><span>${roundLine(g)}</span></header>${rows.join('')}</aside>` : ''
+}
+// How much of the screen the picks take, so the winning number can sit below them. Sizes match .picks in style.css.
+const picksEnd = () => { const n = g.players.filter(p => g.bets[p.id]?.st === 'in').length; return n ? 5 + n * 3 : 0 }
+
+// ---- Winnings and standings share one set of slim cards: they first show the result, then climb or fall.
 let boardAt = 0
 function board() {
   const n = g.last.result, rows = new Map(g.last.rows.map(r => [r.id, r])), list = people(), size = list.length
-  const single = g.last.rows.some(r => r.single), names = {in: '', pass: 'Sat out', late: 'No bet placed', away: 'Away'}
+  const names = {in: '', pass: 'Sat out', late: 'No bet placed', away: 'Away'}
   boardAt = performance.now()
-  return `<section class="board glass" style="--n:${Math.max(5, size)}"><header><div><small id="over-title">${roundLine(g)}</small><h2 id="board-title"></h2></div><div class="landed">${single ? '<em class="star">Straight-up winner</em>' : ''}<span>${describe(n)}</span>${ball(n)}</div></header>
-  <div class="heads"><span></span><span>Profit or loss</span><span>Balance</span></div><div class="lines">${list.map(({p}) => {
+  return `<section class="board" style="--n:${size}"><header><div><small id="over-title">${roundLine(g)}</small><h2 id="board-title"></h2></div><div class="landed"><span>${describe(n)}</span>${ball(n)}</div></header>
+  <div class="lines">${list.map(({p}) => {
     const r = rows.get(p.id), bet = r?.st === 'in'
-    const sub = !r ? (E.worth(p) ? 'Joined late' : 'Out of credits') : !bet ? names[r.st] : r.net === 0 ? `Broke even · ${cr(r.stake)} staked and returned` : `Staked ${cr(r.stake)} · returned ${cr(r.gross)}`
-    return `<div class="line${r?.single ? ' single' : ''}" data-id="${esc(p.id)}"><span class="rank"></span>${pin(p)}<span class="who"><b>${named(p)}</b><small>${r?.single ? `<em class="star">Straight up on ${n}</em> ` : ''}${sub}</small></span><span class="move"></span><b class="net ${bet ? r.net > 0 ? 'up' : r.net < 0 ? 'down' : '' : 'none'}">${bet ? '' : '—'}</b><b class="bal"></b></div>`
+    const note = !r ? (E.worth(p) ? 'Joined late' : 'Out of credits') : !bet ? names[r.st] : r.single ? `<em class="star">Straight up on ${n}</em>` : r.net === 0 ? 'Broke even' : ''
+    return `<div class="line${r?.single ? ' single' : ''}" data-id="${esc(p.id)}"><span class="rank"></span>${pin(p)}<span class="who"><b>${named(p)}</b>${note ? `<small>${note}</small>` : ''}</span><span class="move"></span><b class="net ${bet ? r.net > 0 ? 'up' : r.net < 0 ? 'down' : '' : 'none'}">${bet ? '' : '—'}</b><b class="bal"></b></div>`
   }).join('')}</div></section>`
 }
 const lineOf = p => $('over').querySelector(`.line[data-id="${CSS.escape(p.id)}"]`)
@@ -147,16 +164,17 @@ function ending() {
   return `<div class="curtain soft"></div>${calm ? '' : `<div class="gold">${Array.from({length: 26}, (_, i) => `<i style="--x:${(i * 37) % 100};--t:${5 + i % 5};--w:${(i * 13 % 40) / 10};--s:${.5 + i % 4 * .22}"></i>`).join('')}</div>`}
   <div class="finale"><div class="winner"><div class="crown">${crown}</div><small>${top.length > 1 ? 'Joint winners' : 'Winner'}</small><h2>${top.map(x => named(x.p)).join(' &amp; ')}</h2>
   <div class="podium">${order.map(({p, rank}) => `<div data-rank="${rank}" style="--k:${Math.min(3, rank)}">${pin(p)}<b>${named(p)}</b><strong style="--rise:${[0, 14, 10.5, 8][rank] ?? 5}"><span>${place(rank, list)}</span>${cr(E.worth(p))}</strong></div>`).join('')}</div></div>
-  <div class="glass final"><h2>Final standings</h2>${list.map(({p, rank}) => seatRow(p, `<em class="${profit(p) > 0 ? 'up' : profit(p) < 0 ? 'down' : ''}">${signed(profit(p))}</em><b>${cr(E.worth(p))}</b>`, `<span class="rank">${place(rank, list)}</span>`)).join('')}</div>
+  <div class="final"><h2>Final standings</h2>${list.map(({p, rank}) => seatRow(p, `<em class="${profit(p) > 0 ? 'up' : profit(p) < 0 ? 'down' : ''}">${signed(profit(p))}</em><b>${cr(E.worth(p))}</b>`, `<span class="rank">${place(rank, list)}</span>`)).join('')}</div>
   <div class="honours">${E.awards(g).map((a, i) => `<div style="--k:${i}"><small>${a.name}</small><b>${a.winners.length > 3 ? a.winners.length + ' players' : a.winners.map(named).join(' &amp; ') || '—'}</b><span>${a.value}</span></div>`).join('')}</div></div>`
 }
 function view(s) {
   const t = now()
   if (s === 'lobby') {
     if (qr[0] !== room) qr = [room, inviteQR(new URL('roulette.html?room=' + room, location.href).href)]
-    const n = g.players.length
+    const n = g.players.length, here = g.players.filter(p => E.connected(p, t)).length
     return `<div class="lobby"><div>${title}<small>Scan to join · Room code</small><div class="code">${room}</div>${qr[1]}<p>Open Game Night on your phone and choose Roulette.</p></div>
-    <div class="glass"><h2>${n} / 8 players</h2>${g.players.map(p => seatRow(p, `<em>${status(g, p, t)}</em>`)).join('')}<p>${n < 2 ? (n ? 'Waiting for one more phone.' : 'The first phone to join hosts.') : 'Start from ' + named(E.seatOf(g, g.host) ?? g.players[0]) + '’s phone.'}</p><p>${summary(g)}</p></div></div>`
+    <aside class="roster"><header><b>Players</b><span>${n} / 8</span></header><div class="cards" style="--n:${Math.max(n, 1)}">${g.players.map(p => { const st = status(g, p, t), fresh = joined && !joined.has(p.id); return `<div class="${fresh ? 'arrived' : ''}${st === 'Away' ? ' away' : ''}">${pin(p)}<strong>${named(p)}</strong><em class="${st === 'Host' ? 'host' : ''}">${st === 'Online' ? 'Ready' : st}</em></div>` }).join('') || '<div class="none"><strong>Waiting for players</strong><em>The first phone to join hosts</em></div>'}</div>
+    <footer><b>${here < 2 ? n ? 'Waiting for 1 more player' : 'Scan the code to join' : `${here} ready · ${named(E.seatOf(g, g.host) ?? g.players[0])} can start`}</b><span>${summary(g)}</span></footer></aside></div>`
   }
   if (s === 'intro') return `<div class="intro"><small>European roulette · Single zero</small>${title}<p>${cr(g.opts.start)} credits each · ${g.opts.rounds} rounds · Highest balance wins</p><p>Bet on your phone, then watch the wheel.</p></div>`
   if (s === 'betting') return betting()
@@ -168,10 +186,10 @@ function view(s) {
     while(shown>1&&picks.slice(0,shown).join(' • ').length>51)shown--
     return `<div class="who94">${pin(p)}<b>${named(p)}</b><span>${picks.slice(0,shown).join(' • ')}${shown<picks.length?' <em>+'+(picks.length-shown)+' more</em>':''}</span></div>`
   }).join('')}</section>` }
-  if (s === 'spinning') return wheel?.state === 'ready' ? '' : `<div class="repair glass"><h2>The wheel is spinning</h2><p>The picture did not load. The official result will still appear here.</p>${btn('repair', 'Reload wheel', 'primary')}</div>`
+  if (s === 'spinning') return picks() + (wheel?.state === 'ready' ? '' : `<div class="repair glass"><h2>The wheel is spinning</h2><p>The picture did not load. The official result will still appear here.</p>${btn('repair', 'Reload wheel', 'primary')}</div>`)
   if (s === 'skipped') return `<div class="banner glass pop"><small>${roundLine(g)}</small><h2>No bets this round</h2><p>Nobody was charged</p></div>`
   // The wheel shows its own number. This is only for a display that missed the spin.
-  if (s === 'reveal') return wheel?.drew(g.spin.id) ? '' : `<div class="official"><small>Winner</small>${ball(g.last.result)}<small>${describe(g.last.result)}</small></div>`
+  if (s === 'reveal') return picks(g.last.result) + (wheel?.drew(g.spin.id) ? '' : `<div class="official" style="--below:${picksEnd()}"><small>Winner</small>${ball(g.last.result)}<small>${describe(g.last.result)}</small></div>`)
   if (s === 'winnings') return board()
   if (s === 'hold') { const [h, p] = rejoin[g.hold]; return `<div class="banner glass pop"><small>${g.round < g.opts.rounds ? 'Next up: round ' + (g.round + 1) + ' of ' + g.opts.rounds : ''}</small><h2>${h}</h2><p>${p}</p></div>` }
   return ending()
@@ -205,6 +223,7 @@ const SCENE = {countdown: 'betting', standings: 'winnings'}
 function paint() {
   if (!g) return
   const s = E.stage(g, now()), scene = SCENE[s] ?? s
+  if (s === 'spinning' || s === 'reveal') wheel?.leave(picksEnd())
   wheel?.present(g, s)
   wheel?.show(g.phase === 'spin' || g.phase === 'results' && g.last.result >= 0 ? g.spin : null)
   track.update(g); audioControls()
@@ -215,6 +234,7 @@ function paint() {
   if (first) {
     const same = drawn && JSON.parse(drawn)[0] === scene
     drawn = key; $('over').innerHTML = view(scene)
+    joined = scene === 'lobby' ? new Set(g.players.map(p => p.id)) : null
     if (same) for (const el of $('over').querySelectorAll('.pop')) el.style.animation = 'none'
   }
   if ($('live').dataset.stage !== s) $('live').dataset.stage = s

@@ -27,8 +27,8 @@ test('sequences rotate, and depend only on the spin', () => {
   const ids = Array.from({length: 12}, (_, i) => sequenceOf('abc/' + (i + 1))); ids.forEach((q, i) => i && assert.notEqual(q, ids[i - 1])); assert.equal(new Set(ids).size, SEQUENCES.length)
   assert.equal(sequenceOf('abc/3'), sequenceOf('abc/3')); const a = film('same/2', 9, 16 / 9), b = film('same/2', 9, 16 / 9); assert.deepEqual(a.at(8), b.at(8))
 })
-test('resting shots leave room for the board and keep the winning pocket beside it', () => {
-  for (const pocket of [0, 1, 2.5, 4, 6]) { const s = resting('board', 3, 16 / 9, pocket), [x] = project(s, 16 / 9, [2.6 * Math.cos(pocket), 0, 2.6 * Math.sin(pocket)]); assert.ok(x > .12 && x < .95, 'pocket at ' + x.toFixed(2)) }
+test('resting shots leave room for the standings on the right and keep the winning pocket beside them', () => {
+  for (const pocket of [0, 1, 2.5, 4, 6]) { const s = resting('board', 3, 16 / 9, pocket), [x] = project(s, 16 / 9, [2.6 * Math.cos(pocket), 0, 2.6 * Math.sin(pocket)]); assert.ok(x > -.95 && x < .27, 'pocket at ' + x.toFixed(2)) }
   const s = resting('bets', 0, 16 / 9, null); let left = 1, high = -1, low = 1; for (let a = 0; a < TAU; a += .05) { const [x, y] = project(s, 16 / 9, [5.03 * Math.cos(a), .45, 5.03 * Math.sin(a)]); left = Math.min(left, x); high = Math.max(high, y); low = Math.min(low, y) }
   assert.ok(left > -.62, 'clear of the player list: ' + left.toFixed(2)); assert.ok((high - low) / 2 > .8 && (high - low) / 2 < .95, 'wheel height ' + ((high - low) / 2).toFixed(2))
 })

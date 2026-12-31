@@ -76,6 +76,8 @@ export function createWheel(host, {now, managed = true, look = chosenWheel(), so
     show(spin) { if (spin?.id !== want?.id) { want = spin; sync() } },
     // True when this frame itself animated the spin, so the parent need not show the number as well.
     drew: id => state === 'ready' && (given === id || seen.has(id)),
+    // Keeps the winning number clear of the picks in the top right corner. below is in hundredths of the picture's width.
+    leave(below) { try { frame.contentDocument.documentElement.style.setProperty('--below', below) } catch {} },
     present(g, stage) {
       const tv = api()
       if (!tv || state !== 'ready') return
@@ -83,8 +85,9 @@ export function createWheel(host, {now, managed = true, look = chosenWheel(), so
       const list = g.history.slice(-6).reverse().map(([, n]) => n)
       const key = JSON.stringify(list)
       if (key !== historyKey && tv.setHistory(list)) historyKey = key
-      // Tells the 3D wheel what the TV is showing, so its camera can leave room. The classic wheel has no such call.
-      tv.stage?.({winnings: 'board', standings: 'board', reveal: 'reveal', lobby: 'lobby', intro: 'intro', end: 'end'}[stage] ?? 'bets')
+      // Tells the 3D wheel what the TV is showing, so its camera can leave room. The classic wheel only hides its number while the standings show.
+      const scene = {winnings: 'board', standings: 'board', reveal: 'reveal', lobby: 'lobby', intro: 'intro', end: 'end'}[stage] ?? 'bets'
+      if (tv.stage) tv.stage(scene); else frame.contentDocument?.body?.setAttribute('data-stage', scene)
       const phase = [g.sid, g.round, stage].join('/')
       if (phase === stageKey) return
       const cue = {betting:'place-bets', countdown:'last-call', locked:'no-more-bets'}[stage]

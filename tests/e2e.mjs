@@ -145,7 +145,7 @@ await check('15 TV figures match the room, and selections stay private', async w
   await until(() => Date.now() >= startAt, 7000, 'official spin start')
   await r.tv.waitForSelector('#live[data-stage="spinning"]', {timeout: 2500})
   assert.ok(Date.now() < endAt, 'checked before settlement')
-  assert.equal((await r.tv.textContent('#over')).trim(), '', 'nothing over the spin'); await phase(r, 'results'); await r.tv.waitForSelector('.board')
+  assert.match(await r.tv.textContent('.picks'), /Ann.*Red.*Black/); assert.equal(await r.tv.locator('.picks .hit').count(), 0, 'no result before the ball lands'); await phase(r, 'results'); await r.tv.waitForSelector('.board')
   const fmt = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-GB'), rows = Object.fromEntries(r.room().last.rows.map(x => [x.id, x])), num = v => v.toLocaleString('en-GB')
   const read = () => r.tv.$$eval('.line', l => l.map(e => ({id: e.dataset.id, i: +e.style.getPropertyValue('--i'), rank: e.querySelector('.rank').textContent, net: e.querySelector('.net').textContent, bal: e.querySelector('.bal').textContent, sub: e.querySelector('.who').textContent})))
   await until(async () => (await read()).every(l => l.bal === num(rows[l.id].bal) && (rows[l.id].st !== 'in' || l.net === fmt(rows[l.id].net))), 5000, 'figures'); let lines = await read(); assert.equal(lines.length, 4)

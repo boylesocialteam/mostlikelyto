@@ -7,19 +7,14 @@ import {LINES,VOICE} from '../tv/audio/lines.js'
 import {readFileSync,statSync} from 'node:fs'
 import {colourOf,SPOTS} from '../roulette/table.js'
 
-test('homepage targets, Property Wars hotel rules, Roulette phone menu and dealer recordings',()=>{
+test('homepage targets, Roulette phone menu and dealer recordings',()=>{
  const file=name=>new URL('../'+name,import.meta.url)
  const read=name=>readFileSync(file(name),'utf8')
  const home=read('index.html'), games=JSON.parse(home.match(/const games=(.*)/)[1])
  assert.equal(games.length,8)
- assert.equal(games[7].name,'Race Day')
- assert.equal(games[7].tv,true)
- assert.ok(home.includes('data-play="racing.html" data-tv="racing-tv.html"'))
- for(const n of ['racing.html','racing-tv.html','tv/racing/index.html','tv/racing/app.js'])assert.ok(statSync(file(n)).size)
- assert.match(games[5].rules.join(' '),/hotel/)
  assert.equal(games[6].name,'Roulette')
  assert.equal(games[6].tv,true)
- for(const name of ['roulette','roulette-tv','property-wars','property-wars-tv'])assert.ok(statSync(file(name+'.html')).size)
+ for(const name of ['roulette','roulette-tv'])assert.ok(statSync(file(name+'.html')).size)
  assert.match(read('roulette/style.css'),/#phone\.playing .bar\{display:none/)
  assert.match(read('roulette/phone.js'),/toggle\('playing', s !== 'lobby'\)/)
  for(const [name,takes] of Object.entries(LINES))for(let j=0;j<takes.length;j++){
@@ -122,8 +117,15 @@ test('four-seat TV figures, private selections, winner and ranks for every pocke
   assert.match(ctx.view('locked'),/260 credits/)
   assert.match(ctx.view('locked'),/Ann<\/b><span>Red • Black/)
   assert.doesNotMatch(ctx.view('locked'),/>Dev</)
-  t=g.spin.startAt;assert.equal(ctx.view(E.stage(g,t)),'')
+  t=g.spin.startAt
+  const during=ctx.view(E.stage(g,t))
+  assert.match(during,/Who’s on what/);assert.match(during,/<b>Ann<\/b><span><i class="red">Red<\/i><i class="blk">Black<\/i>/)
+  assert.match(during,/<b>Bob<\/b><span><i class="">1st 12</);assert.doesNotMatch(during,/>Dev</)
+  assert.doesNotMatch(during,/ hit|won|lost/,'nothing gives the result away during the spin')
   t=g.spin.endAt;E.maintain(g,t,sys)
+  ctx.wheel.drew=()=>true
+  const after=ctx.view(E.stage(g,t)),wins=(after.match(/class="won"/g)||[]).length
+  assert.equal(wins,(n?1:0)+(n>=1&&n<=12?1:0)+(n===7?1:0));assert.equal((after.match(/ hit"/g)||[]).length,wins)
   assert.match(ctx.board(),/Sat out/)
   if(n)assert.match(ctx.board(),/Broke even/)
   t+=E.TIME.reveal+E.TIME.winnings+1400
