@@ -3,7 +3,7 @@ import {esc, pin, symbols, colour} from './shared.js'
 import {silk, cloth} from './silk.js'
 import {FRACTION, PLACES} from './bets.js'
 import {TYPES} from './course/engine.js'
-import * as E from './engine.js'
+import * as E from './engine.js?v=991'
 export const $ = id => document.getElementById(id)
 export const cr = n => n.toLocaleString('en-GB')
 export const signed = n => n > 0 ? '+' + cr(n) : n < 0 ? '−' + cr(-n) : '0'
@@ -29,7 +29,7 @@ export function modal(html, look = '') { $('sheet').className = look; $('body').
 export function rules() {
   modal(`<h2>How to play</h2><p>Bet on your phone. Watch the race on the TV. The most credits after the last race wins, and equal leaders share the win.</p>
   <p>Eight runners, a new racecard every time. Tap a horse or its price, choose the bet and set your stake. Then tap Place bet before the clock runs out. Bets that aren’t placed don’t count.</p>
-  ${[['Win', 'Your horse finishes first. Paid at its full odds.'], ['Place', `Your horse finishes in the first ${PLACES === 3 ? 'three' : PLACES}. Paid at a fifth of its odds.`], ['Each way', 'Two equal bets: one to win and one to be placed. A stake of 10 costs 20.'], ['Forecast', 'Name the first two in the right order. Hard to land, so it pays the most.'], ['Cash out', 'Close your whole slip during the race for the amount shown. The offer follows where the horses are, how far is left and their prices, and is a little under fair value. It closes near the finish. The host can switch it off.'], ['Grades', 'The host picks the quality of the racing. Grade 1 is full of winners, Grade 5 is full of also-rans. The odds still decide each horse’s chance.']].map(([a, b]) => `<div class="row"><span class="grow">${a}<span>${b}</span></span></div>`).join('')}
+  ${[['Win', 'Your horse finishes first. Paid at its full odds.'], ['Place', `Your horse finishes in the first ${PLACES === 3 ? 'three' : PLACES}. Paid at a fifth of its odds.`], ['Each way', 'Two equal bets: one to win and one to be placed. A stake of 10 costs 20.'], ['Forecast', 'Name the first two in the right order. Hard to land, so it pays the most.'], ['Cash out', 'Tap twice to close your whole slip for the amount shown. Confirm before the final 8% of the race. Pending offers expire at that point. The offer follows where the horses are, how far is left and their prices, and is a little under fair value. It closes near the finish. The host can switch it off.'], ['Grades', 'The host picks the quality of the racing. Grade 1 is full of winners, Grade 5 is full of also-rans. The odds still decide each horse’s chance.']].map(([a, b]) => `<div class="row"><span class="grow">${a}<span>${b}</span></span></div>`).join('')}
   <p>Odds of 5/1 mean 10 credits win 50, and your 10 come back too. Shorter odds mean a better chance. Winnings are rounded down to a whole credit.</p>
   <p>The finishing order is drawn when betting closes. A horse’s chance follows its odds, so any runner can win. Prices reflect the last five simulated runs (latest on the right), distance, going and jumping ability. 1 is a win, P pulled up, F fell and U unseated. A short price is no guarantee. The smaller prices show how the market moved earlier, for interest only.</p>
   <p>If you disconnect, confirmed bets still run and your credits are kept. Rejoin with the same phone, browser and code.</p>

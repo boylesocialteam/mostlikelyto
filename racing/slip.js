@@ -1,7 +1,7 @@
 // The betslip as a player sees it. One bet per horse (win, each way or place), plus any forecasts.
 // The rules engine keeps its own simple rows, [id, credits]. rowsOf() writes them and groups() reads them back.
 import {pays, returned, hits, PLACES} from './bets.js'
-import {odds, placeOdds, cr} from './ui.js'
+import {odds, placeOdds, cr} from './ui.js?v=991'
 export const KINDS = {w: 'Win', e: 'Each way', p: 'Place'}
 export const keyOf = b => b.k === 'f' ? 'f' + b.n + b.m : 'h' + b.n
 export const parts = b => b.k === 'f' ? ['f' + b.n + b.m] : b.k === 'e' ? ['w' + b.n, 'p' + b.n] : [b.k + b.n]

@@ -1,6 +1,6 @@
 // Live room connection. Same approach as Roulette: one Firebase record per room, read by
 // polling and changed only with conditional (If-Match) writes, so no two devices can both win.
-import * as E from './engine.js'
+import * as E from './engine.js?v=991'
 const DB = 'https://most-likely-to-6d930-default-rtdb.europe-west1.firebasedatabase.app/rooms/gn-racing-'
 const wait = n => new Promise(r => setTimeout(r, n))
 

@@ -1,18 +1,18 @@
 // Phone page: join, bet and follow your credits. The TV shows the race.
 import {meeting} from './course/engine.js'
 const fixture=()=>meeting(g.sid,g.opts.card)
-import * as E from './engine.js'
-import {createClient, load, store, tabStore, tabLoad, myId} from './net.js'
-import {createPractice} from './practice.js'
+import * as E from './engine.js?v=991'
+import {createClient, load, store, tabStore, tabLoad, myId} from './net.js?v=991'
+import {createPractice} from './practice.js?v=991'
 import {nth} from './follow.js'
 import {checkSlip, returned, bestReturn} from './bets.js'
-import {details} from './form.js'
-import * as Live from './inplay.js'
-import {KINDS, keyOf, cost, rowsOf, groups, forecastOdds, priceOf, full, placed, cameIn, betName, terms} from './slip.js'
+import {details} from './form.js?v=991'
+import * as Live from './inplay.js?v=991'
+import {KINDS, keyOf, cost, rowsOf, groups, forecastOdds, priceOf, full, placed, cameIn, betName, terms} from './slip.js?v=991'
 import {price, GRADES, TYPES} from './course/engine.js'
 import {cover} from './cover.js'
 import {crown} from './shared.js'
-import {$, cr, signed, odds, placeOdds, btn, title, named, status, summary, raceType, raceName, kindOf, raceLine, rejoin, say, network, modal, rules, esc, pin, symbols, colour, silk, cloth} from './ui.js'
+import {$, cr, signed, odds, placeOdds, btn, title, named, status, summary, raceType, raceName, kindOf, raceLine, rejoin, say, network, modal, rules, esc, pin, symbols, colour, silk, cloth} from './ui.js?v=991'
 
 const live = location.protocol.startsWith('http')
 const STAKES = [5, 10, 25, 50, 100, 500]
@@ -193,7 +193,7 @@ function wallet(s) {
 let cashKey = ''
 function cashBar() {
   if (g.phase !== 'race' || !$('live')) return
-  const b = bet(), t = performance.now(); if (armed && (t > armed.until || b?.cash)) armed = null
+  const b = bet(), t = performance.now(); if (armed && (t >= armed.until || b?.cash || !Live.offerOpen(scene()))) armed = null
   const v = Live.offer(scene()), on = b?.st === 'in' && !b.cash && g.opts.cash, open = Live.offerOpen(scene())
   const key = !on ? b?.cash ? 'out' + b.cash.v : '' : sending ? 'send' : armed ? 'arm' + armed.v : open ? 'v' + v : live0() ? 'soon' : 'shut'
   if (key === cashKey) return
@@ -303,6 +303,10 @@ async function handle(a) {
     }
     if (a === 'cash') {
       if (sending) return
+      if (!Live.offerOpen(scene()) || (armed && performance.now() >= armed.until)) {
+        armed = null
+        return cashBar()
+      }
       if (!armed) { const v = Live.offer(scene()); if (v) armed = {v, until: performance.now() + 3200}; return cashBar() }
       const offer = armed.v; sending = true; cashBar()
       try { await line().send('cashout', {...here(), offer}) } catch (e) { say(e.message) } finally { sending = false; armed = null; if (g) cashBar() }

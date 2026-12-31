@@ -1,7 +1,7 @@
 // Offline practice. The same rules engine with computer players, no network.
-import * as E from './engine.js'
+import * as E from './engine.js?v=991'
 import {price} from './course/engine.js'
-import {cashValue, LAG} from './live.js'
+import {cashValue, LAG, cashWindowOpen} from './live.js?v=991'
 const NAMES = ['Sam', 'Alex', 'Kit', 'Fran', 'Lou', 'Jo', 'Nina', 'Omar']
 // Computer players spread their bets much as people do: a fancied runner, the odd outsider, an occasional forecast.
 function botSlip(g, bal) {
@@ -34,7 +34,7 @@ export function createPractice({me, name, bots = 3, opts = {}, onRoom}) {
       v.slip.length ? E.act(g, p.id, 'bet', v, t) : E.act(g, p.id, 'pass', v, t)
     }
     // Now and then a computer player loses its nerve and cashes out.
-    if (g.phase === 'race' && g.opts.cash) for (const p of g.players) {
+    if (g.phase === 'race' && g.opts.cash && cashWindowOpen(g.race, t)) for (const p of g.players) {
       const b = g.bets[p.id], k = g.sid + g.round + p.id + 'c'
       if (!p.bot || b?.st !== 'in' || b.cash) continue
       plan[k] ??= E.randomBelow(3) ? Infinity : g.race.startAt + (g.race.endAt - g.race.startAt) * (.3 + E.randomBelow(45) / 100)

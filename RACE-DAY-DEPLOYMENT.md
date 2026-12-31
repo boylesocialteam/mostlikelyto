@@ -1,4 +1,8 @@
-# Race Day v9.9
+# Race Day v9.9.1
+
+For v9.9 installations, the update-only package can be merged over the existing files. Keep the folder structure and refresh the TV and every phone. Create a new room after updating. Room format 105 keeps older clients with different cash-out rules out of new sessions.
+
+Cash out closes at 92% of the scheduled winning time on the room clock. The animation delay and confirmation window cannot extend that deadline. Johnny's Jury has a new VoiceStudio recording.
 
 This is the complete playable Race Day package for Game Night v9.4 and later. It includes the phone controller, TV display, course, artwork, sound effects and VoiceStudio commentary. No separate audio patch or build step is needed.
 

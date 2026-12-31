@@ -37,14 +37,20 @@ export function likely(id, c) {
   return Math.min(1, p)
 }
 const popcount = n => { let k = 0; for (; n; n &= n - 1) k++; return k }
-export const canCash = (r, t) => { const s = (t - r.startAt) / 1000 / (open(r), race.base); return s >= CASH.from && s <= CASH.until }
+// Delayed frames inform prices only. Confirmations expire on the room clock.
+export function canCash(r, t) {
+  open(r)
+  const elapsed = t - r.startAt, duration = race.base * 1000
+  return elapsed >= Math.round(duration * CASH.from) && elapsed < Math.round(duration * CASH.until)
+}
+export const cashWindowOpen = (r, now) => canCash(r, now) && canCash(r, now - LAG)
 export function cashValue(slip, r, runners, t) {
   if (!canCash(r, t)) return 0
   const {chance} = moment(r, runners, t)
   return Math.floor(CASH.keep * slip.reduce((n, [id, a]) => n + a * pays(id, runners) * likely(id, chance), 0))
 }
 // The best offer a phone could have been showing just now. Allows for the delay, a second tap and a slow connection.
-export function fairOffer(slip, r, runners, t) { let best = 0; for (let d = 0; d <= LAG + 5000; d += 200) best = Math.max(best, cashValue(slip, r, runners, t - d)); return best }
+export function fairOffer(slip, r, runners, t) { if (!cashWindowOpen(r, t)) return 0; let best = 0; for (let d = 0; d <= LAG + 5000; d += 200) best = Math.max(best, cashValue(slip, r, runners, t - d)); return best }
 
 const LADDER = ['1/100', '1/50', '1/33', '1/20', '1/16', '1/12', '1/10', '1/8', '1/6', '1/5', '2/9', '1/4', '2/7', '3/10', '1/3', '4/11', '2/5', '4/9', '1/2', '4/7', '8/13', '4/6', '8/11', '4/5', '10/11', 'EVS', '11/10', '6/5', '5/4', '11/8', '6/4', '13/8', '7/4', '15/8', '2/1', '9/4', '5/2', '11/4', '3/1', '10/3', '7/2', '4/1', '9/2', '5/1', '11/2', '6/1', '13/2', '7/1', '15/2', '8/1', '9/1', '10/1', '11/1', '12/1', '14/1', '16/1', '18/1', '20/1', '25/1', '28/1', '33/1', '40/1', '50/1', '66/1', '80/1', '100/1', '150/1', '200/1', '500/1']
 const RUNGS = LADDER.map(o => Math.log(price(o)))

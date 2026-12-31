@@ -4,9 +4,9 @@
 import {openWallet, normalWallet, hold, release, settle, netWorth, held} from '../credits.js'
 import {checkSlip, payout, drawOrder, hits} from './bets.js'
 import {TYPES, SIMS, card, length, price} from './course/engine.js'
-import {fairOffer, canCash, LAG} from './live.js'
+import {fairOffer, cashWindowOpen} from './live.js?v=991'
 
-export const VERSION = 104
+export const VERSION = 105
 export const TIME = {intro: 7000, lead: 5000, reveal: 6500, winnings: 6500, table: 5000, skip: 3600, countdown: 10000}
 export const RESULTS = TIME.reveal + TIME.winnings + TIME.table
 export const AWAY = 35000, HOST_AWAY = 45000, TV_AWAY = 18000, EXPIRES = 21600000
@@ -245,7 +245,7 @@ export function act(g, id, a, v, t, sys = live) {
     need(g.opts.cash, 'Cash out is switched off for this game.')
     need(v?.sid === g.sid && v?.n === g.round && g.phase === 'race', 'That race has gone.')
     need(b?.st === 'in', 'You have no bets on this race.')
-    need(canCash(g.race, t - LAG) || canCash(g.race, t - LAG - 3000), 'Cash out has closed for this race.')
+    need(cashWindowOpen(g.race, t), 'Cash out has closed for this race.')
     need(Number.isSafeInteger(v.offer) && v.offer > 0 && v.offer <= fairOffer(b.slip, g.race, runnersOf(g), t), 'That offer has gone. Try the new one.')
     b.cash = {v: v.offer, at: t}
   } else if (['bet', 'cancel', 'pass', 'unpass'].includes(a)) {

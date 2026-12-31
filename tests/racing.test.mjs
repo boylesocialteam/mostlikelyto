@@ -179,3 +179,48 @@ test('connections: every horse has a real trainer, and nobody rides twice in a r
   }
   assert.ok(own / all > .8, 'most horses keep a jockey who has really ridden them')
 })
+
+test('cash out closes on the room clock, even for a previously valid offer', async () => {
+  const {cashWindowOpen,cashValue,LAG,fairOffer} = await import('../racing/live.js?v=991')
+  for(const [type,y] of Object.entries(TYPES)) {
+    const g=room(2), b=toBet(g), slip=[['w3',100]]
+    for(const id of ids(2)) E.act(g,id,'bet',v(g,slip),b+1,sys)
+    // Use each course duration with the same locked order and stake.
+    const r=g.race
+    r.type=type
+    const finish=r.startAt+y.sec*1000, close=r.startAt+y.sec*920
+    g.deadline=r.endAt=r.startAt+Math.round(length(type,r.sim)*1000)
+    const runners=E.runnersOf(g), offer=cashValue(slip,r,runners,close-1-LAG)
+    assert.ok(offer>0)
+    const cmd={sid:g.sid,n:g.round,offer}
+    assert.ok(cashWindowOpen(r,close-1))
+    alive(g,close-1)
+    E.act(g,'p0','cashout',cmd,close-1,sys)
+    assert.equal(g.bets.p0.cash.v,offer)
+    for(const t of [close,close+1,finish-1,finish,finish+950]) {
+      alive(g,t)
+      assert.equal(cashWindowOpen(r,t),false)
+      assert.equal(fairOffer(slip,r,runners,t),0)
+      assert.throws(()=>E.act(g,'p1','cashout',cmd,t,sys),/Cash out has closed/)
+      assert.ok(!g.bets.p1.cash)
+    }
+  }
+})
+test('VoiceStudio jump commentary has the reviewed Johnny’s Jury clip and intact boundaries', async () => {
+  const {createHash}=await import('node:crypto')
+  const read=name=>fs.readFileSync(new URL('../tv/racing/assets/'+name,import.meta.url))
+  const {n,flat}=JSON.parse(read('call.json')), data=read('call-jump.bin')
+  assert.equal(n.length,flat+JUMP.length)
+  let end=0
+  for (const row of n.slice(flat)) {
+    const [start,size]=row[0]
+    assert.equal(start,end)
+    assert.deepEqual(row[1],row[0])
+    end=start+size
+  }
+  assert.equal(end,data.length)
+  const index=JUMP.indexOf("Johnny's Jury")
+  assert.ok(index>=0)
+  const [at,len]=n[flat+index][0]
+  assert.equal(createHash('sha256').update(data.subarray(at,at+len)).digest('hex'),'a15518a5220ebf0980a8781dda342abf7ec951da8c10885969fa5d97ead2ac5a')
+})

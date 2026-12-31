@@ -1,13 +1,13 @@
 // The race on a phone: a moving bird's-eye view of the runners, your bets as they stand, live prices and the room's standings.
 // It runs a moment behind the TV and only shows what the TV has already shown.
-import {LAG, moment, livePrice, lengths, cashValue, canCash} from './live.js'
+import {LAG, moment, livePrice, lengths, cashValue, cashWindowOpen} from './live.js?v=991'
 import {race, furlongs, distance} from './course/engine.js'
 import {runners as CLOTHS} from './course/runners.js'
 import {payout, hits, returned} from './bets.js'
 import {nth} from './follow.js'
-import {$, cr, signed, odds, esc, pin, named, silk, cloth} from './ui.js'
-import * as E from './engine.js'
-import {groups, betName} from './slip.js'
+import {$, cr, signed, odds, esc, pin, named, silk, cloth} from './ui.js?v=991'
+import * as E from './engine.js?v=991'
+import {groups, betName} from './slip.js?v=991'
 
 const COAT = ['#9a5630', '#23201f', '#b9b5ae', '#3d261b', '#74402a', '#8d8f94', '#7a4323', '#4a2f20']
 const dark = new Set([4, 8]), {min, max, sin, PI, floor, round, abs} = Math
@@ -83,8 +83,8 @@ export function update(c) {
   const list = E.contenders(g).map(p => { const q = g.bets[p.id], bal = q?.st === 'in' ? p.wallet.bal + (q.cash?.v ?? (waiting ? q.stake : payout(q.slip, m.order, F))) : E.worth(p); return {p, q, bal} }).sort((x, y) => y.bal - x.bal)
   for (const {p, q, bal} of list) { const el = $('lv-table').querySelector(`[data-p="${CSS.escape(p.id)}"]`); if (!el) continue; el.style.setProperty('--i', list.findIndex(x => x.p === p)); set(el.querySelector('.pos'), String(1 + list.filter(x => x.bal > bal).length)); set(el.querySelector('.gap'), q?.cash ? 'Cashed out' : q?.st === 'in' ? cr(q.stake) + ' staked' : 'No bet'); const d = q?.st === 'in' ? bal - p.wallet.bal - q.stake : 0, px = el.querySelector('.px'); set(px, cr(bal)); px.className = 'px' + (waiting || !d ? '' : d > 0 ? ' win' : ' lose') }
 }
-export const offer = c => { const b = c.g.bets[c.me]; return b?.st === 'in' && !b.cash && c.g.phase === 'race' && c.g.opts.cash ? cashValue(b.slip, c.g.race, c.field, clock()) : 0 }
-export const offerOpen = c => c.g.phase === 'race' && canCash(c.g.race, clock())
+export const offer = c => { const b = c.g.bets[c.me]; return b?.st === 'in' && !b.cash && offerOpen(c) && c.g.opts.cash ? cashValue(b.slip, c.g.race, c.field, clock()) : 0 }
+export const offerOpen = c => c.g.phase === 'race' && cashWindowOpen(c.g.race, c.now())
 
 // ---- the picture. A steady clock that follows the screen's frames and leans gently towards the room's.
 function clock() { return live?.t && performance.now() - live.at < 400 ? live.t : ctx.now() - LAG }

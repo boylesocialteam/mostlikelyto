@@ -2,7 +2,7 @@
 // All of it is worked out from the race and the horse's name, so every phone shows the same card. Jockeys and trainers are real and come from course/connections.js.
 // It is there for atmosphere. The only thing that decides a horse's chance is its price.
 import {hash, rng} from './course/sims.js'
-import {LADDER} from './live.js'
+import {LADDER} from './live.js?v=991'
 const stones = lb => Math.floor(lb / 14) + '-' + lb % 14
 const five = v => 1 + Math.min(4, Math.floor(v * 5))
 let last = '', saved = []

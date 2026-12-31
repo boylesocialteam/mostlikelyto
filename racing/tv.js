@@ -1,15 +1,15 @@
 // TV page. Creates or shows a room, never takes a seat. The 3D racecourse fills the screen.
 import {meeting} from './course/engine.js'
 const fixture=()=>meeting(g.sid,g.opts.card)
-import * as E from './engine.js'
-import {createClient, load} from './net.js'
-import {createPractice} from './practice.js'
-import {createScene} from './scene.js?v=990'
+import * as E from './engine.js?v=991'
+import {createClient, load} from './net.js?v=991'
+import {createPractice} from './practice.js?v=991'
+import {createScene} from './scene.js?v=991'
 import {createSound, cues} from './sound.js'
 import {running, nth} from './follow.js'
 import {cover} from './cover.js'
 import {inviteQR, crown} from './shared.js'
-import {$, cr, signed, odds, btn, title, named, status, summary, raceType, raceName, kindOf, raceLine, rejoin, say, network, modal, rules, fullscreen, esc, pin, silk, cloth} from './ui.js'
+import {$, cr, signed, odds, btn, title, named, status, summary, raceType, raceName, kindOf, raceLine, rejoin, say, network, modal, rules, fullscreen, esc, pin, silk, cloth} from './ui.js?v=991'
 
 const live = location.protocol.startsWith('http')
 let g = null, room = '', client, practice = null, scene = null, busy = false, sid = null, drawn = '', qr = ['', ''], heard = null
