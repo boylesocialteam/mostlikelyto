@@ -22,7 +22,7 @@ export function network(text = '') { const el = $('network'); if (el.textContent
 export function modal(html) { $('body').innerHTML = html; $('alerts').textContent = ''; if (!$('sheet').open) $('sheet').showModal(); $('sheet').scrollTop = 0 }
 export function rules() {
   modal(`<h2>How to play</h2><p>Bet on your phone. Watch the wheel on the TV. The most credits after the last round wins, and equal leaders share the win.</p>
-  <p>Pick a chip, then tap the table or drag the chip on. Drop it on a line or a corner to cover several numbers, or choose Split, Street, Corner or Six line first. Quick shows the simple bets as big buttons and uses the same slip. Tap Confirm before the clock runs out. Unconfirmed chips are not played.</p>
+  <p>Pick a chip, then tap the table or drag the chip on. Tap a line between two numbers for a split, where four meet for a corner, or the outside edge of a row for a street or six line. Hold to see what a spot covers, slide to change it and lift to place your chip. Quick shows the simple bets as big buttons and uses the same slip. Tap Confirm before the clock runs out. Unconfirmed chips are not played.</p>
   <h3>Total returned on a winning credit</h3>
   ${[['Straight up, including 0', 36], ['Split', 18], ['Street or trio', 12], ['Corner or first four', 9], ['Six line', 6], ['Dozen or column', 3], ['Red, black, odd, even, low, high', 2]].map(([a, b]) => `<div class="row"><span class="grow">${a}</span><b>${b}</b></div>`).join('')}
   <p>Returns include your stake. Zero loses every outside bet. You can change confirmed bets until betting closes.</p>

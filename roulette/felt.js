@@ -28,7 +28,7 @@ export function placeOf({type, id, nums}) {
   if (type === 'line' || type === 'street' && real.length === 3 || id === 'c0') u = 0
   return [u, v]
 }
-// The bet under a point, for a chip dropped on the table. Lines and corners have a margin so a finger can find them.
+// The bet under a point, for a tap or a chip dropped on the table. Lines and corners have a margin so a finger can find them.
 export function snap(u, v, reach = .23) {
   if (u < -reach || u > 3 || v < 0 || v > 14) return null
   u = Math.max(0, Math.min(2.999, u)); v = Math.min(13.999, v)
@@ -44,12 +44,10 @@ export function snap(u, v, reach = .23) {
 }
 
 // ---- Views
-export const MODES = [['straight', 'Single'], ['split', 'Split'], ['street', 'Street'], ['corner', 'Corner'], ['line', 'Six line']]
-export function tableView(mode) {
+export function tableView() {
   const out = (id, label, cl = '') => `<button type="button" data-spot="${id}" class="${cl}"><span>${label}</span></button>`
   const cell = n => { const c = n ? (n - 1) % 3 + 1 : 1, r = n ? Math.ceil(n / 3) + 1 : 1; return `<button type="button" data-n="${n}" class="${colourOf(n)}" style="--r:${r};--c:${c};--f:${4 - c}">${n}</button>` }
-  return `<div class="modes" role="group" aria-label="Bet type">${MODES.map(([m, label]) => `<button type="button" data-mode="${m}" aria-pressed="${m === mode}">${label}</button>`).join('')}</div>
-  <div class="table" id="table"><div class="outs evens">${out('low', '1–18')}${out('evn', 'Even')}${out('red', 'Red', 'red')}${out('blk', 'Black', 'blk')}${out('odd', 'Odd')}${out('high', '19–36')}</div>
+  return `<div class="table" id="table"><div class="outs evens">${out('low', '1–18')}${out('evn', 'Even')}${out('red', 'Red', 'red')}${out('blk', 'Black', 'blk')}${out('odd', 'Odd')}${out('high', '19–36')}</div>
   <div class="outs dozens">${out('d1', '1st 12')}${out('d2', '2nd 12')}${out('d3', '3rd 12')}</div>
   <div class="nums">${seq(37).map(cell).join('')}${[1, 2, 3].map(c => `<button type="button" data-spot="k${c}" class="col" style="--r:14;--c:${c};--f:${4 - c}">2 to 1</button>`).join('')}<div class="spots" id="spots"></div></div></div>`
 }

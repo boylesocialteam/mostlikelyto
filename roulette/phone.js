@@ -4,7 +4,7 @@ import {createClient, load, store, tabStore, tabLoad, myId} from './net.js'
 import {createPractice} from './practice.js'
 import {createWheel} from './wheel.js'
 import {SPOTS, colourOf, stakeOf, payout} from './table.js'
-import {MODES, disc, placeOf, snap, rackFor, tableView, quickView, numberPad, outcomes, outlook, map} from './felt.js'
+import {disc, placeOf, snap, rackFor, tableView, quickView, numberPad, outcomes, outlook, map} from './felt.js'
 import {cover} from './cover.js'
 import {crown} from './shared.js'
 import {$, cr, signed, num, ball, describe, btn, title, named, status, summary, roundLine, rejoin, say, network, modal, rules, esc, pin, symbols, colour} from './ui.js'
@@ -12,7 +12,7 @@ import {$, cr, signed, num, ball, describe, btn, title, named, status, summary, 
 const live = location.protocol.startsWith('http') && !globalThis.ROULETTE_PREVIEW
 const TV = '<svg class="tv" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4H22V17H2ZM8 21H16M12 17V21" stroke-linejoin="round" stroke-linecap="round"/></svg>'
 let g = null, room = '', client, practice = null, wheel = null, busy = false, token = 0, drawn = '', seen = ''
-let slip = new Map(), undo = [], chip = 10, mode = 'straight', aim = null, touched = '', slipKey = '', op = '', sending = false, dropped = ''
+let slip = new Map(), undo = [], chip = 10, slipKey = '', op = '', sending = false, dropped = ''
 // How this person likes to bet. Kept on this phone.
 let view = load('view') === 'table' ? 'table' : 'quick', open = false, buzzing = load('buzz') !== 'off'
 
@@ -35,7 +35,10 @@ function entry() {
   if ($('join')) $('join').onsubmit = e => { e.preventDefault(); handle('join') }
 }
 function leave() { document.documentElement.classList.remove('still'); wheel?.destroy(); wheel = null; practice?.close(); practice = null; g = null; drawn = seen = ''; entry() }
+// Fetched ahead, so the wheel is already turning when the waiting screen opens.
+const ready = new Image()
 function accept(next, code) {
+  if (!ready.src) ready.src = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'roulette/wheel-still.webp' : 'roulette/wheel-spin.webp'
   g = next; room = code
   document.body.className = ''; $('entry').hidden = true; $('phone').hidden = false
   paint()
@@ -44,17 +47,16 @@ function accept(next, code) {
 function syncSlip() {
   const k = g.sid + '/' + g.round
   if (slipKey === k) return
-  slipKey = k; undo = []; aim = null; op = ''; touched = ''; open = false
+  slipKey = k; undo = []; op = ''; open = false
   const saved = tabLoad('draft')
   slip = new Map(saved?.k === k ? saved.slip.filter(([id, a]) => SPOTS.has(id) && a > 0) : [])
 }
 function edit(next, spot = '') {
   undo.push([...slip]); if (undo.length > 60) undo.shift()
-  slip = new Map(next); touched = spot; dropped = spot; op = ''; tabStore('draft', {k: slipKey, slip: [...slip]}); paintBets()
+  slip = new Map(next); dropped = spot; op = ''; tabStore('draft', {k: slipKey, slip: [...slip]}); paintBets()
 }
 function place(id) {
   if (bet()?.st !== 'open' || sending) return
-  aim = null
   const left = me().wallet.bal - total()
   if (left <= 0) { paintBets(); return say('Every credit is on the table.') }
   if (chip > left) { paintBets(); return say(`Only ${cr(left)} left to stake. Choose a smaller chip.`) }
@@ -80,17 +82,6 @@ function keep() {
   kept = k; const list = rounds().filter(x => x.n !== g.round).slice(-39), row = done ? g.last.rows.find(r => r.id === myId) : null
   tabStore('rounds', {sid: g.sid, list: [...list, {n: g.round, slip: b.slip, stake: b.stake, bal: row?.bal}]})
 }
-// Combination bets in two easy taps: pick a number, then a highlighted neighbour or a listed option.
-const optionsFor = () => aim === null ? [] : [...SPOTS.values()].filter(s => s.type === mode && s.nums.includes(aim))
-function tapNumber(n) {
-  if (mode === 'straight') return place('n' + n)
-  if (aim !== null && aim !== n) { const hit = optionsFor().filter(s => s.nums.includes(n)); if (hit.length === 1) return place(hit[0].id) }
-  aim = aim === n ? null : n
-  const all = optionsFor()
-  if (all.length === 1) return place(all[0].id)
-  paintBets()
-}
-
 function pastLine() {
   const h = g.history.slice(-10).reverse()
   return h.length ? `<button type="button" class="past" data-a="history" aria-label="Previous results">${h.map(([, r]) => num(r)).join('')}<em>Look back</em></button>` : ''
@@ -109,21 +100,20 @@ function paintBets() {
   // Quick bets shows chips on numbers and combinations too, so nothing on the slip is out of sight.
   if ($('picked')) { const singles = [...slip].filter(([id]) => SPOTS.get(id).type === 'straight'), rest = inside.length; $('picked').innerHTML = singles.slice(0, 4).map(([id]) => num(+id.slice(1))).join('') + (singles.length > 4 ? `<em>+${singles.length - 4}</em>` : '') + (rest ? `<em>${rest} on the table</em>` : '') }
   dropped = ''
-  light(optionsFor())
-  for (const b of $('panel').querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === mode)
+  light()
   dockBets()
 }
-function light(opts, only = false) {
+// Outline the numbers a bet covers. dim darkens the rest, while a chip is being dragged.
+function light(spot, dim = false) {
   const T = $('table'); if (!T) return
-  const lit = new Set(opts.flatMap(s => s.nums)); T.classList.toggle('aiming', only || aim !== null)
-  for (const b of T.querySelectorAll('[data-n]')) { const n = +b.dataset.n; b.classList.toggle('picked', !only && n === aim); b.classList.toggle('lit', (only || n !== aim) && lit.has(n)) }
+  const lit = new Set(spot?.nums); T.classList.toggle('aiming', dim)
+  for (const b of T.querySelectorAll('[data-n]')) b.classList.toggle('lit', lit.has(+b.dataset.n))
 }
-function dockBets(opts = optionsFor()) {
+function dockBets() {
   const bal = me().wallet.bal, rack = rackFor(bal), rows = [...slip], o = outcomes(rows), stake = o.stake, last = tabLoad('last'), again = last?.sid === g.sid && last.slip.length
   if (!rack.some(([v]) => v === chip)) chip = rack[0][0]
-  const name = MODES.find(m => m[0] === mode)[1].toLowerCase(), hint = view === 'quick' ? 'Pick a chip, then tap a bet.' : mode === 'straight' ? 'Pick a chip, then tap or drag it on.' : aim === null ? `Tap a number to choose its ${name}.` : 'Choose one.'
-  const top = opts.length ? `<div class="pickers">${opts.map(s => btn('opt-' + s.id, s.nums.length > 4 ? s.nums[0] + '–' + s.nums.at(-1) : s.nums.join(' · '))).join('')}</div>`
-    : stake ? `<button type="button" class="slipbar" data-a="slip" aria-expanded="${open}" aria-controls="slip"><span><b id="stake">${cr(stake)}</b> · ${rows.length} ${rows.length === 1 ? 'bet' : 'bets'}</span><span class="${o.profit > 0 ? 'up' : 'down'}"><em>Best result </em>${signed(o.profit)}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 12.5l6-6 6 6"/></svg></button>`
+  const hint = view === 'quick' ? 'Pick a chip, then tap a bet.' : 'Tap a number, or the lines between them.'
+  const top = stake ? `<button type="button" class="slipbar" data-a="slip" aria-expanded="${open}" aria-controls="slip"><span><b id="stake">${cr(stake)}</b> · ${rows.length} ${rows.length === 1 ? 'bet' : 'bets'}</span><span class="${o.profit > 0 ? 'up' : 'down'}"><em>Best result </em>${signed(o.profit)}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 12.5l6-6 6 6"/></svg></button>`
     : `<div class="hint"><span>${hint}</span><b id="stake" hidden>0</b></div>`
   const drawer = open && stake ? `<div class="drawer" id="slip"><div class="sheet-rows">${rows.map(([id, a]) => { const s = SPOTS.get(id); return `<div class="row"><span class="grow">${s.label}<span>Returns ${cr(a * s.pays)} if it wins</span></span>${btn('less-' + id, '−', 'step', `aria-label="Take ${chip} off ${s.label}"`)}<b>${cr(a)}</b>${btn('more-' + id, '+', 'step', `aria-label="Add ${chip} to ${s.label}" ${chip > bal - stake ? 'disabled' : ''}`)}</div>` }).join('')}</div>${sums(o)}<p>${outlook(o)}. ${rows.length > 1 ? 'Best result adds up every bet that wins on the same number.' : ''}</p></div>` : ''
   const at = $('actions').querySelector('.sheet-rows')?.scrollTop ?? 0
@@ -148,7 +138,17 @@ function lookBack(n) {
   modal(`<small>Round ${n}</small><div class="landing">${ball(r)}<div><h2>${describe(r)}</h2>${m ? `<p class="${gross > m.stake ? 'up' : gross < m.stake ? 'down' : ''}">${signed(gross - m.stake)} for you</p>` : '<p>You had no bets on this phone.</p>'}</div></div>${m ? `<div class="sums"><div><span>Staked</span><b>${cr(m.stake)}</b></div><div><span>Returned</span><b>${cr(gross)}</b></div><div><span>Balance after</span><b>${m.bal === undefined ? '—' : cr(m.bal)}</b></div></div>${map(m.slip, r)}<h3>Your bets</h3>${slipRows(m.slip, r)}` : ''}${btn('history', 'All results')}`)
 }
 const standings = () => E.ranking(g).map(({p, rank}) => `<div class="row ${p.id === myId ? 'me' : ''}"><b>${rank}</b>${pin(p)}<span class="grow">${named(p)}${p.id === myId ? ' · You' : ''}<span>${E.worth(p) ? status(g, p, now()) : 'Out of credits'}</span></span><b>${cr(E.worth(p))}</b></div>`).join('')
-const watch = (h, p, extra = '') => `<div class="hero">${TV}<h2>${h}</h2><p>${p}</p>${extra}</div>`
+// The 3D wheel from the TV, spinning. Used wherever a player is waiting. A still picture for anyone who prefers less motion.
+const spinning = (inside = '', cl = '') => `<div class="scene ${cl}"><picture><source media="(prefers-reduced-motion: reduce)" srcset="roulette/wheel-still.webp"><img src="roulette/${cl === 'still' ? 'wheel-still' : 'wheel-spin'}.webp" alt="" width="760" height="480"></picture>${inside}</div>`
+const watch = (h, p, cl = '') => `<div class="wait">${spinning('', cl)}<div class="words"><h2>${h}</h2><p>${p}</p></div></div>`
+function opening() {
+  const rack = rackFor(g.opts.start), pays = [[36, 'Single number', 'Tap the middle of a square'], [18, 'Split', 'Tap the line between two numbers'], [9, 'Corner', 'Tap where four numbers meet'], [12, 'Street', 'Tap the left edge of a row'], [2, 'Red, black, odd or even', 'Tap the boxes at the side']]
+  return `<div class="wait">${spinning(`<div class="over"><small>European table · Single zero</small><h2>Tonight’s table</h2><em class="rounds">${g.opts.rounds} rounds</em></div>`, 'tall')}
+  <div class="opens"><span>Betting opens in <b id="opens"></b></span><i><u id="opensbar"></u></i></div></div>
+  <ol class="steps"><li><span class="demo">${disc(25)}</span><b>Pick a chip</b><small>${cr(rack[0][0])} up to ${cr(rack.at(-1)[0])}</small></li><li><span class="demo cells"><i class="red">16</i><i>17</i>${disc(25)}</span><b>Tap the table</b><small>Numbers or lines</small></li><li><span class="demo ok">Confirm</span><b>Lock it in</b><small>Before time’s up</small></li></ol>
+  <h3>What a winning chip returns</h3><div class="pays">${pays.map(([x, name, how], i) => `<div class="${i ? '' : 'next'}"><b>${x}×</b><span>${name}<small>${how}</small></span>${i ? '' : '<em>Top prize</em>'}</div>`).join('')}</div>
+  <p class="goal">Everyone starts with ${cr(g.opts.start)} credits. The highest balance after round ${g.opts.rounds} wins.</p>`
+}
 
 function wallet(s) {
   const p = me(), b = bet(), stake = b?.st === 'in' && ['betting', 'spin'].includes(g.phase) ? b.stake : 0, menu = btn('menu', '•••', 'dots', 'aria-label="Menu"')
@@ -163,15 +163,15 @@ function screen(s) {
     ${g.players.map(q => `<div class="row">${pin(q)}<span class="grow">${named(q)}${q === p ? ' · You' : ''}<span>${status(g, q, t)}</span></span>${host() && q !== p ? btn('remove-' + q.id, 'Remove') : ''}</div>`).join('')}
     ${host() ? btn('settings', 'Game settings', 'wide') : '<p style="margin-top:14px">Waiting for the host to start.</p>'}${btn('rules', 'How to play', 'wide')}`,
     host() ? (g.players.length < 2 ? '<p>Share the code with another player.</p>' : !E.tvOn(g, t) ? '<p>Connect a TV to start.</p>' : btn('start', 'Start game', 'primary wide')) : '']
-  if (s === 'intro') return [watch('Look at the TV', `${cr(g.opts.start)} credits each. ${g.opts.rounds} rounds. Highest balance wins.`, '<p>Your table opens in a moment.</p>') + rulesBrief(), '']
+  if (s === 'intro') return [opening(), '']
   if (s === 'betting' || s === 'countdown') {
-    if (b?.st === 'open') return [(view === 'quick' ? quickView() : tableView(mode)) + pastLine(), null]
+    if (b?.st === 'open') return [(view === 'quick' ? quickView() : tableView()) + pastLine(), null]
     if (b?.st === 'in') { const [ready, all] = E.readyCount(g); return [`<div class="hero slim good"><div class="tick" aria-hidden="true"></div><div><h2>Bets confirmed</h2><p>${ready < all ? `Waiting for ${all - ready} more ${all - ready === 1 ? 'player' : 'players'}.` : 'Everyone is ready.'} Then look up at the TV.</p></div></div>${mySlip(b)}`, btn('cancel', 'Change my bets', 'wide')] }
     if (b?.st === 'pass') return [watch('Sitting this one out', 'No credits staked this round. Watch the wheel on the TV.'), btn('unpass', 'Place bets after all', 'wide')]
     return [E.worth(p) ? watch('You’re in next round', 'Your table opens when this spin finishes.') : watch('Out of credits', 'You can still watch the wheel and follow the standings.') + '<h3>Standings</h3>' + standings(), '']
   }
   if (s === 'locked' || s === 'spinning') return [(practice ? '<div class="practice" id="wheel"></div>' : `<div class="hero slim">${TV}<div><h2>${s === 'locked' ? 'No more bets' : 'Eyes on the TV'}</h2><p>${b?.st === 'in' ? 'Your bets are safe.' : b?.st === 'late' ? 'Time ran out, so no bets were placed. Nothing was charged.' : 'You have no bets on this spin.'}</p></div></div>`) + (b?.st === 'in' ? mySlip(b) : practice ? '<p>No bets this round.</p>' : '<h3>Standings</h3>' + standings()), '']
-  if (s === 'skipped') return [watch('No bets this round', 'Nobody staked anything, so the wheel stays still. Nothing was charged.'), '']
+  if (s === 'skipped') return [watch('No bets this round', 'Nobody staked anything, so the wheel stays still. Nothing was charged.', 'still'), '']
   if (['reveal', 'winnings', 'standings'].includes(s)) {
     const r = g.last.rows.find(r => r.id === myId), n = g.last.result, up = r ? (r.was || r.rank) - r.rank : 0, place = n => ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'][n]
     const words = !r?.stake ? '' : r.single ? 'Straight up on the number!' : r.net > 0 ? 'You won this round.' : r.net === 0 ? 'You broke even.' : r.gross ? 'Some of your bets came in.' : 'No winning bets this time.'
@@ -183,7 +183,6 @@ function screen(s) {
   return [`<div class="hero good"><div style="width:62px;margin:auto">${crown}</div><small>${top.length > 1 ? 'Joint winners' : 'Winner'}</small><h2>${top.map(x => named(x.p)).join(' &amp; ')}</h2><p>${cr(E.worth(top[0].p))} credits${mine && mine.rank > 1 ? ` · You finished ${['', '', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'][mine.rank]}` : ''}</p></div><h3>Final standings</h3>${standings()}<h3>Match awards</h3><div class="awards">${E.awards(g).map(a => `<div><small>${a.name}</small><strong>${a.winners.map(named).join(', ') || '—'}</strong><span>${a.value}</span></div>`).join('')}</div>`,
     practice ? btn('practice', 'New practice game', 'primary wide') : host() ? `<div class="go">${btn('lobby', 'Back to lobby')}${btn('start', 'Play again', 'primary')}</div>${E.tvOn(g, t) ? '' : '<p>Connect the TV to play again.</p>'}` : '<p>Waiting for the host.</p>']
 }
-const rulesBrief = () => `<div class="row"><span class="grow">Pick a chip and tap a bet<span>Use Quick for simple bets or Table for combinations</span></span></div><div class="row"><span class="grow">Confirm before the clock runs out<span>Unconfirmed chips are not played</span></span></div>`
 
 function paint() {
   if (!g || !me()) return
@@ -197,13 +196,14 @@ function paint() {
   if (key !== drawn) {
     drawn = key
     const [html, foot] = screen(s), top = [g.sid, g.round, g.phase, st].join()
-    $('phone').classList.toggle('betting', wait && st === 'open'); document.documentElement.classList.toggle('still', wait && st === 'open'); $('phone').classList.toggle('playing', s !== 'lobby')
-    $('dock').hidden = s === 'lobby'; $('dock').innerHTML = s === 'lobby' ? '' : wallet(s)
+    $('phone').classList.toggle('betting', wait && st === 'open'); document.documentElement.classList.toggle('still', wait && st === 'open'); const bar = s === 'lobby' || s === 'intro' // The title bar instead of the wallet
+    $('phone').classList.toggle('playing', !bar); $('dock').hidden = bar; $('dock').innerHTML = bar ? '' : wallet(s)
     if (!(practice && g.phase === 'spin' && $('wheel'))) { wheel?.destroy(); wheel = null; $('panel').innerHTML = html }
     if (foot === null) { fit(); paintBets() } else $('actions').innerHTML = foot
     if (practice && $('wheel') && !wheel) { wheel = createWheel($('wheel'), {now, managed: false, look: 'classic'}); wheel.unlock(); wheel.show(g.spin) }
     if (seen !== top) { seen = top; scrollTo(0, 0); if ($('sheet').open && ['betting', 'spin', 'end'].includes(g.phase)) $('sheet').close() }
   }
+  if (s === 'intro' && $('opens')) { const left = Math.max(0, g.deadline - t); $('opens').textContent = Math.max(1, Math.ceil(left / 1000)); $('opensbar').style.width = Math.min(100, 100 - left / E.TIME.intro * 100) + '%' }
   const c = $('dock').querySelector('.clock')
   if (c) { const left = Math.max(0, g.deadline - t); c.textContent = Math.ceil(left / 1000); c.style.setProperty('--left', left / g.opts.secs / 10 + '%'); c.classList.toggle('hot', s === 'countdown') }
 }
@@ -213,11 +213,12 @@ const wide = matchMedia('(min-aspect-ratio: 1.1/1) and (min-width: 560px)')
 function fit() {
   const P = $('panel'), T = $('table'); more(); if (!T || !T.classList.contains('table') || !$('actions').firstChild && !P.clientHeight) return
   if (!$('actions').firstChild) dockBets()
-  const css = getComputedStyle(P), rows = wide.matches ? 5 : 14, spare = P.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom) - P.querySelector('.modes').offsetHeight - 8 - 14 - (rows - 1) * 3
+  const css = getComputedStyle(P), rows = wide.matches ? 5 : 14, spare = P.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom) - (wide.matches ? 23 : 14) - (rows - 1) * 3
   const past = P.querySelector('.past'), row = (spare - (past ? 38 : 0)) / rows, roomy = row >= (wide.matches ? 44 : 33)
   if (past) past.classList.toggle('below', !roomy)
   const size = roomy ? row : spare / rows
   T.style.setProperty('--row', Math.min(wide.matches ? 92 : 58, size >= (wide.matches ? 38 : 29.500) ? size : wide.matches ? 42 : 36).toFixed(2) + 'px'); more()
+  T.classList.toggle('fits', P.scrollHeight - P.clientHeight < 5) // With nothing to scroll, a finger can slide freely between bets.
 }
 // A soft shadow above the chips says there is more table below.
 const more = () => { const P = $('panel'); $('phone').classList.toggle('more', P.scrollHeight - P.clientHeight - P.scrollTop > 12) }
@@ -236,11 +237,11 @@ function dragTo(e) {
   if (!drag || e.pointerId !== drag.id) return
   if (!drag.ghost) {
     if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 12) return
-    chip = drag.value; drag.ghost = document.createElement('div'); drag.ghost.className = 'ghost'; drag.ghost.innerHTML = disc(chip); document.body.append(drag.ghost); aim = null
+    chip = drag.value; drag.ghost = document.createElement('div'); drag.ghost.className = 'ghost'; drag.ghost.innerHTML = disc(chip); document.body.append(drag.ghost)
   }
   const lift = e.pointerType === 'mouse' ? 0 : 44, x = e.clientX, y = e.clientY - lift, hit = target(x, y)
   drag.ghost.style.transform = `translate(${x}px,${y}px)`
-  if (hit !== drag.hit) { drag.hit = hit; for (const b of $('table').querySelectorAll('.over')) b.classList.remove('over'); const s = SPOTS.get(hit); light(s && !['dozen', 'column', 'even'].includes(s.type) ? [s] : [], !!s && !['dozen', 'column', 'even'].includes(s.type)); $('table').querySelector(`[data-spot="${hit}"]`)?.classList.add('over'); const h = $('actions').querySelector('.hint span,.slipbar span'); if (h && s) h.textContent = s.label; if (hit) buzz(4) }
+  if (hit !== drag.hit) { drag.hit = hit; for (const b of $('table').querySelectorAll('.over')) b.classList.remove('over'); const s = SPOTS.get(hit), inside = s && !['dozen', 'column', 'even'].includes(s.type); light(inside ? s : null, !!inside); $('table').querySelector(`[data-spot="${hit}"]`)?.classList.add('over'); const h = $('actions').querySelector('.hint span,.slipbar span'); if (h && s) h.textContent = s.label; if (hit) buzz(4) }
 }
 function dragEnd(e) {
   if (!drag || e.pointerId !== drag.id) return
@@ -251,6 +252,41 @@ function dragEnd(e) {
 let blocked = 0
 document.addEventListener('pointerdown', e => { const b = e.target.closest('[data-chip]'); if (!b || b.disabled || drag || e.button || bet()?.st !== 'open' || sending) return; drag = {id: e.pointerId, x: e.clientX, y: e.clientY, value: +b.dataset.chip} })
 addEventListener('pointermove', dragTo); addEventListener('pointerup', dragEnd); addEventListener('pointercancel', dragEnd)
+
+// ---- Bet like a real table: a number, the line between two, the corner of four, or the outside edge of a row.
+// Touching shows where the chip will land and what it covers. Slide to adjust, lift to place, slide off to cancel.
+let press = null, pressed = 0
+function pressTo(e) {
+  if (!press || e.pointerId !== press.id || !$('table')) return
+  const over = document.elementFromPoint(e.clientX, e.clientY), hit = over?.closest('#table') && !over.closest('.outs') ? target(e.clientX, e.clientY) : null
+  if (hit === press.hit) return
+  if (press.hit !== undefined && hit) buzz(4)
+  press.hit = hit; const s = SPOTS.get(hit)
+  light(s?.type === 'column' ? null : s)
+  for (const b of $('table').querySelectorAll('.col')) b.classList.toggle('over', b.dataset.spot === hit)
+  $('spots').querySelector('.aim')?.remove()
+  if (!s) return press.tag.hidden = true
+  if (s.type !== 'straight' && s.type !== 'column') $('spots').insertAdjacentHTML('beforeend', disc(chip, where(s), 'aim'))
+  const [u, v] = placeOf(s), N = $('spots').getBoundingClientRect(), x = N.left + N.width * (wide.matches ? v / 14 : u / 3), y = N.top + N.height * (wide.matches ? 1 - u / 3 : v / 14)
+  press.tag.hidden = false; press.tag.textContent = s.label; const half = press.tag.offsetWidth / 2 + 6
+  press.tag.style.transform = `translate(${Math.max(half, Math.min(innerWidth - half, x))}px,${Math.max(46, y - 34)}px)`
+}
+function pressEnd(e) {
+  if (!press || e.pointerId !== press.id) return
+  const {hit, tag} = press, s = SPOTS.get(hit), put = e.type === 'pointerup' && s && bet()?.st === 'open' && $('table'); press = null; pressed = Date.now() + 500
+  // The name of a combination stays up for a moment, to confirm which numbers it covers.
+  if (put && s.nums.length > 1 && s.type !== 'column') { tag.classList.add('placed'); setTimeout(() => tag.remove(), 900) } else tag.remove()
+  for (const b of $('table')?.querySelectorAll('.over') ?? []) b.classList.remove('over')
+  if (put) place(hit); else if ($('table')) { light(); $('spots')?.querySelector('.aim')?.remove() }
+}
+document.addEventListener('pointerdown', e => {
+  if (press || drag || e.button || !e.target.closest('.table') || e.target.closest('.outs') || open || sending || bet()?.st !== 'open') return
+  document.querySelector('.tag')?.remove()
+  const tag = document.createElement('div'); tag.className = 'tag'; tag.setAttribute('aria-hidden', 'true'); document.body.append(tag)
+  if (e.target.hasPointerCapture?.(e.pointerId)) e.target.releasePointerCapture(e.pointerId)
+  press = {id: e.pointerId, tag, hit: undefined}; pressTo(e)
+})
+addEventListener('pointermove', pressTo); addEventListener('pointerup', pressEnd); addEventListener('pointercancel', pressEnd)
 
 function menu() {
   const on = E.playing(g)
@@ -279,8 +315,7 @@ async function handle(a) {
     if (a === 'history') return history()
     if (a === 'players') return modal('<h2>Change host</h2>' + g.players.filter(p => p.id !== myId).map(p => `<div class="row">${pin(p)}<span class="grow">${named(p)}<span>${status(g, p, now())}</span></span>${E.connected(p, now()) ? btn('handover-' + p.id, 'Make host') : ''}</div>`).join(''))
     if (bet()?.st === 'open' && !sending) {
-      if (act === 'opt') return place(v)
-      if (a === 'undo') { if (undo.length) { slip = new Map(undo.pop()); op = ''; aim = null; touched = ''; tabStore('draft', {k: slipKey, slip: [...slip]}); paintBets() } return }
+      if (a === 'undo') { if (undo.length) { slip = new Map(undo.pop()); op = ''; tabStore('draft', {k: slipKey, slip: [...slip]}); paintBets() } return }
       if (a === 'clear') return edit([])
       if (act === 'more') return place(v)
       if (act === 'less') { const m = new Map(slip), left = (m.get(v) || 0) - chip; left > 0 ? m.set(v, left) : m.delete(v); buzz(); return edit(m) }
@@ -316,13 +351,12 @@ async function handle(a) {
 document.addEventListener('click', e => {
   const b = e.target.closest('button,[data-a]')
   if (open && !e.target.closest('#actions') && $('table')) { open = false; dockBets(); if (e.target.closest('#panel')) return } // The first tap outside an open slip closes it.
-  if (!b || b.disabled || Date.now() < blocked) return
+  if (!b || b.disabled || Date.now() < blocked || b.closest('.nums') && Date.now() < pressed) return
   if (b.dataset.a) { e.preventDefault(); return handle(b.dataset.a) }
   if (b.dataset.chip) { chip = +b.dataset.chip; buzz(5); return dockBets() }
-  if (b.dataset.view) { view = b.dataset.view; store('view', view); aim = null; open = false; return paint() }
-  if (b.dataset.mode) { mode = b.dataset.mode; aim = null; return paintBets() }
+  if (b.dataset.view) { view = b.dataset.view; store('view', view); open = false; return paint() }
   if (b.dataset.n && b.closest('#sheet')) { $('sheet').close(); return place('n' + b.dataset.n) }
-  if (b.dataset.n) return tapNumber(+b.dataset.n)
+  if (b.dataset.n) return place('n' + b.dataset.n) // Keyboard and screen reader. Fingers and mice are handled by the press above.
   if (b.dataset.spot) return place(b.dataset.spot)
 })
 document.addEventListener('visibilitychange', () => { if (!document.hidden) paint() })
