@@ -1,32 +1,6 @@
-// Player tokens, QR invites and the crown. Taken unchanged from property-wars.html so both games match.
-const symbols=['Fox','Panda','Cat','Frog','Owl','Penguin','Lion','Rabbit'],colour=['#a7f8bc','#ffa4a0','#9dcaff','#f3b8ff','#ffdc73','#7cf1eb','#ffc691','#fffbe7']
+// Room codes, QR invites and the crown, as in the other Game Night games. The avatars are Race Day's own.
+import {symbols,colour,portraits} from './avatars.js'
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const portraits=symbols.map((_,i)=>{
- const ink='#122833',milk='#fff9de',fur=['#fa722b',milk,'#e1abff','#71d968','#a25934',ink,'#ffbf35',milk][i]
- const oval=(x,y,a,b,c)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"/>`
- const shape=(d,f)=>`<path d="${d}" fill="${f}"/>`
- const pair=part=>part+'<g transform="translate(64 0) scale(-1 1)">'+part+'</g>'
- let head=i===6?oval(32,33,27,27,'#c35125'):''
- head+=pair([
- shape('M11 34L9 8Q24 11 29 23',fur)+shape('M14 23L13 14L22 21',ink),
- oval(14,18,10,10,ink),shape('M10 34L11 8L30 20',fur)+shape('M15 23L15 14L24 21','#ac5284'),
- oval(19,23,11,12,fur),shape('M9 30L10 9L30 20',fur),'',
- oval(16,19,9,9,fur)+oval(16,19,5,5,'#9b4821'),
- oval(22,21,8,19,fur)+oval(22,19,4,13,'#ff9f94')
- ][i])
- head+=oval(32,36,23,20,fur)
- head+=pair([
- shape('M9 35Q22 33 33 46V56Q14 54 9 35',milk),
- oval(21,35,8,10,ink),shape('M17 49L3 47M17 44L4 41','none'),
- oval(20,27,8,8,milk),oval(22,34,11,13,milk),
- oval(24,39,12,14,milk),oval(26,44,8,7,milk),oval(17,43,5,3,'#ffbda9')
- ][i])
- const y=i===3?26:34
- head+=pair(oval(21,y,4,5,i===1?milk:ink)+oval(22,y-1,1.5,1.5,i===1?ink:milk))
- head+=i===3?'<path d="M21 41Q32 51 43 41" fill="none" stroke="#173931" stroke-width="3" stroke-linecap="round"/>':shape('M26 40Q32 38 38 40L32 47Z',i===4||i===5?'#ffab21':ink)
- if(i===2)head+=pair('<path d="M17 47l-12 2M17 43L5 41" stroke="#572953" stroke-width="2"/>')
- return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="${colour[i]}" stroke="${ink}" stroke-width="4"/><path d="M6 33A26 26 0 0 1 58 33" fill="none" stroke="#fff" opacity=".58" stroke-width="3"/><path d="M5 34A27 27 0 0 0 59 34" fill="none" stroke="#112531" opacity=".26" stroke-width="4"/>${head}${pair(oval(18,41,3,1.7,'#ff9584'))}${i===2?shape('M26 17L28 24L31 16L34 24L38 17',ink):i===6?shape('M23 16L20 6L28 10L32 3L36 10L44 6L41 16Z','#ffdf63'):i===5?shape('M22 48L32 52L42 48V57L32 53L22 57Z','#ff715e'):''}</svg>`
-})
 function pin(p){return `<span class="pin" role="img" aria-label="${symbols[p.token]}" style="--p:${colour[p.token]}">${portraits[p.token]}</span>`}
 // Self-contained QR (byte mode, L correction, mask 0). Both versions have two equal blocks.
 function matrix(text){

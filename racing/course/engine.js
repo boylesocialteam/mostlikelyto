@@ -1,6 +1,6 @@
 // Race logic. The finishing order is fixed before the start and rendering can never alter it.
 // V2.3 added race types, distances and fences. V2.4 adds real horse names, varied prices and the numbered simulations in sims.js.
-import {runners} from './runners.js';import {script,hash,rng,SIMS} from './sims.js';import {FLAT,JUMP} from './horses.js';
+import {runners} from './runners.js';import {script,hash,rng,SIMS} from './sims.js';import {ride} from './connections.js';import {FLAT,JUMP,FLAT_BY,JUMP_BY} from './horses.js';
 const {sin,cos,exp,PI,min,max,floor}=Math,T=2*PI;
 const cl=x=>min(1,max(0,x));export const smooth=x=>cl(x)**2*(3-2*cl(x));export {SIMS};
 // sec = winning time. run = metres actually galloped on screen; f = the race's official distance in furlongs, used for every graphic.
@@ -35,19 +35,39 @@ export function rating(h,Y,going){
  const form=[...h.form].reduce((a,x,i)=>a+(i+1)*('12345678'.includes(x)?(9-Number(x))/8:0),0)/15
  return 0.51*fit+0.34*form+0.1*(1-Math.abs(grounds.indexOf(going)-h.surface)/2)+0.05*h.consistency
 }
+// The quality of the race, 1 (best) to 5. A race id ending /G1 to /G5 sets it, so the phones, the TV and the 3D course all agree.
+// from: how many runners come from each list of names. lift: how good their recent form is. class: how good the horses are.
+export const GRADES={
+ 1:{from:[75,14,4,7],lift:.35,class:.45,say:'The best around. Winners and placed horses everywhere.',form:'11213'},
+ 2:{from:[38,38,10,14],lift:.22,class:.32,say:'High class, with most in good form.',form:'23142'},
+ 3:{from:[10,46,24,20],lift:.07,class:.2,say:'A fair mix of ups and downs.',form:'42635'},
+ 4:{from:[0,38,34,28],lift:-.09,class:.08,say:'Everyday runners. A good run is a rarity.',form:'67385'},
+ 5:{from:[0,26,42,32],lift:-.25,class:0,say:'The also-rans. Good luck finding a winner.',form:'80P97'}
+}
+export const gradeOf=key=>+(/\/G([1-5])$/.exec(key)?.[1]??0)
+function dealt(by,grade,r){ // eight names, weighted by the grade
+ const used=new Set(),W=GRADES[grade].from
+ while(used.size<8){let k=r()*100,i=0;while(i<3&&(k-=W[i])>=0)i++;used.add(by[i][floor(r()*by[i].length)])}
+ return used
+}
 export function card(key,id='mile'){
- const Y=TYPES[id]||TYPES.mile,r=rng(hash(key+'|card|'+id)),pool=Y.kind==='flat'?FLAT:JUMP,used=new Set()
+ const grade=gradeOf(key),Q=GRADES[grade]
+ const Y=TYPES[id]||TYPES.mile,r=rng(hash(key+'|card|'+id)),pool=Y.kind==='flat'?FLAT:JUMP,used=Q?dealt(Y.kind==='flat'?FLAT_BY:JUMP_BY,grade,r):new Set()
  while(used.size<8)used.add(pool[floor(r()*pool.length)])
  const odds=BOOKS[floor(r()*BOOKS.length)].slice().sort((a,b)=>price(a)-price(b))
  const going=meeting(key.split('/')[0]).going
  const field=[...used].map((name,i)=>{
-  const a=rng(hash('ability|'+name)), speed=a(),stamina=a(),jumping=a(),consistency=a(),surface=floor(a()*3)
+  const a=rng(hash('ability|'+name)),able=()=>Q?Q.class+.55*a():a(), speed=able(),stamina=able(),jumping=able(),consistency=able(),surface=floor(a()*3)
   const flat=Y.kind==='flat', long=Y.f>=12
   let form=''
   for(let j=0;j<5;j++){
    const distance=r(), base=distance*stamina+(1-distance)*speed
    const run=(flat?base:base*.65+jumping*.35)+(r()-.5)*(.95-.55*consistency)
-   form+=!flat&&r()<.15*(1-jumping)?'PFU'[floor(r()*3)]:String(max(1,min(8,1+floor(8*(1-run)))))
+   if(!Q)form+=!flat&&r()<.15*(1-jumping)?'PFU'[floor(r()*3)]:String(max(1,min(8,1+floor(8*(1-run)))))
+   else{ // graded races: finishing places centred on the class of the race. 0 means tenth or worse.
+    const place=floor(1+8*(.5-Q.lift-(run-Q.class-.275)*.75+(r()+r()-1)*.42))
+    form+=!flat&&r()<.04+.035*grade*(1.15-jumping)?'PFU'[floor(r()*3)]:place>9?'0':String(max(1,place))
+   }
   }
   const h={number:i+1,name,speed,stamina,jumping,consistency,surface,form}
   h.rating=rating(h,Y,going)
@@ -56,7 +76,7 @@ export function card(key,id='mile'){
  })
  // Rank against the same eight prices on every device. Only the lock determines the result.
  field.slice().sort((a,b)=>b.rating-a.rating||a.number-b.number).forEach((h,i)=>h.odds=odds[i])
- return field
+ return ride(field,Y.kind==='flat'?'flat':'jump',rng(hash(key+'|riders')))
 }
 // seconds from the off to the result card, for whoever is running the clock
 export const length=(id,sim)=>TYPES[id].sec+script(id,TYPES[id],sim).gaps.reduce((a,b)=>a+b)+6.45;

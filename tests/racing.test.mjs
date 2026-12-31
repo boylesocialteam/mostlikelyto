@@ -111,3 +111,71 @@ test('the 3D scene was built from the same race files as the rules', () => {
   const app = fs.readFileSync(new URL('../tv/racing/app.js', import.meta.url), 'utf8')
   for (const n of [...FLAT, ...JUMP]) assert.ok(app.includes(n.replaceAll("'", "\\'")) || app.includes(n), n)
 })
+
+test('every horse jumps in its own way, and the same race always jumps the same', async () => {
+  const M = await import('../tv/racing/motion.js'), {prepare, race} = await import('../racing/course/engine.js')
+  const seen = new Set()
+  for (const id of ['hurdles', 'chase', 'national']) for (let sim = 1; sim <= 40; sim++) {
+    prepare('jumps' + sim, null, id, {sim})
+    const at = {stride: 7.24, size: 1, nose: .14}, plans = race.field.map(h => M.plan(h, race, at))
+    assert.deepEqual(plans, race.field.map(h => M.plan(h, race, at)))
+    for (const p of plans) {
+      assert.equal(p.leaps.length, race.type.jumps.length)
+      p.leaps.forEach((l, i) => {
+        seen.add(l.S.style)
+        assert.ok(l.x0 < l.F && l.F < l.x1); assert.ok(p.segs.every(s => s.slope > 0 && Number.isFinite(s.slope)))
+        if (i) { assert.ok(l.x0 > p.leaps[i - 1].x1); assert.notEqual(l.S.style, p.leaps[i - 1].S.style) }
+        let last = -1; for (let k = 0; k <= 50; k++) { const {u} = M.jumping(l, l.x0 + (l.x1 - l.x0) * k / 50).jump; assert.ok(u > last); last = u }
+      })
+    }
+  }
+  assert.equal(seen.size, Object.keys(M.STYLES).length)
+})
+
+test('live chances add up, and cashing out is never worth more on average than letting a bet run', async () => {
+  const {cashValue, moment, likely, canCash} = await import('../racing/live.js'); const kinds = {w: [0, 0], p: [0, 0], f: [0, 0]}
+  for (let k = 0; k < 9000; k++) {
+    const type = Object.keys(TYPES)[k % 6], id = 'cash' + k, R = card(id, type), order = drawOrder(R, () => Math.random() || .5), startAt = T0 + k * 1e6
+    const r = {id, type, order, sim: 1 + E.randomBelow(1000), startAt}, t = startAt + TYPES[type].sec * 1000 * (.07 + .84 * Math.random()), a = 1 + E.randomBelow(8), b = 1 + (a + E.randomBelow(7)) % 8
+    const m = moment(r, R, t); assert.ok(Math.abs(m.chance.reduce((x, y) => x + y) - 1) < 1e-9)
+    if (k < 200) { let all = 0; for (let n = 1; n < 9; n++) all += likely('p' + n, m.chance); assert.ok(Math.abs(all - 3) < 1e-6) }
+    for (const id of ['w' + a, 'p' + a, 'f' + a + b]) { const s = [[id, 1000]]; kinds[id[0]][0] += cashValue(s, r, R, t); kinds[id[0]][1] += payout(s, order, R) }
+    assert.ok(!canCash(r, startAt) && !canCash(r, startAt + TYPES[type].sec * 1000))
+  }
+  for (const k of 'wp') { const share = kinds[k][0] / kinds[k][1]; assert.ok(share > .75 && share < 1.02, k + ' ' + share) }
+})
+test('cash out: once, at a fair offer, during the race only, and paid in place of the bet', async () => {
+  const {cashValue, LAG} = await import('../racing/live.js'), g = room(2), b = toBet(g), slip = [['w3', 100], ['p3', 100]], where = () => ({sid: g.sid, n: g.round})
+  E.act(g, 'p0', 'bet', v(g, slip), b + 1, sys); assert.throws(() => E.act(g, 'p0', 'cashout', {...where(), offer: 1}, b + 2, sys)); E.act(g, 'p1', 'bet', v(g, slip), b + 3, sys)
+  const t = g.race.startAt + TYPES[g.race.type].sec * 600, offer = cashValue(slip, g.race, E.runnersOf(g), t - LAG)
+  assert.ok(offer > 0); assert.throws(() => E.act(g, 'p0', 'cashout', {...where(), offer: offer * 5}, t, sys)); assert.throws(() => E.act(g, 'p0', 'cashout', {...where(), offer: 1.5}, t, sys))
+  E.act(g, 'p0', 'cashout', {...where(), offer}, t, sys); E.act(g, 'p0', 'cashout', {...where(), offer: 1}, t + 100, sys); assert.equal(g.bets.p0.cash.v, offer); assert.equal(g.players[0].wallet.bal, 800)
+  assert.throws(() => E.act(g, 'p1', 'cashout', {...where(), offer: 1}, g.race.startAt + TYPES[g.race.type].sec * 1000 + 6000, sys))
+  const end = g.deadline; alive(g, end); E.maintain(g, end, sys); assert.equal(E.worth(g.players[0]), 800 + offer); assert.equal(E.worth(g.players[1]), 800 + payout(slip, g.race.order, E.runnersOf(g))); assert.equal(g.last.rows[0].cash, offer)
+  const off = room(2, {cash: false}), c = toBet(off); for (const id of ids(2)) E.act(off, id, 'bet', v(off, slip), c + 1, sys); assert.throws(() => E.act(off, 'p0', 'cashout', {sid: off.sid, n: 1, offer: 1}, off.race.startAt + 15000, sys))
+})
+
+test('race grades: better grades bring better form, on every device, and the odds still decide', () => {
+  const mean = (grade, type) => { let s = 0, n = 0; for (let k = 0; k < 150; k++) for (const h of card('g' + k + '/1/G' + grade, type)) { assert.equal(h.form.length, 5); for (const c of h.form) if (/\d/.test(c)) { s += c === '0' ? 10 : +c; n++ } } return s / n }
+  for (const type of ['mile', 'chase']) { const m = [1, 2, 3, 4, 5].map(g => mean(g, type)); m.reduce((a, b) => { assert.ok(b > a + .5, m.join()); return b }); assert.ok(m[0] < 2.6 && m[4] > 6) }
+  const g = room(2, {grade: 5}); assert.ok(E.raceId(g).endsWith('/G5')); assert.deepEqual(E.runnersOf(g), card(E.raceId(g), E.typeOf(g.opts, 1)))
+  const l = E.newRoom(T0, true); for (const id of ids(2)) E.join(l, id, id, T0)
+  E.act(l, 'p0', 'setup', {...l.opts, grade: 2}, T0, sys); assert.equal(l.opts.grade, 2); E.act(l, 'p0', 'setup', {...l.opts, grade: 9}, T0, sys); assert.equal(l.opts.grade, 3)
+  const o = JSON.parse(JSON.stringify(l)); delete o.opts.grade; assert.equal(E.normal(o).opts.grade, 3)
+  for (let k = 0; k < 40; k++) { const c = card('x' + k + '/2/G' + (1 + k % 5), 'hurdles'); assert.equal(new Set(c.map(h => h.name)).size, 8); assert.equal(new Set(c.map(h => h.number)).size, 8) }
+})
+test('connections: every horse has a real trainer, and nobody rides twice in a race', async () => {
+  const {CONNECTIONS, RIDERS} = await import('../racing/course/connections.js')
+  assert.equal(CONNECTIONS.size, new Set([...FLAT, ...JUMP]).size)
+  for (const n of [...FLAT, ...JUMP]) assert.ok(CONNECTIONS.get(n)?.trainer, n)
+  const [head, ...rows] = fs.readFileSync(new URL('../HORSES.csv', import.meta.url), 'utf8').trim().split(/\r?\n/)
+  assert.match(head, /Trainer,Jockey,Match/); assert.equal(rows.length, CONNECTIONS.size)
+  assert.ok(RIDERS.flat.length >= 8 && RIDERS.jump.length >= 8)
+  let own = 0, all = 0
+  for (let i = 0; i < 600; i++) for (const id of Object.keys(TYPES)) {
+    const key = `ride${i}/1/G${1 + i % 5}`, f = card(key, id)
+    assert.equal(new Set(f.map(h => h.jockey)).size, 8); assert.deepEqual(f, card(key, id))
+    for (const h of f) { assert.equal(h.trainer, CONNECTIONS.get(h.name).trainer); assert.ok(h.jockey); all++; if (CONNECTIONS.get(h.name).riders.includes(h.jockey)) own++ }
+  }
+  assert.ok(own / all > .8, 'most horses keep a jockey who has really ridden them')
+})

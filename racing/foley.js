@@ -37,7 +37,6 @@ const BRASS = [[2140, .3, .14], [3310, .34, .11], [5120, .26, .08], [7460, .14, 
 const FRET = [[2780, .42, .045], [4370, .34, .034], [6900, .2, .022]]
 const WOOD = [[780, .5, .05], [1240, .42, .036], [2050, .25, .022]]
 const POCKET = [[410, .5, .06], [690, .4, .045], [1330, .3, .025]]
-const CHIP = [[2450, .35, .03], [3720, .42, .026], [5480, .34, .02], [8100, .2, .013]]
 // A soft mallet on a metal bar over a resonator: a warm, slightly shimmering note.
 const vibe = f => [[f, .8, 3.4], [f * 1.003, .25, 3.1], [f * 4, .16, .8], [f * 10.1, .04, .12]]
 const note = n => 440 * 2 ** ((n - 69) / 12)
@@ -58,9 +57,20 @@ const MAKE = {
   },
   // The rotor on its bearing: mostly felt rather than heard.
   rotor(sr, R) { const n = floor(sr * 4), air = new Float32Array(n), d = new Float32Array(n); for (let i = 0; i < n; i++) air[i] = R() * 2 - 1; const a = loud(band(air, sr, 118, 1.4), 1), b = loud(band(air, sr, 540, .7), 1); for (let i = 0; i < n; i++) d[i] = a[i] * (.8 + .2 * sin(TAU * i / n * 2)) + b[i] * .16; return loud(d, .2) },
-  chip(sr, R) { const d = new Float32Array(sr * .34); let t = 0, a = 1; for (let i = 0; i < 2 + floor(R() * 2); i++) { snap(d, sr, t, R, a * .5, .0006, .8); ring(d, sr, t, detune(CHIP, R, .1), a); ring(d, sr, t, [[330, .3, .05]], a); t += .045 + .04 * R(); a *= .55 } return level(d, .8) },
-  // Winnings pushed across: a short run of chips that settles into a stack.
-  payout(sr, R) { const d = new Float32Array(sr * 1.3); let t = .02; for (let i = 0; i < 17; i++) { const a = .35 + .5 * R(); snap(d, sr, t, R, a * .4, .0006, .8); ring(d, sr, t, detune(CHIP, R, .16), a); ring(d, sr, t, [[300 + 90 * R(), .3, .05]], a); t += .032 + .05 * R() * (1 + i / 14) } return fade(level(d, .8), sr, .1) },
+  // A betting ticket: the printer's quick zip, then the tear.
+  ticket(sr, R) {
+    const n = floor(sr * .62), a = new Float32Array(n), d = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = R() * 2 - 1
+    const zip = loud(band(a, sr, 2100, 1.1), 1), rip = loud(band(a, sr, 4300, .7), 1), body = loud(band(a, sr, 520, 1.2), 1)
+    for (let i = 0; i < n; i++) { const t = i / sr, line = (t * 34) % 1, p = t < .36 ? min(1, t * 60) * min(1, (.36 - t) * 60) : 0, q = t > .42 && t < .56 ? sin(PI * (t - .42) / .14) ** .7 : 0; d[i] = (zip[i] * .5 + body[i] * .45) * p * (line < .55 ? 1 : .18) + rip[i] * q * .8 * (.6 + .4 * R()) }
+    return fade(level(d, .75), sr, .04)
+  },
+  // Winnings: a bookmaker counting out notes.
+  payout(sr, R) {
+    const n = floor(sr * 1.4), a = new Float32Array(n), d = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = R() * 2 - 1
+    const hi = loud(band(a, sr, 3200, .7), 1), lo = loud(band(a, sr, 900, .9), 1); let t = .02
+    for (let k = 0; k < 12; k++) { const s = floor(t * sr), m = floor(sr * .06), g = .55 + .45 * R(); for (let i = 0; i < m && s + i < n; i++) { const u = i / m, e = u < .12 ? u / .12 : exp(-(u - .12) * 6); d[s + i] += (hi[s + i] * .7 + lo[s + i] * .5) * e * g } t += .092 + .02 * R() }
+    return fade(level(d, .7), sr, .1)
+  },
   tick(sr, R) { const d = new Float32Array(sr * .2); snap(d, sr, 0, R, .25, .0008, .4); ring(d, sr, 0, [[890, .8, .07], [1430, .35, .04], [2700, .12, .02]], 1); return level(d, .8) },
   tock(sr, R) { const d = new Float32Array(sr * .3); snap(d, sr, 0, R, .25, .0008, .4); ring(d, sr, 0, [[1187, .8, .13], [1905, .35, .06], [3600, .12, .03]], 1); return level(d, .8) },
   bell(sr) { const d = new Float32Array(sr * 2.4); ring(d, sr, 0, [[1318, .6, 2.1], [1322, .3, 1.9], [2650, .28, 1.2], [3960, .14, .7], [5480, .08, .4]], 1, false, .0015); return fade(level(d, .8), sr, .3) },
@@ -83,7 +93,7 @@ const MAKE = {
     return fade(level(d, .8), sr, .5)
   }
 }
-export const LOOPS = ['roll', 'rotor'], TAKES = {deflector: 3, fret: 6, bowl: 4, pocket: 4, chip: 4}
+export const LOOPS = ['roll', 'rotor'], TAKES = {deflector: 3, fret: 6, bowl: 4, pocket: 4, ticket: 2}
 export const NAMES = Object.keys(MAKE).flatMap(n => Array.from({length: TAKES[n] ?? 1}, (_, i) => n + (TAKES[n] ? i : '')))
 export function make(name, sr) { const kind = name.replace(/\d+$/, ''); return {data: MAKE[kind](sr, random(seedOf(name))), loop: LOOPS.includes(kind)} }
 // The room: a short, soft echo shared by every sound so they sit in one place. Two channels.

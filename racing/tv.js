@@ -4,7 +4,7 @@ const fixture=()=>meeting(g.sid,g.opts.card)
 import * as E from './engine.js'
 import {createClient, load} from './net.js'
 import {createPractice} from './practice.js'
-import {createScene} from './scene.js'
+import {createScene} from './scene.js?v=990'
 import {createSound, cues} from './sound.js'
 import {running, nth} from './follow.js'
 import {cover} from './cover.js'
@@ -72,7 +72,7 @@ const STATUS = {in: ['ok', 'Bets in'], pass: ['', 'Sitting out'], away: ['dim', 
 const opened = () => g.deadline - g.opts.secs * 1000
 function meetingBar(){
  const m=fixture()
- return `<div class="fixture94" style="--trim:${m.colour}"><b>${m.name}</b><span>${g.round===g.opts.rounds?'Feature · ':''}Going · ${m.going}</span></div>`
+ return `<div class="fixture94" style="--trim:${m.colour}"><b>${m.name}</b><span>${g.round===g.opts.rounds?'Feature · ':''}Grade ${g.opts.grade} · ${m.going}</span></div>`
 }
 function betting() {
   const fresh = now() - opened() < 2500, Y = raceType(g)
@@ -81,7 +81,7 @@ function betting() {
   <section class="players${fresh ? ' late' : ''}"><header><b>Place your bets</b><span class="clock"></span></header><div id="seats"></div><footer><span id="ready"></span><span>Staked <b id="pot">0</b></span></footer></section>
   <div class="five" id="five" aria-hidden="true"></div>`
 }
-let beat = 0, down = null
+let beat = 0, down = null, joined = null
 function updateBetting() {
   const ids = g.players.map(p => p.id).join()
   if ($('seats').dataset.ids !== ids) { $('seats').dataset.ids = ids; $('seats').innerHTML = g.players.map(p => seatRow(p, '<em></em>')).join('') }
@@ -99,7 +99,7 @@ function updateBetting() {
   if ($('five').textContent !== five) { $('five').textContent = five; if (five && !calm) { $('five').classList.remove('beat'); void $('five').offsetWidth; $('five').classList.add('beat') } }
   if (left !== beat) { if (left > 0 && left <= 5) sound.play(left === 1 ? 'tock' : 'tick', {gain: .34 + .03 * (5 - left)}); beat = left }
   const now2 = Object.keys(g.bets).filter(id => g.bets[id].st === 'in')
-  if (down) for (const id of now2) if (!down.has(id)) sound.play('chip', {gain: .5})
+  if (down) for (const id of now2) if (!down.has(id)) sound.play('ticket', {gain: .5})
   down = new Set(now2)
 }
 
@@ -117,12 +117,15 @@ const plain = () => `<section class="plain"><header><b>${raceName(raceType(g))}<
 // Use the live order only. Never read out the result ahead of the finish.
 function tracker(){
  const groups=runners().map(r=>({r,players:g.players.filter(p=>g.bets[p.id]?.st==='in'&&g.bets[p.id].slip.some(([id])=>id.slice(1).includes(String(r.number))))})).filter(x=>x.players.length)
- return `<div class="tracker94"><header>${fixture().name} · Backed</header>${groups.map(({r,players})=>`<div data-runner="${r.number}"><b>–</b>${cloth(r.number)}<span>${esc(r.name)}</span><aside>${players.map(pin).join('')}</aside></div>`).join('')}</div>`
+ return `<div class="tracker94"><header>${fixture().name} · Backed</header>${groups.map(({r,players})=>`<div data-runner="${r.number}"><b>–</b>${cloth(r.number)}<span>${esc(r.name)}</span><aside>${players.map(pin).join('')}</aside></div>`).join('')}<p class="cashed" hidden></p></div>`
 }
 function track(){
  const box=document.querySelector('.tracker94');if(!box)return
  const t=now(),f=running(g.race,t)
  box.hidden=f.over
+ // Tell the room when somebody takes the money.
+ const outs=g.players.filter(p=>g.bets[p.id]?.cash).sort((a,b)=>g.bets[b.id].cash.at-g.bets[a.id].cash.at),note=box.querySelector('.cashed'),text=outs.length?`${outs[0].name} cashed out · ${cr(g.bets[outs[0].id].cash.v)}`:''
+ if(note.textContent!==text){note.textContent=text;note.hidden=!text;note.classList.remove('pop');void note.offsetWidth;note.classList.add('pop')}
  if(f.over)return
  f.list.forEach((h,i)=>{const row=box.querySelector(`[data-runner="${h.n}"]`);if(row){row.style.order=i;row.firstChild.textContent=nth(i)}})
 }
@@ -138,7 +141,7 @@ function board() {
   return `<section class="board" style="--n:${Math.max(5, size)}"><header><div><small id="over-title">${raceLine(g)}</small><h2 id="board-title"></h2></div><div class="landed">${[a, b, c].map((n, i) => `<span>${nth(i)}</span>${cloth(n)}<b>${esc(R[n - 1].name)}</b>`).join('')}</div></header>
   <div class="heads"><span></span><span>Profit or loss</span><span>Balance</span></div><div class="lines">${list.map(({p}) => {
     const r = rows.get(p.id), bet = r?.st === 'in', star = r?.forecast ? 'Landed the forecast' : r?.winner ? `Backed ${esc(R[a - 1].name)}` : ''
-    const sub = !r ? (E.worth(p) ? 'Joined late' : 'Out of credits') : !bet ? names[r.st] : r.net === 0 ? `Broke even · ${cr(r.stake)} staked and returned` : `Staked ${cr(r.stake)} · returned ${cr(r.gross)}`
+    const sub = !r ? (E.worth(p) ? 'Joined late' : 'Out of credits') : !bet ? names[r.st] : r.cash ? `Cashed out for ${cr(r.cash)} · staked ${cr(r.stake)}` : r.net === 0 ? `Broke even · ${cr(r.stake)} staked and returned` : `Staked ${cr(r.stake)} · returned ${cr(r.gross)}`
     return `<div class="line${star ? ' star-line' : ''}" data-id="${esc(p.id)}"><span class="rank"></span>${pin(p)}<span class="who"><b>${named(p)}</b><small>${star ? `<em class="star">${star}</em> ` : ''}${sub}</small></span><span class="move"></span><b class="net ${bet ? r.net > 0 ? 'up' : r.net < 0 ? 'down' : '' : 'none'}">${bet ? '' : '—'}</b><b class="bal"></b></div>`
   }).join('')}</div></section>`
 }
@@ -185,11 +188,12 @@ function view(s) {
   const t = now()
   if (s === 'lobby') {
     if (qr[0] !== room) qr = [room, inviteQR(new URL('racing.html?room=' + room, location.href).href)]
-    const n = g.players.length, why = {loading: 'Bringing the runners into the paddock…', failed: 'This screen cannot show the 3D racecourse. Races will be shown as a running order.', ready: ''}[scene?.state]
+    const n = g.players.length, here = g.players.filter(p => E.connected(p, t)).length, why = {loading: 'Bringing the runners into the paddock…', failed: 'This screen cannot show the 3D racecourse. Races will be shown as a running order.', ready: ''}[scene?.state]
     return `<div class="lobby"><div>${title}<small>Scan to join · Room code</small><div class="code">${room}</div>${qr[1]}<p>Open Game Night on your phone and choose Race Day.</p></div>
-    <div class="box"><h2>${n} / 8 players</h2>${g.players.map(p => seatRow(p, `<em>${status(g, p, t)}</em>`)).join('')}<p>${n < 2 ? (n ? 'Waiting for one more phone.' : 'The first phone to join hosts.') : 'Start from ' + named(E.seatOf(g, g.host) ?? g.players[0]) + '’s phone.'}</p><p>${summary(g)}</p>${why ? `<p class="why">${why}</p>` : ''}</div></div>`
+    <aside class="roster"><header><b>Players</b><span>${n} / 8</span></header><div class="cards" style="--n:${Math.max(n, 1)}">${g.players.map(p => { const st = status(g, p, t), fresh = joined && !joined.has(p.id); return `<div class="${fresh ? 'arrived' : ''}${st === 'Away' ? ' away' : ''}">${pin(p)}<strong>${named(p)}</strong><em class="${st === 'Host' ? 'host' : ''}">${st === 'Online' ? 'Ready' : st}</em></div>` }).join('') || '<div class="none"><strong>Waiting for players</strong><em>The first phone to join hosts</em></div>'}</div>
+    <footer><b>${here < 2 ? n ? 'Waiting for 1 more player' : 'Scan the code to join' : `${here} ready · ${named(E.seatOf(g, g.host) ?? g.players[0])} can start`}</b><span>${summary(g)}</span>${why ? `<span class="why">${why}</span>` : ''}</footer></aside></div>`
   }
-  if (s === 'intro') return `<div class="intro"><small>Live from Kingswood Park · ${fixture().going} going</small>${title}<h2 style="color:${fixture().colour}">${fixture().name}</h2><div class="programme94">${Array.from({length:g.opts.rounds},(_,i)=>`<span><b>${i+1}</b>${E.typeOf(g.opts,i+1).toUpperCase()}</span>`).join('')}</div><p>${cr(g.opts.start)} credits each · ${g.opts.rounds} races · Highest balance wins</p></div>`
+  if (s === 'intro') return `<div class="intro"><small>Live from Kingswood Park · Grade ${g.opts.grade} · ${fixture().going} going</small>${title}<h2 style="color:${fixture().colour}">${fixture().name}</h2><div class="programme94">${Array.from({length:g.opts.rounds},(_,i)=>`<span><b>${i+1}</b>${E.typeOf(g.opts,i+1).toUpperCase()}</span>`).join('')}</div><p>${cr(g.opts.start)} credits each · ${g.opts.rounds} races · Highest balance wins</p></div>`
   if (s === 'betting') return betting()
   if (s === 'locked') return `<div class="title-card closing"><small>${raceLine(g)}</small><h2>Betting closed</h2><p>${cr(pot())} credits staked</p></div>`
   if (s === 'racing') return scene?.state === 'failed' ? plain() : t - g.race.startAt < 9000 ? backers() : tracker()
@@ -207,7 +211,7 @@ function audioControls() {
   button.classList.toggle('wanted', state !== 'on'); button.classList.toggle('ask', state === 'locked')
 }
 // ---- Sound settings, kept on this device.
-const SLIDERS = [['master', 'Overall volume'], ['voice', 'Commentator'], ['race', 'Horses and crowd'], ['effects', 'Chips and clock']]
+const SLIDERS = [['master', 'Overall volume'], ['voice', 'Commentator'], ['race', 'Horses and crowd'], ['effects', 'Tickets and clock']]
 function mixer(open = $('mixer').hidden) {
   $('mixer').hidden = !open; $('levels').setAttribute('aria-expanded', String(open))
   if (!open) return
@@ -215,7 +219,7 @@ function mixer(open = $('mixer').hidden) {
   $('mixer').innerHTML = `<h3>Sound</h3>${SLIDERS.map(row).join('')}<button type="button" data-a="caller" aria-pressed="${s.caller}">${s.caller ? 'Commentator on' : 'Commentator off'}</button>`
 }
 $('mixer').addEventListener('input', e => { const k = e.target.dataset.level; if (!k) return; sound.unlock(); sound.change({[k]: e.target.value / 100}); e.target.nextElementSibling.textContent = e.target.value })
-$('mixer').addEventListener('change', e => { const k = e.target.dataset.level; if (k === 'effects' || k === 'master') sound.play('chip', {gain: .5}) })
+$('mixer').addEventListener('change', e => { const k = e.target.dataset.level; if (k === 'effects' || k === 'master') sound.play('ticket', {gain: .5}) })
 const SCENE = {countdown: 'betting', standings: 'winnings'}
 function picture(s) {
   if (!scene) return
@@ -236,6 +240,7 @@ function paint() {
   if (first) {
     const same = drawn && JSON.parse(drawn)[0] === at
     drawn = key; $('over').innerHTML = view(at)
+    joined = at === 'lobby' ? new Set(g.players.map(p => p.id)) : null
     if (same) for (const el of $('over').querySelectorAll('.pop')) el.style.animation = 'none'
   }
   if ($('live').dataset.stage !== s) $('live').dataset.stage = s
@@ -252,7 +257,7 @@ async function handle(a) {
   if (a === 'close') return $('sheet').close()
   if (a === 'rules') return rules()
   if (a === 'full') return fullscreen()
-  if (a === 'sound') { sound.state() === 'locked' ? sound.unlock().then(() => { sound.play('chip', {gain: .5}); audioControls() }) : sound.toggle(); audioControls(); return }
+  if (a === 'sound') { sound.state() === 'locked' ? sound.unlock().then(() => { sound.play('ticket', {gain: .5}); audioControls() }) : sound.toggle(); audioControls(); return }
   if (a === 'levels') return mixer()
   if (a === 'caller') { sound.unlock(); sound.change({caller: !sound.settings().caller}); return mixer(true) }
   if (a === 'repair') return scene?.retry()

@@ -1,0 +1,76 @@
+# Race Day v9.9
+
+This is the complete playable Race Day package for Game Night v9.4 and later. It includes the phone controller, TV display, course, artwork, sound effects and VoiceStudio commentary. No separate audio patch or build step is needed.
+
+## Install on Game Night
+
+Extract the archive. Upload the contents to the repository root together, preserving the racing and tv/racing folders. Merge folders and replace matching files. Keep the existing homepage and other games. The shared credits.js file matches Game Night v9.4. Keep ASSETS-AND-LICENCES.md with the site. The commentary is for non-commercial use.
+
+## New in v9.9: trainer and jockey on the winner's panel
+
+- After each race, the TV's winner's panel shows the winning number, trainer and jockey instead of a description of the silks.
+
+## New in v9.8: real jockeys and trainers
+
+- Every horse now has a real trainer and jockey, matched to that horse in real life wherever that could be found. The `Trainer`, `Jockey` and `Match` columns in `HORSES.csv` show each pairing and how it was matched.
+- No jockey rides two horses in the same race. If a horse's own rider is taken, another jockey from the same stable steps in, then a working jockey of the same code (Flat or jumps).
+- On the TV, the panel under each horse's name during betting shows the trainer and jockey instead of a description of the silks.
+- Two horse names were corrected: Johnny's Jury (was Johnnys Fury) and Mister Policeman (was Mr Policeman).
+
+**Update every device together.** Rooms made with an older version cannot be joined.
+
+New file: `racing/course/connections.js`. Edit it to change or remove a name.
+
+## New in v9.7: a racing feel throughout
+
+- Casino chips are gone. Stakes use quick-add buttons (+5 to +500), or tap the stake box to type an amount. The TV's chip sounds are now a ticket printer and counted notes.
+- New waiting screen on the phone: the runners gallop past while a countdown shows when race 1 opens, with three steps and the day's races. The lobby and other waiting screens use the same scene.
+- Game settings has Grade 1 to Grade 5, which sets how good the horses and their form are. The default is Grade 3. The odds still decide each horse's chance. The numbers are in `GRADES` in `racing/course/engine.js`.
+- The TV lobby lists the players down the right, like Most Likely To and Punchline.
+- Eight racing characters replace the animal avatars. They belong to Race Day only.
+
+**Update every device together.** Rooms made with an older version cannot be joined: refresh the TV and phones and start a new room.
+
+New files: `racing/avatars.js` and `racing/gallop.webp`.
+
+## New in v9.6: betting and in-play on the phone
+
+- A bookmaker-style racecard: silks, jockey, trainer, form, age, weight, earlier prices, and a details panel for each horse. Prices are fractional. Jockeys and trainers are real people, matched to the horse where that could be found. `HORSES.csv` shows how each was matched.
+- Stakes appear only after a horse or price is tapped. The stake tray, betslip and bet receipt are new. Each horse carries one bet (win, each way or place), and forecasts have their own tab.
+- In play: a live bird's-eye view, short commentary, live prices, what your bets are worth as it stands, who has backed what, and the room's standings if the race finished now.
+- Cash out: a player can close the whole slip during the race for the amount shown. The host can turn it off in Game settings. The offer is in `racing/live.js` and never looks at the saved result. `CASH.keep` sets how generous it is.
+- The TV names a player who cashes out.
+
+**Update every device together.** Rooms made with an older version cannot be joined: refresh the TV and phones and start a new room.
+
+New files: `racing/live.js`, `racing/form.js`, `racing/slip.js`, `racing/inplay.js` and `racing/phone.css`.
+
+Changed files: `racing.html`, `racing-tv.html`, `racing/phone.js`, `racing/ui.js`, `racing/style.css`, `racing/engine.js`, `racing/follow.js`, `racing/practice.js`, `racing/tv.js` and `tests/racing.test.mjs`.
+
+## New in v9.5: movement
+
+- Eight kinds of jump (neat, big, long, steep, slick, untidy, twist and peck), and no two leaps come out the same. A horse never repeats the same kind at consecutive fences.
+- Sure-footed horses jump cleanly more often. Poor jumpers get more untidy leaps and stumbles. This is only for show: it never changes the result, the prices or the odds.
+- Jockeys sit back, let the reins out, and sometimes throw an arm up for balance.
+- Smoother take-offs, landings and rider movement, and a steadier race clock.
+
+New file: `tv/racing/motion.js`. The ranges for each jump are in the `STYLES` table near the top, and how often each one appears is in `SURE` and `RISKY` below it.
+
+Changed files: `racing-tv.html`, `racing/tv.js`, `racing/scene.js`, `tv/racing/index.html`, `tv/racing/app.js` and `tests/racing.test.mjs`. The artwork and sound files are the same as v9.4.1.
+
+## Preview
+
+Serve this folder over HTTP. For example, run `python3 -m http.server 8000 --bind 127.0.0.1` from the extracted folder.
+
+- Open http://127.0.0.1:8000/racing-tv.html and select Preview with computer players. Enable sound.
+- Open http://127.0.0.1:8000/racing.html for the player view and practice mode.
+
+The Game Night back links expect your existing index.html. This package leaves that page untouched. Localhost works on the same device only.
+
+## Live play
+
+Use the deployed site for phone QR codes. Live rooms use the existing Firebase database and rooms/gn-racing-CODE in racing/net.js. No VoiceStudio installation is needed on the TV. Refresh the TV and phones after deployment.
+
+## Tests
+
+Run `node --test tests/racing.test.mjs` with a recent version of Node.js.

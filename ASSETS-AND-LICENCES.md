@@ -21,9 +21,9 @@ There are no downloaded images, 3D models, sound recordings or fonts, and nothin
   - https://sketchfab.com/3d-models/horse-run-b7421fcc3b9b4065b2b330a3bc7e9a79
   - Changes made: combined, re-rigged, re-timed, subdivided, re-textured, tail and dock replaced, muscle shapes, mane and tack added.
 
-- Commentator's voice: made with Pocket TTS by Kyutai, https://huggingface.co/kyutai/pocket-tts, model weights licensed under https://creativecommons.org/licenses/by/4.0/. Changes made: lines cut, levelled and joined.
+- Race Day commentator (v9.4.1). Generated locally with VoiceStudio and OmniVoice using the synthetic Race caller D voice. The same reference was used for all 622 names, 201 phrases and eight reserve number calls. The recordings were trimmed, levelled and encoded for playback.
 
-**Non-commercial restriction to know about:** the voice Pocket TTS was asked to imitate is a ten-second computer-generated sample designed in Voice Studio with the OmniVoice engine, whose model is for non-commercial use only (CC BY-NC). It is not a recording or copy of a real person. Treat the commentary as non-commercial. For any commercial use, record it again from a sample with clear rights.
+**Non-commercial use only.** This project uses the same OmniVoice model as the Roulette dealer. See the dealer attribution above. A separate licence or replacement recordings would be needed for commercial use.
 
 **No attribution required (CC0):**
 - Human base mesh, body shapes, weights, skins, hair, shoes, hats and casual clothes: MakeHuman system assets
@@ -40,4 +40,8 @@ There are no downloaded images, 3D models, sound recordings or fonts, and nothin
 
 **Horse names:** real racehorse names gathered from the public sources listed in `HORSES.csv`. No connection with, or endorsement by, their owners is implied.
 
-**Page sounds (`racing/foley.js`):** generated in code, copied from Roulette. **Cover art:** drawn for this project.
+**Jockeys and trainers:** real people, matched to each horse from race results and horse profiles where they could be found. The `Match` column in `HORSES.csv` says which pairings were looked up, which were not, and which are stand-ins. They are used only as names on a racecard for made-up races. No connection with, or endorsement by, anyone named is implied, and the game makes no comment on anyone’s riding or training. To change or remove a name, edit `racing/course/connections.js`.
+
+**Page sounds (`racing/foley.js`):** generated in code. The ticket and payout sounds were made for Race Day and the rest are copied from Roulette. **Cover art and avatars (`racing/avatars.js`):** drawn for this project.
+
+**Galloping runners (`racing/gallop.webp`):** pictures of this game's own 3D horses, so the horse model credit above applies to them too.

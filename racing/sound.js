@@ -24,14 +24,14 @@ export function createSound({scene = () => null} = {}) {
     fresh() { sent = '' },
     play(name, {gain = .5, pan = 0, delay = 0} = {}) {
       if (state() !== 'on') return
-      if (name === 'chip') name += Math.floor(Math.random() * 4)
+      if (name === 'ticket') name += Math.floor(Math.random() * 2)
       let b = made.get(name); if (!b) { const d = make(name, ctx.sampleRate).data; b = ctx.createBuffer(1, d.length, ctx.sampleRate); b.copyToChannel(d, 0); made.set(name, b) }
       const s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner(); s.buffer = b; g.gain.value = gain; p.pan.value = pan; s.connect(g).connect(p).connect(out); s.start(ctx.currentTime + delay / 1000)
     },
     close() { ctx?.close().catch(() => {}); ctx = null; out = null }
   }
 }
-// What the page plays as the room moves on. The same chip sound is used whatever anyone stakes.
+// What the page plays as the room moves on. The same ticket sound is used whatever anyone stakes.
 export function cues(g, s) {
   const rows = g.last?.rows ?? [], paid = rows.filter(r => r.gross > 0).length
   if (s === 'locked') return [['bell', {gain: .16}]]

@@ -4,20 +4,22 @@
 import {openWallet, normalWallet, hold, release, settle, netWorth, held} from '../credits.js'
 import {checkSlip, payout, drawOrder, hits} from './bets.js'
 import {TYPES, SIMS, card, length, price} from './course/engine.js'
+import {fairOffer, canCash, LAG} from './live.js'
 
-export const VERSION = 101
+export const VERSION = 104
 export const TIME = {intro: 7000, lead: 5000, reveal: 6500, winnings: 6500, table: 5000, skip: 3600, countdown: 10000}
 export const RESULTS = TIME.reveal + TIME.winnings + TIME.table
 export const AWAY = 35000, HOST_AWAY = 45000, TV_AWAY = 18000, EXPIRES = 21600000
-export const CHOICES = {start: [500, 1000, 2500, 5000, 10000], rounds: [3, 4, 6, 8, 10], secs: [30, 45, 60, 90], card: ['mixed', 'flat', 'jumps', 'quick']}
-export const DEFAULTS = {start: 1000, rounds: 6, secs: 45, card: 'mixed'}
+export const CHOICES = {start: [500, 1000, 2500, 5000, 10000], rounds: [3, 4, 6, 8, 10], secs: [30, 45, 60, 90], card: ['mixed', 'flat', 'jumps', 'quick'], grade: [1, 2, 3, 4, 5]}
+export const DEFAULTS = {start: 1000, rounds: 6, secs: 45, card: 'mixed', grade: 3, cash: true}
 export const CARDS = {mixed: 'Mixed card', flat: 'Flat racing', jumps: 'Jump racing', quick: 'Short races'}
 // The race programme. Every meeting builds to a feature race.
 const PLAN = {mixed: [['sprint', 'hurdles', 'mile', 'chase', 'stayers'], 'national'], flat: [['sprint', 'mile'], 'stayers'], jumps: [['hurdles', 'chase'], 'national'], quick: [['sprint', 'mile'], 'mile']}
 export const typeOf = (opts, n) => n >= opts.rounds ? PLAN[opts.card][1] : PLAN[opts.card][0][(Math.max(1, n) - 1) % PLAN[opts.card][0].length]
 export const minutes = opts => { let s = 7; for (let n = 1; n <= opts.rounds; n++) s += TYPES[typeOf(opts, n)].sec + opts.secs * .8 + 32; return Math.round(s / 60) }
 // The race on now, or the next one up. The runners come from the id, so every device deals the same card.
-export const raceId = (g, n = g.round) => g.sid + '/' + Math.max(1, n)
+// The race's grade is part of its id, so it reaches the 3D course too.
+export const raceId = (g, n = g.round) => g.sid + '/' + Math.max(1, n) + '/G' + (g.opts.grade || 3)
 export const cardOf = (g, n) => card(raceId(g, n), typeOf(g.opts, n))
 export const runnersOf = g => cardOf(g, g.round)
 // "Flat Sprint, Hurdles, Flat Mile and National."
@@ -40,7 +42,7 @@ export function newRoom(t, tv) {
 // Firebase removes empty arrays, empty objects and nulls.
 export function normal(g) {
   if (!g || g.v !== VERSION) return g
-  g.players ??= []; g.bets ??= {}; g.history ??= []; g.sims ??= []
+  g.opts.cash ??= true; g.opts.grade ??= 3; g.players ??= []; g.bets ??= {}; g.history ??= []; g.sims ??= []
   for (const p of g.players) if (p.wallet) normalWallet(p.wallet)
   for (const b of Object.values(g.bets)) b.slip ??= []
   if (g.last) g.last.rows ??= []
@@ -140,16 +142,17 @@ function pay(g, t) {
   for (const p of g.players) {
     const b = g.bets[p.id]
     if (!b) continue
-    const gross = b.st === 'in' ? payout(b.slip, order, runners) : 0
+    const cash = b.cash?.v ?? 0, gross = cash || (b.st === 'in' ? payout(b.slip, order, runners) : 0)   // a cashed-out slip is closed: it pays the agreed amount and nothing else
     if (b.st === 'in') need(settle(p.wallet, key(g), gross), 'Settlement mismatch.')
     const net = gross - b.stake
     if (net > 0) { p.hits++; p.best = Math.max(p.best, net) }
     // Match statistics for the awards. Sitting out neither extends nor ends a winning streak.
     if (b.st === 'in') { p.run = net > 0 ? (p.run || 0) + 1 : 0; p.streak = Math.max(p.streak || 0, p.run) }
-    const won = b.st === 'in' ? hits(b.slip, order) : []
+    const won = b.st === 'in' && !cash ? hits(b.slip, order) : []
     if (won.some(([id]) => id === 'w' + order[0])) p.price = Math.max(p.price || 0, Math.round(price(runners[order[0] - 1].odds) * 100))
     p.low = Math.min(p.low ?? p.wallet.start, worth(p))
     const row = {id: p.id, st: b.st, stake: b.stake, gross, net, bal: worth(p)}
+    if (cash) row.cash = cash
     if (won.some(([id]) => id[0] === 'w')) row.winner = true
     if (won.some(([id]) => id[0] === 'f')) row.forecast = true
     rows.push(row)
@@ -193,7 +196,7 @@ export function act(g, id, a, v, t, sys = live) {
     if (a === 'setup') {
       need(g.phase === 'lobby', 'Change settings before the game starts.')
       need(CHOICES.start.includes(v?.start) && CHOICES.rounds.includes(v?.rounds) && CHOICES.secs.includes(v?.secs) && CHOICES.card.includes(v?.card), 'Choose one of the listed settings.')
-      g.opts = {start: v.start, rounds: v.rounds, secs: v.secs, card: v.card}
+      g.opts = {start: v.start, rounds: v.rounds, secs: v.secs, card: v.card, grade: CHOICES.grade.includes(v.grade) ? v.grade : DEFAULTS.grade, cash: v.cash !== false}
     }
     if (a === 'start') {
       need(g.phase === 'lobby' || g.phase === 'end', 'The game has already started.')
@@ -235,6 +238,16 @@ export function act(g, id, a, v, t, sys = live) {
     if (g.phase === 'lobby') g.players = g.players.filter(p => p.id !== id)
     else me.seen = 0 // The seat, balance and any locked bet are kept for a return.
     if (g.host === id) g.host = (g.players.find(p => p.id !== id && !p.bot && connected(p, t)) ?? g.players.find(p => !p.bot))?.id ?? ''
+  } else if (a === 'cashout') {
+    // Closes a whole slip during the race for an agreed amount. It is paid with everyone else's, when the race is settled.
+    const b = g.bets[id]
+    if (b?.cash) return
+    need(g.opts.cash, 'Cash out is switched off for this game.')
+    need(v?.sid === g.sid && v?.n === g.round && g.phase === 'race', 'That race has gone.')
+    need(b?.st === 'in', 'You have no bets on this race.')
+    need(canCash(g.race, t - LAG) || canCash(g.race, t - LAG - 3000), 'Cash out has closed for this race.')
+    need(Number.isSafeInteger(v.offer) && v.offer > 0 && v.offer <= fairOffer(b.slip, g.race, runnersOf(g), t), 'That offer has gone. Try the new one.')
+    b.cash = {v: v.offer, at: t}
   } else if (['bet', 'cancel', 'pass', 'unpass'].includes(a)) {
     const b = g.bets[id]
     if (a === 'bet' && b?.st === 'in' && v?.sid === g.sid && v?.n === g.round && b.op === v?.op) return // Same slip sent twice.
