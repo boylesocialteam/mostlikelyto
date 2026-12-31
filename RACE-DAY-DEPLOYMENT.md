@@ -1,4 +1,10 @@
-# Race Day v9.9.1
+# Race Day v9.9.2
+
+This release fixes the TV parade during betting. The walking animation now uses one display clock. The track loops between runners. The race, jumping, audio, cash-out rules and room version are unchanged from v9.9.1.
+
+For an existing v9.9.1 installation, upload the update-only contents to the Game Night root, preserving folders. Refresh the TV after deployment. For older installations use the full package and refresh every device.
+
+## Previous changes in v9.9.1
 
 For v9.9 installations, the update-only package can be merged over the existing files. Keep the folder structure and refresh the TV and every phone. Create a new room after updating. Room format 105 keeps older clients with different cash-out rules out of new sessions.
 
@@ -77,4 +83,4 @@ Use the deployed site for phone QR codes. Live rooms use the existing Firebase d
 
 ## Tests
 
-Run `node --test tests/racing.test.mjs` with a recent version of Node.js.
+Run `node --test tests/*.test.mjs` with a recent version of Node.js.
