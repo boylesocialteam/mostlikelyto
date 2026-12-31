@@ -1,4 +1,10 @@
-# Race Day v9.9.2
+# Race Day v9.9.3
+
+The TV now continues the forward parade walk when betting closes. The race still starts on the original room clock.
+
+For v9.9.2, extract the update-only ZIP and merge its contents into the Game Night root, keeping the folder structure. Refresh the TV. For older versions, use the full ZIP, refresh all devices and start a new room.
+
+## Previous changes in v9.9.2
 
 This release fixes the TV parade during betting. The walking animation now uses one display clock. The track loops between runners. The race, jumping, audio, cash-out rules and room version are unchanged from v9.9.1.
 
