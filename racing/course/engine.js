@@ -45,15 +45,18 @@ export const GRADES={
  5:{from:[0,26,42,32],lift:-.25,class:0,say:'The also-rans. Good luck finding a winner.',form:'80P97'}
 }
 export const gradeOf=key=>+(/\/G([1-5])$/.exec(key)?.[1]??0)
+// At most one runner in a race may have one of these in its name. Capitals don't matter. Add or remove names between the bars.
+const ONCE=/phil|louise|chloe|mick|mary/i
+const enter=(used,name)=>{if(!ONCE.test(name)||![...used].some(n=>ONCE.test(n)))used.add(name)}
 function dealt(by,grade,r){ // eight names, weighted by the grade
  const used=new Set(),W=GRADES[grade].from
- while(used.size<8){let k=r()*100,i=0;while(i<3&&(k-=W[i])>=0)i++;used.add(by[i][floor(r()*by[i].length)])}
+ while(used.size<8){let k=r()*100,i=0;while(i<3&&(k-=W[i])>=0)i++;enter(used,by[i][floor(r()*by[i].length)])}
  return used
 }
 export function card(key,id='mile'){
  const grade=gradeOf(key),Q=GRADES[grade]
  const Y=TYPES[id]||TYPES.mile,r=rng(hash(key+'|card|'+id)),pool=Y.kind==='flat'?FLAT:JUMP,used=Q?dealt(Y.kind==='flat'?FLAT_BY:JUMP_BY,grade,r):new Set()
- while(used.size<8)used.add(pool[floor(r()*pool.length)])
+ while(used.size<8)enter(used,pool[floor(r()*pool.length)])
  const odds=BOOKS[floor(r()*BOOKS.length)].slice().sort((a,b)=>price(a)-price(b))
  const going=meeting(key.split('/')[0]).going
  const field=[...used].map((name,i)=>{
