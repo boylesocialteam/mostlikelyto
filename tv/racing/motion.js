@@ -152,14 +152,14 @@ export function whipping(h, race, from = -1e9) {
   // planned back from the line, so that it builds to the finish
   const free = from + L * (1.3 + r() * 1.8); let x = 784 - r() * 20, run = 2 + floor(r() * 2)
   while (out.length < n && x > free) { out.unshift(x); x -= L * (--run > 0 ? 1.75 + r() * .3 : 3 + r() * 1.8); if (run < 1) run = 1 + floor(r() * 3) }
-  return {side: r() < .7 ? 1 : 0, at: out}              // side 1 is the right hand
+  return {at: out}
 }
 const cards = new WeakMap()
 export function stroke(h, race, x) {
   if (x < 540 || x > 800) return null
   const key = race.id + '/' + race.sim + '/' + race.serial + '/' + h.name; let c = cards.get(h)
   if (c?.key !== key) { const l = h.plan?.serial === race.serial ? h.plan.leaps : null; if (race.type.jumps.length && !l) return null; cards.set(h, c = {key, w: whipping(h, race, l?.length ? l[l.length - 1].x1 : -1e9)}) }
-  for (const a of c.w.at) if (x >= a && x < a + 7.24 * STROKE) return {side: c.w.side, u: (x - a) / 7.24 / STROKE}
+  for (const a of c.w.at) if (x >= a && x < a + 7.24 * STROKE) return {u: (x - a) / 7.24 / STROKE}
   return null
 }
 
@@ -288,8 +288,27 @@ function gait(clip, rest, rider) {
   poses.forEach((P, k) => { for (const f of k ? [k] : [0, M]) for (const n of names) { T[plain(n) + '/quaternion']?.values.set(P.l[n].q, f * 4); T[plain(n) + '/position']?.values.set(P.l[n].p, f * 3) } })
   if (walk && rider) {
     const J = {}; for (const t of rider.tracks) { const i = t.name.lastIndexOf('.'); (J[t.name.slice(0, i)] ??= {})[t.name.slice(i + 1)] = t }
-    for (let k = 0; k < N; k++) { const a = was[k % M].thorax, b = poses[k % M].world('thorax'), d = qm(b.q, inv(a.q))
-      for (const n in J) { const p = J[n].position, q = J[n].quaternion; if (!p || !q) continue; p.values.set(add(b.p, turn(d, sub([...p.values.subarray(k * 3, k * 3 + 3)], a.p))), k * 3); q.values.set(unit(qm(d, [...q.values.subarray(k * 4, k * 4 + 4)])), k * 4) } }
+    // He sits still and upright. His seat goes with the saddle and his legs hang against the horse, but his back stays level, so he does not
+    // rock from side to side. The recording's own sway is averaged out first.
+    const back = Array.from({length: M}, (_, k) => poses[k].world('thorax')), names = Object.keys(J).filter(n => J[n].position && J[n].quaternion), level = {p: [0, 1, 2].map(c => back.reduce((s, b) => s + b.p[c] / M, 0)), q: unit([0, 1, 2, 3].map(c => back.reduce((s, b) => s + b.q[c] / M, 0)))}
+    const seat = {}; for (const n of names) { const p = [0, 0, 0], q = [0, 0, 0, 0]; let q0
+      for (let k = 0; k < M; k++) { const a = was[k].thorax, i = inv(a.q), v = turn(i, sub([...J[n].position.values.subarray(k * 3, k * 3 + 3)], a.p)), r = qm(i, [...J[n].quaternion.values.subarray(k * 4, k * 4 + 4)]); q0 ??= r; const s = r[0] * q0[0] + r[1] * q0[1] + r[2] * q0[2] + r[3] * q0[3] < 0 ? -1 : 1; for (let c = 0; c < 4; c++) { q[c] += r[c] * s; if (c < 3) p[c] += v[c] / M } }
+      seat[n] = {p, q: unit(q)} }
+    // the same on both sides, so that he sits square
+    const bone = n => n.replace(/([LR])$/, m => m === 'L' ? 'R' : 'L'), mid = seat.j_pelvis.p[2], over = .040, square = {}      // over: puts him above the middle of the barrel, now that the back is level
+    for (const n of names) { const o = seat[bone(n)] || seat[n], q = [-o.q[0], -o.q[1], o.q[2], o.q[3]]; square[n] = {p: add(mix(seat[n].p, [o.p[0], o.p[1], 2 * mid - o.p[2]], .5), [0, 0, over]), q: blend(seat[n].q, q, .5)} }
+    const reins = (seat.j_handL.p[2] + seat.j_handR.p[2]) / 2 - mid - over          // the withers are not quite in line with the saddle on this model, and his hands belong over them
+    for (let k = 0; k < N; k++) {
+      const b = back[k % M], on = n => ({p: add(b.p, turn(b.q, square[n].p)), q: qm(b.q, square[n].q)}), hip = on('j_pelvis'), flat = {p: add(level.p, turn(level.q, square.j_pelvis.p)), q: level.q}
+      const d = sub(hip.p, flat.p), calm = [d[0] * .8, d[1] * .9, d[2] * .55], tilt = log(qm(b.q, inv(level.q))), lean = spin([tilt[0] * .10, tilt[1] * .15, tilt[2] * .35]), F = {}
+      const hub = add(flat.p, calm)
+      for (const n of names) { const s = {p: add(level.p, turn(level.q, square[n].p)), q: qm(level.q, square[n].q)}; F[n] = {p: add(hub, turn(lean, sub(s.p, flat.p))), q: qm(lean, s.q)} }
+      for (const e of ['L', 'R']) {                                               // feet stay in the irons, and the hands give a little with the nod
+        const foot = on('j_foot' + e); foot.p = add(foot.p, turn(b.q, [0, 0, e === 'R' ? .005 : -.022])); limb(F, 'j_thigh' + e, 'j_shin' + e, 'j_foot' + e, foot.p); F['j_foot' + e].q = foot.q
+        const q = F['j_hand' + e].q, give = cos(2 * (2 * PI * k / M - 2 * PI * 15 / M)); limb(F, 'j_uarm' + e, 'j_larm' + e, 'j_hand' + e, add(F['j_hand' + e].p, [-.010 * give - .015, .006 * give + .025, reins + (e === 'R' ? .035 : -.035)])); F['j_hand' + e].q = q
+      }
+      for (const n of names) { J[n].position.values.set(F[n].p, k * 3); J[n].quaternion.values.set(unit(F[n].q), k * 4) }
+    }
   }
   for (const t of clip.tracks) if (t.name.endsWith('.quaternion')) { const v = t.values; for (let i = 1; i < N; i++) { let d = 0; for (let c = 0; c < 4; c++) d += v[i * 4 + c] * v[i * 4 - 4 + c]; if (d < 0) for (let c = 0; c < 4; c++) v[i * 4 + c] *= -1 } }
   return {N, legs: plan.map(({off, swing, floor, hold}) => ({off, swing, floor, hold}))}
@@ -332,24 +351,25 @@ export function createMotion(bones, ground, i) {
   const read = n => ({p: B[n].position.toArray(), q: B[n].quaternion.toArray()}), write = (n, v) => { B[n].position.fromArray(v.p); B[n].quaternion.fromArray(v.q) }
   const r = rng(hash('mover' + i)), own = {nod: r() * 2 - 1, beat: r() * 6.28, rock: r() * 2 - 1, a: r() * 6.28, b: r() * 6.28, knee: r() * 18 - 7, reach: r() * 9 - 2, hock: r() * 14 - 5, carry: r() * 7 - 3, tail: r() * 12 - 3}
   const M = {
-    free: 0, arm: 0, hand: i % 10 < 7 ? 1 : 0, whip: null,
+    free: 0, arm: 0, whip: null, air: 0,
     // three.js only writes a bone when its clip changes, so our changes are taken off before the clips are read again
-    before() { all.forEach((b, k) => { b.position.copy(kept[k][0]); b.quaternion.copy(kept[k][1]) }); M.free = 0; M.whip = null },
+    before() { all.forEach((b, k) => { b.position.copy(kept[k][0]); b.quaternion.copy(kept[k][1]) }); M.free = 0; M.whip = null; M.air = 0 },
     after() { all.forEach((b, k) => { kept[k][0].copy(b.position); kept[k][1].copy(b.quaternion) }) },
 
-    // the walk: relaxed, each horse carrying its head its own way, the jockey's shoulders going with it
+    // the walk: relaxed, each horse carrying its head its own way, the jockey sitting quietly
     walk(phase, x) {
       const c = phase * 2 * PI, slow = .6 * sin(x * .19 + own.a) + .4 * sin(x * .43 + own.b), P = new Pose(read), J = rider()
       const nod = rad(own.carry * .7 + 1.6 * slow + .8 * own.nod * sin(2 * c + own.beat))
       P.bend('neck1', about(Z, -nod)); P.bend('neck2', about(Y, rad(1.6 * sin(x * .27 + own.b)))); P.bend('head', about(Z, nod * .6 + rad(1.2 * sin(x * .61 + own.a))))
       P.bend('tl0', qm(about(Y, rad(5 * sin(c + own.beat) + 6 * max(0, sin(x * .5 + own.a)) ** 6 * sin(x * 5))), about(Z, rad(-own.tail * .3))))
       for (const n of ['neck1', 'neck2', 'head', 'tl0']) write(n, P.l[n])
-      lean(J, rad(1.4 * sin(2 * c + .6) + 1.5 * slow - 1), 0, 0, null, qm(about(X, rad(1.1 * sin(c + 1.9))), about(Y, rad(2.2 * sin(c + .4)))))
+      lean(J, rad(.5 * sin(2 * c + .6) + .5 * slow), 0, 0); fist(J)
       for (const n of RIDER) write(n, J[n])
     },
 
     // the gallop: no two horses nod, stretch, pick up their knees or carry their jockey quite alike, and no two strides are quite the same
     gallop(phase, x, k, look, lead = '', drive = 0, hit = null) {
+      if (hit) hit = {u: hit.u, side: M.side}                                                          // the hand that carries it is the hand that uses it
       const c = phase * 2 * PI, slow = .6 * sin(x * .021 + own.a) + .4 * sin(x * .047 + own.b), J = rider(), G = ground['gallop' + lead], f = (phase % 1 + 1) % 1
       const nod = rad(k * (2.1 * own.nod * sin(c + own.beat) + 2.4 * slow - own.carry * (1 - .5 * drive) - 3.2 * drive * (.6 + .4 * sin(c + own.beat))) + 5.5 * look), P = new Pose(read)
       P.bend('neck1', about(Z, nod)); P.bend('head', about(Z, -nod * .45 + rad(k * 1.5 * sin(c + own.beat + 1.1))))
@@ -364,6 +384,7 @@ export function createMotion(bones, ground, i) {
       for (const n of HORSE) write(n, P.l[n])
       const w = hit ? bump(hit.u, 0, .45, 1) : 0, out = hit?.side ? 1 : -1
       lean(J, rad(k * (1.7 * own.rock + 1.3 * slow + (1.1 + .5 * own.nod) * sin(c + own.beat - .7)) + 10 * w), 0, 0, hit ? swing(hit, P) : null, hit ? qm(about(Y, rad(-17 * out * w)), about(X, rad(5 * out * w))) : null)
+      if (!hit) fist(J, k); else fist(J, k * (1 - min(1, w * 6)))
       for (const n of RIDER) write(n, J[n])
     },
 
@@ -408,6 +429,7 @@ export function createMotion(bones, ground, i) {
       for (const n of RIDER) { const j = J[n]; j.p = add(now.p, turn(d, sub(j.p, seat.p))); j.q = qm(d, j.q) }
       const rest = bump(w, .36, .62, .90), fwd = bump(w, .14, .27, .44)
       lean(J, rad(S.back) * rest - rad(5 + S.low) * fwd - rad(S.low * .7) * bump(w, .30, .48, .72) - pitch * .55, S.back / 26 * rest, S.slip * rest, S.cab ? {side: S.arm, k: bump(w, .42, .66, .95)} : null)
+      M.air = ease((w - .07) / .11) * ease((.97 - w) / .13); fist(J)
       for (const n of RIDER) write(n, J[n])
     }
   }
@@ -431,31 +453,36 @@ export function createMotion(bones, ground, i) {
   }
   // one stroke: let go of the rein, draw the whip up beside the shoulder, bring it down on the quarter, and take the rein again
   function swing(hit, P) {
-    const u = hit.u, side = hit.side, out = side ? 1 : -1, hip = P.world('pelvis'), spot = add(hip.p, turn(hip.q, [-.10, .02, .25 * out])), k = min(ease(u / .16), ease((1 - u) / .20))
+    const u = hit.u, side = hit.side, out = side ? 1 : -1, hip = P.world('pelvis'), spot = add(hip.p, turn(hip.q, [-.10, .02, -.075 + .215 * out])), skin = add(hip.p, turn(hip.q, [-.12, -.10, -.075 + (side ? .262 : .235) * out])), k = min(ease(u / .16), ease((1 - u) / .20))
     const up = [.20, .93, .30 * out], arcs = v => {                                                     // the way the whip points at any moment of the stroke
       const a = ease((v - .02) / .34), b = ease((v - .38) / (HIT - .38) * .5 + .0) * 2; return {a, b: min(1, b), c: ease((v - HIT - .09) / .26)}
     }
     return {side, k,
       to(sh, rein) {
-        const t = arcs(u), high = add(sh, [-.12, .34, .40 * out]), low = add(spot, mul([.82, .44, .36 * out], .50)), past = add(sh, [-.05, -.12, .42 * out])
-        let p = mix(rein, high, t.a); p = add(p, [0, 0, .10 * out * sin(PI * t.a)]); p = mix(p, low, t.b); p = add(p, [0, .06 * sin(PI * t.b), .09 * out * sin(PI * t.b)])
+        const t = arcs(u), high = add(sh, [-.12, .34, .40 * out]), low = add(add(spot, mul(unit3([.82, .38, .34 * out]), .585)), [0, .03, .07 * out]), past = add(sh, [-.05, -.12, .42 * out])
+        let p = mix(rein, high, t.a); p = add(p, [0, 0, .10 * out * sin(PI * t.a)]); p = mix(p, low, t.b); p = add(p, [0, .06 * sin(PI * t.b), .24 * out * sin(PI * t.b)])
         return mix(p, mix(past, rein, t.c), t.c)
       },
       grip(h, wrist, w) {
-        const rest = unit3(turn(h.q, REST(side))), aim = v => { const t = arcs(v), g = add(h.p, [0, 0, 0]), hitting = unit3(sub(spot, g)); let d = slip3(rest, up, t.a); d = slip3(d, hitting, t.b); return slip3(d, rest, t.c) }
+        const rest = M.carry(side), aim = v => { const t = arcs(v), g = add(h.p, [0, 0, 0]), off = ease((v - HIT - .07) / .13), hitting = unit3(add(sub(skin, g), [0, .16 * off, .12 * out * off])); let d = slip3(rest, up, t.a); d = slip3(d, hitting, t.b); return slip3(d, rest, t.c) }
         const d = aim(u), lag = aim(max(0, u - .045)); h.q = blend(wrist, qm(arc(rest, d), h.q), .85 * w); M.whip = {side, d, lag, land: bump(u, HIT - .03, HIT + .02, HIT + .13)}
       }}
   }
+  // At rest the whip hangs down the outside of the shoulder, and swings out a little further in the air. The angles were checked against the
+  // horse's skin through every stride and every kind of leap, on both sides, so it never passes through the horse or the jockey's leg.
+  M.carry = side => { let t = ONE; for (const n of ['pelvis', 'lumbar', 'thorax']) t = qm(t, read(n).q); const out = side ? 1 : -1; return unit3(turn(t, mix([-.20, -.56, (side ? .68 : .84) * out], [-.20, -.30, .60 * out], M.air))) }
+  // the hand turns to hold it at that angle
+  const fist = (J, k = 1) => { const n = M.side ? 'j_hand.R' : 'j_hand.L', q = J[n].q; J[n].q = blend(q, qm(arc(unit3(turn(q, GRIP(M.side))), M.carry(M.side)), q), .6 * k) }
   // where the whip is now: the middle line of it, as points in the horse's own space
   M.stick = side => {
-    const n = side ? 'j_hand.R' : 'j_hand.L', h = read(n), free = M.whip?.side === side ? M.whip : null, d = free ? free.d : unit3(turn(h.q, REST(side))), bow = free ? sub(free.lag, free.d) : [0, 0, 0]
-    const fist = add(h.p, turn(h.q, [.083, -.056, side ? .021 : -.021]))
+    const n = side ? 'j_hand.R' : 'j_hand.L', h = read(n), free = M.whip?.side === side ? M.whip : null, d = free ? free.d : M.carry(side), bow = free ? sub(free.lag, free.d) : [0, 0, 0]
+    const fist = add(h.p, turn(h.q, [.083, -.056, side ? .062 : -.074]))
     return t => { const s = -.15 + .74 * t, b = max(0, s) / .59; return add(add(fist, mul(d, s)), mul(bow, .42 * b * b * .59)) }
   }
-  M.side = r() < .7 ? 1 : 0
+  M.side = r() < .7 ? 1 : 0                             // 1 is the right hand
   return M
 }
-const unit3 = v => mul(v, 1 / (len(v) || 1)), REST = side => [-.833, -.421, .359 * (side ? 1 : -1)]
+const unit3 = v => mul(v, 1 / (len(v) || 1)), GRIP = side => [-.833, -.421, .359 * (side ? 1 : -1)]
 const slip3 = (a, b, k) => k <= 0 ? a : k >= 1 ? b : unit3(turn(blend(ONE, arc(a, b), k), a))
 
 // The model's own stiff whip is part of the hand, so it is taken off: its flap is hidden and its handle is cut out of the strap mesh.
