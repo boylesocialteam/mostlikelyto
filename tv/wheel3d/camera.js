@@ -18,7 +18,7 @@ export function resting(name, sec, aspect, pocket) {
   const wide = aspect >= 1.25, front = pocket === null ? 0 : wrap(PI / 2 - pocket)
   if (name === 'lobby' || name === 'intro') return shot(.5 * sin(sec * .05), 27 + 2 * sin(sec * .11), 14.5 * roomy(aspect), .6, .35, PI / 2, wide && name === 'lobby' ? .1 : 0)
   if (name === 'reveal' && pocket !== null) return winner(pocket, aspect)
-  if (name === 'board' && wide) return shot(front - .42, 46, 18.4, .5, -.1, pocket ?? 0, .285) // the winning pocket stays in view beside the board
+  if (name === 'board' && wide) return shot(front - .42, 46, 18.4, .5, -.1, pocket ?? 0, -.12) // the whole wheel and the winning pocket stay in view beside the standings
   if (name === 'end') return shot(front + .12 * sin(sec * .09), 38, 19.5 * roomy(aspect), 0, .3)
   const m = master(sec, aspect, .034); return {...m, az: m.az + (name === 'board' ? front : 0)}
 }

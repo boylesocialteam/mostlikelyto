@@ -35,6 +35,7 @@ footer{bottom:4vh;left:50%;transform:translateX(-50%);text-align:center;white-sp
 @media(prefers-reduced-motion:reduce){#win:not([hidden]){animation:none}}
 #win.leaving:not([hidden]){animation:leave .3s ease-out both}
 @keyframes leave{to{opacity:0}}
+@media(min-aspect-ratio:13/10){#win{top:max(50%,calc(var(--below,0)*min(1vw,1.7778vh) + 9.5vw))}}body[data-stage=board] #win{visibility:hidden}
 </style>
 <canvas id="scene" aria-label="European roulette wheel"></canvas>
 <header><div><small>GAME NIGHT</small><h1>Roulette</h1></div><nav>

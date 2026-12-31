@@ -43,6 +43,7 @@ footer{bottom:4vh;left:50%;transform:translateX(-50%);text-align:center;white-sp
 #digits{animation:digit .6s .25s ease-out both}#win>small:first-child,#colour,#facts{animation:label .5s .55s ease-out both}#facts{animation-delay:.7s!important}
 #colour{font:400 clamp(20px,2.7vw,64px)/1 Georgia!important;letter-spacing:.02em!important;text-transform:lowercase}#colour::first-letter{text-transform:uppercase}#win[data-colour=red] #colour{color:#ff9d93}#win[data-colour=green] #colour{color:#7fe3af}#facts{font-size:clamp(11px,1.15vw,28px);margin-top:.9vw}
 @keyframes badge{from{opacity:0;transform:scale(.6)}}@keyframes ring{from{opacity:0;transform:rotate(-140deg) scale(1.15)}}@keyframes digit{from{opacity:0;transform:translateY(16%)}}@keyframes label{from{opacity:0;transform:translateY(8px)}}
+@media(min-aspect-ratio:13/10){#win{top:max(47%,calc(var(--below,0)*min(1vw,1.7778vh) + 12.4vw))}}
 header>div,#past,#win{transition:opacity .5s}
 body[data-stage=board] :is(header>div,#past,#win),body[data-stage=end] :is(header>div,#past,#win),body[data-stage=lobby] :is(header>div,#past),body[data-stage=intro] :is(header>div,#past),body[data-stage=reveal] :is(header>div,#past){opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#win *,#number:before{animation:none!important}}
