@@ -7,12 +7,12 @@ import {createPractice} from './practice.js?v=991'
 import {nth} from './follow.js'
 import {checkSlip, returned, bestReturn} from './bets.js'
 import {details} from './form.js?v=991'
-import * as Live from './inplay.js?v=991'
+import * as Live from './inplay.js?v=9120'
 import {KINDS, keyOf, cost, rowsOf, groups, forecastOdds, priceOf, full, placed, cameIn, betName, terms} from './slip.js?v=991'
 import {price, GRADES, TYPES} from './course/engine.js'
 import {cover} from './cover.js'
 import {crown} from './shared.js'
-import {$, cr, signed, odds, placeOdds, btn, title, named, status, summary, raceType, raceName, kindOf, raceLine, rejoin, say, network, modal, rules, esc, pin, symbols, colour, silk, cloth} from './ui.js?v=991'
+import {$, cr, signed, odds, placeOdds, btn, title, named, status, summary, raceType, raceName, kindOf, raceLine, rejoin, say, network, modal, rules, esc, pin, symbols, colour, silk, cloth} from './ui.js?v=9120'
 
 const live = location.protocol.startsWith('http')
 const STAKES = [5, 10, 25, 50, 100, 500]
@@ -69,7 +69,7 @@ function card() {
   <p class="terms">${market === 'forecast' ? 'Pick the horses to finish first and second, in that order.' : terms}</p>
   <div class="card" id="card">${inOrder().map(r => { const n = r.number, d = D[n - 1]
     return `<article class="runner" data-n="${n}"><button type="button" class="more" data-more="${n}" aria-expanded="false" aria-label="More about ${esc(r.name)}"><b>${n}</b>${d.badge ? `<em title="Course or distance winner">${d.badge}</em>` : ''}${chev}</button>
-    <button type="button" class="horse" data-pick="${n}">${silk(n)}<span><b>${esc(r.name)}</b><small>Jockey: ${esc(d.jockey)}</small><small>Trainer: ${esc(d.trainer)}</small><small>F: ${r.form} | Age: ${d.age} | Wgt: ${d.weight}</small></span></button>
+    <button type="button" class="horse" data-pick="${n}">${silk(r)}<span><b>${esc(r.name)}</b><small>Jockey: ${esc(d.jockey)}</small><small>Trainer: ${esc(d.trainer)}</small><small>F: ${r.form} | Age: ${d.age} | Wgt: ${d.weight}</small></span></button>
     <div class="buy">${market === 'forecast' ? `<div class="pair"><button type="button" class="box" data-fc="1${n}">1st</button><button type="button" class="box" data-fc="2${n}">2nd</button></div><small class="now"></small>`
       : `<button type="button" class="box" data-pick="${n}"><b>${odds(r.odds)}</b><i></i></button><small class="now">${d.was.length ? d.was.map(odds).join(' ▸ ') : price(r.odds) === best ? 'Favourite' : ''}</small>`}</div>
     <div class="tags"></div><div class="detail" hidden></div></article>` }).join('')}</div>`
@@ -137,7 +137,7 @@ function tray() {
   if (sel) {
     const b = sel, h = R[b.n - 1], fresh = !trayUp; trayUp = true
     const back = b.k === 'e' ? [['If it wins', full(b, R)], ['If placed', placed(b, R)]] : [['Returns', full(b, R)]]
-    foot.innerHTML = `<div class="tray${fresh ? ' rise' : ''}"><div class="picked">${silk(b.n, false)}<div><b>${b.k === 'f' ? `${esc(h.name)} <i>to beat</i> ${esc(R[b.m - 1].name)}` : esc(h.name)}</b><span>${b.k === 'f' ? 'Straight forecast' : `${KINDS[b.k]} at`} <strong>${priceOf(b, R)}</strong>${b.k === 'e' ? ` · place ${placeOdds(h.odds)}` : ''}</span></div><button type="button" class="x" data-a="done" aria-label="Close stake">${shut}</button></div>
+    foot.innerHTML = `<div class="tray${fresh ? ' rise' : ''}"><div class="picked">${silk(h, false)}<div><b>${b.k === 'f' ? `${esc(h.name)} <i>to beat</i> ${esc(R[b.m - 1].name)}` : esc(h.name)}</b><span>${b.k === 'f' ? 'Straight forecast' : `${KINDS[b.k]} at`} <strong>${priceOf(b, R)}</strong>${b.k === 'e' ? ` · place ${placeOdds(h.odds)}` : ''}</span></div><button type="button" class="x" data-a="done" aria-label="Close stake">${shut}</button></div>
     ${b.k === 'f' ? '' : `<div class="kinds" role="group" aria-label="Bet type">${Object.entries(KINDS).map(([k, l]) => `<button type="button" data-kind="${k}" aria-pressed="${k === b.k}">${l}</button>`).join('')}</div>`}
     <div class="figures"><button type="button" class="stake${typing ? ' on' : ''}" data-a="keys" aria-expanded="${!!typing}" aria-label="Stake ${b.a}. Type an amount"><span>${b.k === 'e' ? 'Stake each way' : 'Stake'}</span><b class="${b.a ? '' : 'none'}">${cr(b.a)}</b>${b.k === 'e' && b.a ? `<em>${cr(cost(b))} total</em>` : ''}</button>${back.map(([l, v]) => `<div><span>${l}</span><b>${b.a ? cr(v) : '–'}</b></div>`).join('')}</div>
     ${typing ? keypad() : `<div class="adds" role="group" aria-label="Add to stake">${STAKES.map(v => `<button type="button" data-add="${v}" aria-label="Add ${v}" ${v * cost({...b, a: 1}) > bal - stake ? 'disabled' : ''}>+${v}</button>`).join('')}</div>`}
@@ -162,7 +162,7 @@ function lines(list, {change = false, order = null, cash = 0} = {}) {
   const R = runners()
   return list.map(b => {
     const won = order ? cameIn(b, order) : null, got = won ? won.reduce((n, [id, a]) => n + returned(id, a, R), 0) : 0, h = R[b.n - 1]
-    return `<div class="bet${won ? got ? ' won' : ' lost' : ''}">${silk(b.n, false)}<div><b>${b.k === 'f' ? `${esc(h.name)} to beat ${esc(R[b.m - 1].name)}` : esc(h.name)}</b><span>${b.k === 'f' ? 'Forecast' : KINDS[b.k]} · ${priceOf(b, R)}</span><small>${cr(b.a)}${b.k === 'e' ? ' each way' : ''} staked · ${won ? got ? `returned ${cr(got)}` : cash ? 'would have lost' : 'lost' : `returns ${cr(full(b, R))}`}</small></div>${change ? `<button type="button" data-edit="${keyOf(b)}">Edit</button>${btn('drop-' + keyOf(b), shut, 'x', `aria-label="Remove ${esc(h.name)}"`)}` : won ? `<em>${got ? '✓' : '✕'}</em>` : ''}</div>`
+    return `<div class="bet${won ? got ? ' won' : ' lost' : ''}">${silk(h, false)}<div><b>${b.k === 'f' ? `${esc(h.name)} to beat ${esc(R[b.m - 1].name)}` : esc(h.name)}</b><span>${b.k === 'f' ? 'Forecast' : KINDS[b.k]} · ${priceOf(b, R)}</span><small>${cr(b.a)}${b.k === 'e' ? ' each way' : ''} staked · ${won ? got ? `returned ${cr(got)}` : cash ? 'would have lost' : 'lost' : `returns ${cr(full(b, R))}`}</small></div>${change ? `<button type="button" data-edit="${keyOf(b)}">Edit</button>${btn('drop-' + keyOf(b), shut, 'x', `aria-label="Remove ${esc(h.name)}"`)}` : won ? `<em>${got ? '✓' : '✕'}</em>` : ''}</div>`
   }).join('')
 }
 function slipSheet() {
@@ -202,7 +202,7 @@ function cashBar() {
     : `<button type="button" class="cash${armed ? ' armed' : ''}" data-a="cash" ${sending || !armed && (!open || !v) ? 'disabled' : ''}>${sending ? '<b>Cashing out…</b>' : armed ? `<b>Take ${cr(armed.v)}?</b><span>Tap again to confirm</span>` : open ? v ? `<b>Cash out ${cr(v)}</b><span>${cr(b.stake)} staked</span>` : '<b>No offer</b><span>Nothing of value left to buy back</span>' : key === 'soon' ? '<b>Cash out</b><span>Opens once they’re running</span>' : '<b>Cash out closed</b><span>It’s all on the finish now</span>'}</button>`
 }
 const live0 = () => now() < g.race.startAt + 9000
-const result = () => g.last.order.slice(0, 3).map((n, i) => `<div class="row">${silk(n, false)}<b class="pos">${nth(i)}</b>${cloth(n)}<span class="grow">${esc(runners()[n - 1].name)}</span><b>${odds(runners()[n - 1].odds)}</b></div>`).join('')
+const result = () => g.last.order.slice(0, 3).map((n, i) => `<div class="row">${silk(runners()[n-1], false)}<b class="pos">${nth(i)}</b>${cloth(runners()[n-1])}<span class="grow">${esc(runners()[n - 1].name)}</span><b>${odds(runners()[n - 1].odds)}</b></div>`).join('')
 function screen(s) {
   const p = me(), b = bet(), t = now()
   if (s === 'lobby') return [`<div class="wait">${course(`<div class="over"><small>Room code</small><div class="code">${room}</div></div>`, 'tall')}<div class="words"><p>${summary(g)}</p></div></div>
@@ -223,7 +223,7 @@ function screen(s) {
   if (['reveal', 'winnings', 'standings'].includes(s)) {
     const r = g.last.rows.find(r => r.id === myId), w = runners()[g.last.order[0] - 1], mine = groups(b?.slip ?? [])
     const missed = r?.cash ? mine.reduce((n, x) => n + cameIn(x, g.last.order).reduce((q, [id, a]) => q + returned(id, a, runners()), 0), 0) : 0
-    return [`<div class="hero ${r?.net > 0 ? 'good' : ''}"><small>Winner</small><div class="won">${silk(w.number)}</div><h2>${esc(w.name)}</h2><p>Number ${w.number} · ${odds(w.odds)}</p>${r?.stake ? `<h2 class="big ${r.net > 0 ? 'up' : r.net < 0 ? 'down' : ''}">${signed(r.net)}</h2><p>${r.cash ? missed > r.cash ? `You cashed out for ${cr(r.cash)}. Holding on would have returned ${cr(missed)}.` : `Good call. You cashed out for ${cr(r.cash)}${missed ? `, and holding on would have returned only ${cr(missed)}` : ', and the bets lost'}.` : r.net > 0 ? 'You won on this race.' : r.net === 0 ? 'You broke even.' : r.gross ? 'Some of your bets came in.' : 'No luck this time.'}</p>` : '<p>You had no bets on this race.</p>'}</div>
+    return [`<div class="hero ${r?.net > 0 ? 'good' : ''}"><small>Winner</small><div class="won">${silk(w)}</div><h2>${esc(w.name)}</h2><p>Number ${w.number} · ${odds(w.odds)}</p>${r?.stake ? `<h2 class="big ${r.net > 0 ? 'up' : r.net < 0 ? 'down' : ''}">${signed(r.net)}</h2><p>${r.cash ? missed > r.cash ? `You cashed out for ${cr(r.cash)}. Holding on would have returned ${cr(missed)}.` : `Good call. You cashed out for ${cr(r.cash)}${missed ? `, and holding on would have returned only ${cr(missed)}` : ', and the bets lost'}.` : r.net > 0 ? 'You won on this race.' : r.net === 0 ? 'You broke even.' : r.gross ? 'Some of your bets came in.' : 'No luck this time.'}</p>` : '<p>You had no bets on this race.</p>'}</div>
     ${r?.stake ? `<div class="sums"><div><span>Staked</span><b>${cr(r.stake)}</b></div><div><span>Returned</span><b>${cr(r.gross)}</b></div><div><span>Balance</span><b>${cr(r.bal)}</b></div></div><div class="ticket">${lines(mine, {order: g.last.order, cash: r.cash})}</div>` : ''}<h3>First three</h3>${result()}<h3>Standings</h3>${standings()}`, '']
   }
   if (s === 'hold') { const [h, q] = rejoin[g.hold]; return [watch(h, g.hold === 'paused' && host() ? 'Resume when everyone is ready.' : q) + '<h3>Standings</h3>' + standings(), g.hold === 'paused' && host() ? btn('resume', 'Resume', 'primary wide') : ''] }

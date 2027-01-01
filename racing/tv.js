@@ -4,12 +4,12 @@ const fixture=()=>meeting(g.sid,g.opts.card)
 import * as E from './engine.js?v=991'
 import {createClient, load} from './net.js?v=991'
 import {createPractice} from './practice.js?v=991'
-import {createScene} from './scene.js?v=9110'
+import {createScene} from './scene.js?v=9120'
 import {createSound, cues} from './sound.js'
 import {running, nth} from './follow.js'
 import {cover} from './cover.js'
 import {inviteQR, crown} from './shared.js'
-import {$, cr, signed, odds, btn, title, named, status, summary, raceType, raceName, kindOf, raceLine, rejoin, say, network, modal, rules, fullscreen, esc, pin, silk, cloth} from './ui.js?v=991'
+import {$, cr, signed, odds, btn, title, named, status, summary, raceType, raceName, kindOf, raceLine, rejoin, say, network, modal, rules, fullscreen, esc, pin, silk, cloth} from './ui.js?v=9120'
 
 const live = location.protocol.startsWith('http')
 let g = null, room = '', client, practice = null, scene = null, busy = false, sid = null, drawn = '', qr = ['', ''], heard = null
@@ -77,7 +77,7 @@ function meetingBar(){
 function betting() {
   const fresh = now() - opened() < 2500, Y = raceType(g)
   return `${fresh ? `<div class="title-card"><small>${fixture().name} · ${g.round===g.opts.rounds?"Feature race":raceLine(g)}</small><h2>${raceName(Y)}</h2><p>${kindOf(Y)}</p></div>` : ''}
-  ${meetingBar()}<section class="racecard${fresh ? ' late' : ''}"><header><b>Racecard</b><span>Form</span><span>Odds</span></header>${runners().map(r => `<div class="entryline" data-n="${r.number}">${cloth(r.number)}${silk(r.number)}<b>${esc(r.name)}</b><span class="form">${r.form}</span><strong>${odds(r.odds)}</strong></div>`).join('')}</section>
+  ${meetingBar()}<section class="racecard${fresh ? ' late' : ''}"><header><b>Racecard</b><span>Form</span><span>Odds</span></header>${runners().map(r => `<div class="entryline" data-n="${r.number}">${cloth(r)}${silk(r)}<b>${esc(r.name)}</b><span class="form">${r.form}</span><strong>${odds(r.odds)}</strong></div>`).join('')}</section>
   <section class="players${fresh ? ' late' : ''}"><header><b>Place your bets</b><span class="clock"></span></header><div id="seats"></div><footer><span id="ready"></span><span>Staked <b id="pot">0</b></span></footer></section>
   <div class="five" id="five" aria-hidden="true"></div>`
 }
@@ -113,11 +113,11 @@ function backers() {
   return `<section class="players backers"><header><b>Who’s on what</b></header>${rows.join('')}</section>`
 }
 // Without 3D: the same race as a running order.
-const plain = () => `<section class="plain"><header><b>${raceName(raceType(g))}</b><span id="left"></span></header><div class="run"><i id="share"></i></div><div class="order">${runners().map(r => `<div class="spot" data-n="${r.number}"><b class="pos"></b>${cloth(r.number)}${silk(r.number)}<span class="who">${esc(r.name)}</span></div>`).join('')}</div><p>The 3D picture is not available on this screen, so the race is shown as a running order. ${btn('repair', 'Try 3D again')}</p></section>`
+const plain = () => `<section class="plain"><header><b>${raceName(raceType(g))}</b><span id="left"></span></header><div class="run"><i id="share"></i></div><div class="order">${runners().map(r => `<div class="spot" data-n="${r.number}"><b class="pos"></b>${cloth(r)}${silk(r)}<span class="who">${esc(r.name)}</span></div>`).join('')}</div><p>The 3D picture is not available on this screen, so the race is shown as a running order. ${btn('repair', 'Try 3D again')}</p></section>`
 // Use the live order only. Never read out the result ahead of the finish.
 function tracker(){
  const groups=runners().map(r=>({r,players:g.players.filter(p=>g.bets[p.id]?.st==='in'&&g.bets[p.id].slip.some(([id])=>id.slice(1).includes(String(r.number))))})).filter(x=>x.players.length)
- return `<div class="tracker94"><header>${fixture().name} · Backed</header>${groups.map(({r,players})=>`<div data-runner="${r.number}"><b>–</b>${cloth(r.number)}<span>${esc(r.name)}</span><aside>${players.map(pin).join('')}</aside></div>`).join('')}<p class="cashed" hidden></p></div>`
+ return `<div class="tracker94"><header>${fixture().name} · Backed</header>${groups.map(({r,players})=>`<div data-runner="${r.number}"><b>–</b>${cloth(r)}<span>${esc(r.name)}</span><aside>${players.map(pin).join('')}</aside></div>`).join('')}<p class="cashed" hidden></p></div>`
 }
 function track(){
  const box=document.querySelector('.tracker94');if(!box)return
@@ -138,7 +138,7 @@ function updatePlain() {
 function board() {
   const [a, b, c] = g.last.order, R = runners(), rows = new Map(g.last.rows.map(r => [r.id, r])), list = people(), size = list.length
   const names = {in: '', pass: 'Sat out', late: 'No bet placed', away: 'Away'}
-  return `<section class="board" style="--n:${Math.max(5, size)}"><header><div><small id="over-title">${raceLine(g)}</small><h2 id="board-title"></h2></div><div class="landed">${[a, b, c].map((n, i) => `<span>${nth(i)}</span>${cloth(n)}<b>${esc(R[n - 1].name)}</b>`).join('')}</div></header>
+  return `<section class="board" style="--n:${Math.max(5, size)}"><header><div><small id="over-title">${raceLine(g)}</small><h2 id="board-title"></h2></div><div class="landed">${[a, b, c].map((n, i) => `<span>${nth(i)}</span>${cloth(runners()[n-1])}<b>${esc(R[n - 1].name)}</b>`).join('')}</div></header>
   <div class="heads"><span></span><span>Profit or loss</span><span>Balance</span></div><div class="lines">${list.map(({p}) => {
     const r = rows.get(p.id), bet = r?.st === 'in', star = r?.forecast ? 'Landed the forecast' : r?.winner ? `Backed ${esc(R[a - 1].name)}` : ''
     const sub = !r ? (E.worth(p) ? 'Joined late' : 'Out of credits') : !bet ? names[r.st] : r.cash ? `Cashed out for ${cr(r.cash)} · staked ${cr(r.stake)}` : r.net === 0 ? `Broke even · ${cr(r.stake)} staked and returned` : `Staked ${cr(r.stake)} · returned ${cr(r.gross)}`
@@ -199,7 +199,7 @@ function view(s) {
   if (s === 'racing') return scene?.state === 'failed' ? plain() : t - g.race.startAt < 9000 ? backers() : tracker()
   if (s === 'skipped') return `<div class="banner pop"><small>${raceLine(g)}</small><h2>No bets on this race</h2><p>Nobody was charged</p></div>`
   // The scene shows its own result card. This is only for a screen without it.
-  if (s === 'reveal') return scene?.state === 'ready' ? '' : `<section class="plain"><header><b>Official result</b><span>${raceName(raceType(g))}</span></header><div class="order">${g.last.order.map((n, i) => `<div class="spot" style="--i:${i}"><b class="pos">${i + 1}</b>${cloth(n)}${silk(n)}<span class="who">${esc(runners()[n - 1].name)}</span><strong>${odds(runners()[n - 1].odds)}</strong></div>`).join('')}</div></section>`
+  if (s === 'reveal') return scene?.state === 'ready' ? '' : `<section class="plain"><header><b>Official result</b><span>${raceName(raceType(g))}</span></header><div class="order">${g.last.order.map((n, i) => `<div class="spot" style="--i:${i}"><b class="pos">${i + 1}</b>${cloth(runners()[n-1])}${silk(runners()[n-1])}<span class="who">${esc(runners()[n - 1].name)}</span><strong>${odds(runners()[n - 1].odds)}</strong></div>`).join('')}</div></section>`
   if (s === 'winnings') return board()
   if (s === 'hold') { const [h, p] = rejoin[g.hold]; return `<div class="banner pop"><small>${g.round < g.opts.rounds ? 'Next up: race ' + (g.round + 1) + ' of ' + g.opts.rounds : ''}</small><h2>${h}</h2><p>${p}</p></div>` }
   return ending()

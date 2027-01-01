@@ -1,13 +1,14 @@
-// Racing silks for the phone and TV pages, drawn from the same definitions as the 3D jockeys.
-import {drawSilk} from './course/silks.js'
-import {runners} from './course/runners.js'
-const made = new Map()
-function image(n, cap) {
-  const k = n + '|' + cap
-  if (!made.has(k)) { const c = document.createElement('canvas'), w = cap ? 248 : 198; c.width = w; c.height = 180; drawSilk(c.getContext('2d'), runners[n - 1], 0, 0, w, {cap, halo: true}); made.set(k, c.toDataURL()) }
-  return made.get(k)
+import {draw,baseColour,numberInk} from './course/colours.js?v=9120'
+const made=new Map()
+export function silk(h,cap=true){
+ const key=h.name+'|'+cap
+ if(!made.has(key)){
+  const c=document.createElement('canvas')
+  c.width=cap?248:198;c.height=180
+  draw(c.getContext('2d'),h,0,0,c.width,{cap,halo:true})
+  if(made.size>=96)made.clear()
+  made.set(key,c.toDataURL())
+ }
+ return `<img class="silk" src="${made.get(key)}" alt="">`
 }
-export const silk = (n, cap = true) => `<img class="silk" src="${image(n, cap)}" alt="">`
-// Saddlecloth numbers use the main colour of the silk, so a number can be matched to a jockey at a glance.
-const dark = new Set([4, 8]) // yellow and orange take dark figures
-export const cloth = n => `<span class="cloth" style="--s:${runners[n - 1].silk};color:${dark.has(n) ? '#10182c' : '#fff'}">${n}</span>`
+export const cloth=h=>`<span class="cloth" style="--s:${baseColour(h)};color:${numberInk(h)}">${h.number}</span>`

@@ -2,15 +2,15 @@
 // It runs a moment behind the TV and only shows what the TV has already shown.
 import {LAG, moment, livePrice, lengths, cashValue, cashWindowOpen} from './live.js?v=991'
 import {race, furlongs, distance} from './course/engine.js'
-import {runners as CLOTHS} from './course/runners.js'
+import {baseColour,numberInk} from './course/colours.js?v=9120'
 import {payout, hits, returned} from './bets.js'
 import {nth} from './follow.js'
-import {$, cr, signed, odds, esc, pin, named, silk, cloth} from './ui.js?v=991'
+import {$, cr, signed, odds, esc, pin, named, silk, cloth} from './ui.js?v=9120'
 import * as E from './engine.js?v=991'
 import {groups, betName} from './slip.js?v=991'
 
 const COAT = ['#9a5630', '#23201f', '#b9b5ae', '#3d261b', '#74402a', '#8d8f94', '#7a4323', '#4a2f20']
-const dark = new Set([4, 8]), {min, max, sin, PI, floor, round, abs} = Math
+const {min, max, sin, PI, floor, round, abs} = Math
 let ctx = null                                         // {g, me, room, now}
 let live = null                                        // everything remembered while one race is on screen
 const mineOf = b => [...new Set((b?.st === 'in' ? b.slip : []).flatMap(([id]) => [...id.slice(1)].map(Number)))]
@@ -20,13 +20,13 @@ export function html(c) {
   live = {id: g.race.id, cam: null, t: 0, at: 0, rank: null, said: '', until: 0, lead: 0, leadAt: 0, jumped: 0, mark: 99, prices: {}, order: [], over: false}
   const stakes = mine.map(n => [n, rows.filter(r => r.n === n || r.m === n).reduce((s, r) => s + r.stake, 0)]).sort((x, y) => y[1] - x[1])
   const backed = n => g.players.filter(p => g.bets[p.id]?.st === 'in' && g.bets[p.id].slip.some(([id]) => id.slice(1).includes(String(n))))
-  const card = ([n], i) => `<article class="mount${i ? '' : ' first'}" data-mine="${n}">${silk(n)}<div class="who"><b>${esc(field[n - 1].name)}</b><span>${rows.filter(r => r.n === n || r.m === n).map(r => betName(r, field, true)).join(' · ')}</span><i class="gap"></i></div><div class="now-at"><strong>–</strong><em></em></div><div class="odds"><span>Live</span><b></b><small>${odds(field[n - 1].odds)}</small></div><div class="hope"><i></i></div></article>`
+  const card = ([n], i) => `<article class="mount${i ? '' : ' first'}" data-mine="${n}">${silk(field[n-1])}<div class="who"><b>${esc(field[n - 1].name)}</b><span>${rows.filter(r => r.n === n || r.m === n).map(r => betName(r, field, true)).join(' · ')}</span><i class="gap"></i></div><div class="now-at"><strong>–</strong><em></em></div><div class="odds"><span>Live</span><b></b><small>${odds(field[n - 1].odds)}</small></div><div class="hope"><i></i></div></article>`
   const why = b?.st === 'late' ? 'Time ran out, so nothing was staked.' : b?.st === 'pass' ? 'You sat this one out.' : 'You have no bets on this race.'
   return `<section class="live" id="live"><header><span class="onair"><i></i>In play</span><b id="lv-left"></b></header>
   <div class="view"><canvas id="lv-map" aria-label="Bird’s-eye view of the race"></canvas><p id="lv-call" role="status"></p><div id="lv-off" hidden></div></div>
   <div class="track"><i id="lv-run"></i><span id="lv-marks"></span><b id="lv-dot"></b></div>
   ${rows.length ? `<div class="asis" id="lv-now"><span>As it stands</span><b></b><small></small></div><div class="mounts">${stakes.map(card).join('')}</div>` : `<p class="nobet">${why} Pick one to cheer for.</p>`}
-  <h3>Running order</h3><div class="field" id="lv-field">${field.map(r => `<div data-n="${r.number}" class="${mine.includes(r.number) ? 'mine' : ''}"><b class="pos"></b>${cloth(r.number)}<span class="who">${esc(r.name)}</span><span class="fans">${backed(r.number).map(pin).join('')}</span><span class="gap"></span><b class="px"></b></div>`).join('')}</div>
+  <h3>Running order</h3><div class="field" id="lv-field">${field.map(r => `<div data-n="${r.number}" class="${mine.includes(r.number) ? 'mine' : ''}"><b class="pos"></b>${cloth(r)}<span class="who">${esc(r.name)}</span><span class="fans">${backed(r.number).map(pin).join('')}</span><span class="gap"></span><b class="px"></b></div>`).join('')}</div>
   <h3>If it finished now</h3><div class="field table" id="lv-table" style="--n:${E.contenders(g).length}">${E.contenders(g).map(p => `<div data-p="${esc(p.id)}" class="${p.id === me ? 'mine' : ''}"><b class="pos"></b>${pin(p)}<span class="who">${named(p)}</span><span class="gap"></span><b class="px"></b></div>`).join('')}</div></section>`
 }
 
@@ -120,8 +120,8 @@ function draw(cv, m, t) {
     c.lineWidth = 2.4; for (const [a, s, o] of [[-.2, 1, 0], [-.2, -1, .7], [-.78, 1, 2.6], [-.78, -1, 3.2]]) { const r = sin(ph + o) * L * .17 * run; c.beginPath(); c.moveTo(L * a, s * B * .55); c.lineTo(L * a + r, s * B * .85); c.stroke() }   // legs
     c.beginPath(); c.ellipse(-L * .53, 0, L * .39, B, 0, 0, 7); c.fill()
     const n = sin(ph) * L * .025 * run; c.beginPath(); c.moveTo(-L * .24, -B * .62); c.lineTo(-L * .07 + n, -B * .3); c.lineTo(n, -B * .22); c.lineTo(n, B * .22); c.lineTo(-L * .07 + n, B * .3); c.lineTo(-L * .24, B * .62); c.fill()
-    const r = max(8, min(10, py * .8)), s = CLOTHS[h.n - 1]; c.beginPath(); c.arc(-L * .52, 0, r, 0, 7); c.fillStyle = s.silk; c.fill(); c.lineWidth = 2; c.strokeStyle = own ? '#ffd24a' : '#fff'; c.stroke()
-    c.fillStyle = dark.has(h.n) ? '#10182c' : '#fff'; c.font = `800 ${round(r * 1.35)}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(h.n, -L * .52, .8); c.restore()
+    const r = max(8, min(10, py * .8)), s = ctx.field[h.n - 1]; c.beginPath(); c.arc(-L * .52, 0, r, 0, 7); c.fillStyle = baseColour(s); c.fill(); c.lineWidth = 2; c.strokeStyle = own ? '#ffd24a' : '#fff'; c.stroke()
+    c.fillStyle = numberInk(s); c.font = `800 ${round(r * 1.35)}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(h.n, -L * .52, .8); c.restore()
   }
 }
 requestAnimationFrame(frame)

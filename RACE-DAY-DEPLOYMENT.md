@@ -1,4 +1,16 @@
-# Race Day v9.11.0
+# Race Day v9.12.0
+
+## Racing colours
+
+For an update from 9.11.0, merge the update files into the Game Night root, keeping the subfolders. From an earlier version use the full archive. Refresh the TV and phones between meetings. Room format 107 and the audio packs are unchanged.
+
+Each runner now uses a design selected by horse name. Phone racecards, betslips, results, TV overlays, parade and race textures use the same jacket, sleeve and cap definitions. Saddlecloth numbers remain the reliable way to distinguish stablemates with identical colours. The course inspection mode has no named runner of its own.
+
+SILKS.csv lists the reference and status for each horse. Historical and racecard entries are automated candidate matches, not a guarantee of ownership, current colours or an exact race. Owner and photographic matches give representative colours. The 32 unverified entries use stable game designs. Motifs are stylised. Logos, lettering, piping, side-specific markings and secondary cap details may be simplified. No third-party silk images are loaded by the game.
+
+To correct a design, edit racing/course/wardrobe.js and update SILKS.csv. The three strings are jacket, sleeves and cap. A solid uses a six-digit RGB hex code. A pattern adds a second colour and motif separated by dots. See racing/course/colours.js for the supported patterns. The original eight designs in racing/course/silks.js are legacy assets.
+
+## Previous release v9.11.0
 
 This is the complete Race Day package for Game Night v9.4 and later: phone controller, TV display, 3D course, artwork, sound effects and commentary. There is no build step.
 
