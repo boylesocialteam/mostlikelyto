@@ -1,5 +1,6 @@
 // Live room connection. Same approach as Roulette: one Firebase record per room, read by
 // polling and changed only with conditional (If-Match) writes, so no two devices can both win.
+import {previousField,rememberField} from './recent.js?v=9130'
 import * as E from './engine.js?v=991'
 const DB = 'https://most-likely-to-6d930-default-rtdb.europe-west1.firebasedatabase.app/rooms/gn-racing-'
 const wait = n => new Promise(r => setTimeout(r, n))
@@ -52,7 +53,7 @@ export function createClient({tv, onRoom, onClosed, onNetwork}) {
     try { history.replaceState(null, '', '?room=' + c) } catch {}
     onNetwork(''); take(g); awake(); plan(400)
   }
-  function take(g) { room = g; onRoom(g, code) }
+  function take(g) { if(g.sid && g.sid!==room?.sid) rememberField(g); room = g; onRoom(g, code) }
 
   async function create(name, token) {
     clearTimeout(resumeTimer)
@@ -124,6 +125,7 @@ export function createClient({tv, onRoom, onClosed, onNetwork}) {
     try {
       const g = await change(c, r => {
         E.need(!gone(r), 'This room has changed.')
+        if(a==='start' && !r.recent) r.recent=previousField()
         E.act(r, myId, a, v, now())
         const me = E.seatOf(r, myId); if (me) me.op = op
         return r

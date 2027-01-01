@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {JUMP,FLAT} from '../racing/course/horses.js'
-import {kit} from '../racing/course/wardrobe.js?v=9120'
-import * as RaceKit from '../racing/course/colours.js?v=9120'
-import {silk,cloth} from '../racing/silk.js?v=9120'
+import {kit} from '../racing/course/wardrobe.js?v=9130'
+import * as RaceKit from '../racing/course/colours.js?v=9130'
+import {silk,cloth} from '../racing/silk.js?v=9130'
 const app=fs.readFileSync(new URL('../tv/racing/app.js',import.meta.url),'utf8')
 globalThis.Path2D=class{arc(){}}
 function canvas(){

@@ -1,4 +1,5 @@
 // Offline practice. The same rules engine with computer players, no network.
+import {previousField,rememberField} from './recent.js?v=9130'
 import * as E from './engine.js?v=991'
 import {price} from './course/engine.js'
 import {cashValue, LAG, cashWindowOpen} from './live.js?v=991'
@@ -18,7 +19,9 @@ export function createPractice({me, name, bots = 3, opts = {}, onRoom}) {
   if (me) E.join(g, me, name || 'You', now())
   for (let i = 0; i < bots; i++) E.join(g, 'bot' + i, NAMES[i], now()).bot = true
   g.opts = {...g.opts, ...opts}
+  g.recent=previousField()
   E.act(g, g.host, 'start', null, now())
+  rememberField(g)
   const show = () => onRoom(g, 'DEMO')
   function step() {
     if (stopped) return

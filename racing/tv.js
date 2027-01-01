@@ -2,14 +2,14 @@
 import {meeting} from './course/engine.js'
 const fixture=()=>meeting(g.sid,g.opts.card)
 import * as E from './engine.js?v=991'
-import {createClient, load} from './net.js?v=991'
-import {createPractice} from './practice.js?v=991'
-import {createScene} from './scene.js?v=9120'
+import {createClient, load} from './net.js?v=9130'
+import {createPractice} from './practice.js?v=9130'
+import {createScene} from './scene.js?v=9130'
 import {createSound, cues} from './sound.js'
 import {running, nth} from './follow.js'
 import {cover} from './cover.js'
 import {inviteQR, crown} from './shared.js'
-import {$, cr, signed, odds, btn, title, named, status, summary, raceType, raceName, kindOf, raceLine, rejoin, say, network, modal, rules, fullscreen, esc, pin, silk, cloth} from './ui.js?v=9120'
+import {$, cr, signed, odds, btn, title, named, status, summary, raceType, raceName, kindOf, raceLine, rejoin, say, network, modal, rules, fullscreen, esc, pin, silk, cloth} from './ui.js?v=9130'
 
 const live = location.protocol.startsWith('http')
 let g = null, room = '', client, practice = null, scene = null, busy = false, sid = null, drawn = '', qr = ['', ''], heard = null
@@ -108,7 +108,7 @@ function backers() {
   const rows = g.players.filter(p => g.bets[p.id]?.st === 'in').map(p => {
     const sum = new Map(); for (const [id, a] of g.bets[p.id].slip) for (const n of id.slice(1)) sum.set(+n, (sum.get(+n) || 0) + a)
     const top = [...sum].sort((a, b) => b[1] - a[1]).map(x => x[0])
-    return `<div class="seat">${pin(p)}<span class="who">${named(p)}</span>${top.slice(0, 3).map(cloth).join('')}${top.length > 3 ? `<em>+${top.length - 3}</em>` : ''}</div>`
+    return `<div class="seat">${pin(p)}<span class="who">${named(p)}</span>${top.slice(0, 3).map(n => cloth(runners()[n - 1])).join('')}${top.length > 3 ? `<em>+${top.length - 3}</em>` : ''}</div>`
   })
   return `<section class="players backers"><header><b>Who’s on what</b></header>${rows.join('')}</section>`
 }

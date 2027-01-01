@@ -1,4 +1,4 @@
-import {kit} from './wardrobe.js?v=9120'
+import {kit} from './wardrobe.js?v=9130'
 const T=Math.PI*2,INK='#151c2e'
 export const outfit=h=>kit[h?.name]||['394565.ffffff.sash','ffffff','394565']
 export const baseColour=h=>'#'+outfit(h)[0].split('.')[0].replace('#','')
@@ -28,7 +28,8 @@ function panel(c,s,x,y,w,h,wrap=false){
  case 'triangle':c.beginPath();c.moveTo(.12,.2);c.lineTo(.88,.2);c.lineTo(.5,.85);c.fill();break
  case 'lorraine':box(.44,.09,.12,.82);box(.21,.27,.58,.11);box(.14,.5,.72,.11);break
  case 'triple':for(let j=0;j<3;j++)mark(.24+j*.26,.47,.145,'diamond');break
- case 'hoops':for(let i=0;i<3;i++)box(0,(i+.5)/6,1,1/6);break
+ case 'hoops':for(let i=0;i<3;i++)box(0,(1.45+2*i)/7,1,1/7);break
+ case 'bands':for(let i=0;i<3;i++)box(0,.33+.21*i,1,.105);break
  case 'armlets':box(0,.34,1,.1);box(0,.55,1,.1);break
  case 'armlet':case 'hoop':box(0,.39,1,.21);break
  case 'stripes':for(let i=0;i<4;i++)box((i+.5)/4,0,.125,1);break

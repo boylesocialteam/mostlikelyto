@@ -1,7 +1,7 @@
 // Keeps the 3D racecourse mounted behind the TV page and tells it which race to show. It never decides anything.
 // ?quality=low, medium, high or ultra on the TV page's address fixes the picture quality. Otherwise it adjusts itself.
 const quality = new URLSearchParams(globalThis.location?.search ?? '').get('quality')
-export const FILE = 'tv/racing/index.html?embed&v=9120' + (/^(low|medium|high|ultra)$/.test(quality) ? '&quality=' + quality : '')
+export const FILE = 'tv/racing/index.html?embed&v=9130' + (/^(low|medium|high|ultra)$/.test(quality) ? '&quality=' + quality : '')
 export function createScene(host, {now, onState = () => {}}) {
   let frame, state = 'loading', want = '', tries = 0, watch, dead = false
   const set = s => { if (state !== s) { state = s; onState(s) } }
@@ -29,7 +29,7 @@ export function createScene(host, {now, onState = () => {}}) {
     // spec: {race} to run the saved race, {parade} to walk the runners round, or {} for the empty paddock.
     show({race, parade}) {
       const tv = api(); if (state !== 'ready' || !tv) return
-      const key = race ? 'race/' + race.id : parade ? 'parade/' + parade.id : 'idle'
+      const key = race ? 'race/' + [race.id,race.startAt,race.sim,...race.order].join('/') : parade ? 'parade/' + parade.id : 'idle'
       if (key === want) return
       const shift = Date.now() - now() // The room's clock, in this computer's time.
       if (tv.state === 'race') { tv.reset(); return } // An abandoned race. Clear it, then carry on at the next paint.

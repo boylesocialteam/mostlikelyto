@@ -2,17 +2,17 @@
 import {meeting} from './course/engine.js'
 const fixture=()=>meeting(g.sid,g.opts.card)
 import * as E from './engine.js?v=991'
-import {createClient, load, store, tabStore, tabLoad, myId} from './net.js?v=991'
-import {createPractice} from './practice.js?v=991'
+import {createClient, load, store, tabStore, tabLoad, myId} from './net.js?v=9130'
+import {createPractice} from './practice.js?v=9130'
 import {nth} from './follow.js'
 import {checkSlip, returned, bestReturn} from './bets.js'
 import {details} from './form.js?v=991'
-import * as Live from './inplay.js?v=9120'
+import * as Live from './inplay.js?v=9130'
 import {KINDS, keyOf, cost, rowsOf, groups, forecastOdds, priceOf, full, placed, cameIn, betName, terms} from './slip.js?v=991'
 import {price, GRADES, TYPES} from './course/engine.js'
 import {cover} from './cover.js'
 import {crown} from './shared.js'
-import {$, cr, signed, odds, placeOdds, btn, title, named, status, summary, raceType, raceName, kindOf, raceLine, rejoin, say, network, modal, rules, esc, pin, symbols, colour, silk, cloth} from './ui.js?v=9120'
+import {$, cr, signed, odds, placeOdds, btn, title, named, status, summary, raceType, raceName, kindOf, raceLine, rejoin, say, network, modal, rules, esc, pin, symbols, colour, silk, cloth} from './ui.js?v=9130'
 
 const live = location.protocol.startsWith('http')
 const STAKES = [5, 10, 25, 50, 100, 500]
@@ -202,7 +202,7 @@ function cashBar() {
     : `<button type="button" class="cash${armed ? ' armed' : ''}" data-a="cash" ${sending || !armed && (!open || !v) ? 'disabled' : ''}>${sending ? '<b>Cashing out…</b>' : armed ? `<b>Take ${cr(armed.v)}?</b><span>Tap again to confirm</span>` : open ? v ? `<b>Cash out ${cr(v)}</b><span>${cr(b.stake)} staked</span>` : '<b>No offer</b><span>Nothing of value left to buy back</span>' : key === 'soon' ? '<b>Cash out</b><span>Opens once they’re running</span>' : '<b>Cash out closed</b><span>It’s all on the finish now</span>'}</button>`
 }
 const live0 = () => now() < g.race.startAt + 9000
-const result = () => g.last.order.slice(0, 3).map((n, i) => `<div class="row">${silk(runners()[n-1], false)}<b class="pos">${nth(i)}</b>${cloth(runners()[n-1])}<span class="grow">${esc(runners()[n - 1].name)}</span><b>${odds(runners()[n - 1].odds)}</b></div>`).join('')
+const result = () => g.last.order.map((n, i) => `<div class="row">${silk(runners()[n-1], false)}<b class="pos">${nth(i)}</b>${cloth(runners()[n-1])}<span class="grow">${esc(runners()[n - 1].name)}</span><b>${odds(runners()[n - 1].odds)}</b></div>`).join('')
 function screen(s) {
   const p = me(), b = bet(), t = now()
   if (s === 'lobby') return [`<div class="wait">${course(`<div class="over"><small>Room code</small><div class="code">${room}</div></div>`, 'tall')}<div class="words"><p>${summary(g)}</p></div></div>
@@ -223,8 +223,8 @@ function screen(s) {
   if (['reveal', 'winnings', 'standings'].includes(s)) {
     const r = g.last.rows.find(r => r.id === myId), w = runners()[g.last.order[0] - 1], mine = groups(b?.slip ?? [])
     const missed = r?.cash ? mine.reduce((n, x) => n + cameIn(x, g.last.order).reduce((q, [id, a]) => q + returned(id, a, runners()), 0), 0) : 0
-    return [`<div class="hero ${r?.net > 0 ? 'good' : ''}"><small>Winner</small><div class="won">${silk(w)}</div><h2>${esc(w.name)}</h2><p>Number ${w.number} · ${odds(w.odds)}</p>${r?.stake ? `<h2 class="big ${r.net > 0 ? 'up' : r.net < 0 ? 'down' : ''}">${signed(r.net)}</h2><p>${r.cash ? missed > r.cash ? `You cashed out for ${cr(r.cash)}. Holding on would have returned ${cr(missed)}.` : `Good call. You cashed out for ${cr(r.cash)}${missed ? `, and holding on would have returned only ${cr(missed)}` : ', and the bets lost'}.` : r.net > 0 ? 'You won on this race.' : r.net === 0 ? 'You broke even.' : r.gross ? 'Some of your bets came in.' : 'No luck this time.'}</p>` : '<p>You had no bets on this race.</p>'}</div>
-    ${r?.stake ? `<div class="sums"><div><span>Staked</span><b>${cr(r.stake)}</b></div><div><span>Returned</span><b>${cr(r.gross)}</b></div><div><span>Balance</span><b>${cr(r.bal)}</b></div></div><div class="ticket">${lines(mine, {order: g.last.order, cash: r.cash})}</div>` : ''}<h3>First three</h3>${result()}<h3>Standings</h3>${standings()}`, '']
+    return [`<div class="hero ${r?.net > 0 ? 'good' : ''}"><small>Race ${g.last.n} winner</small><div class="won">${silk(w)}</div><h2>${esc(w.name)}</h2><p>Number ${w.number} · ${odds(w.odds)}</p>${r?.stake ? `<h2 class="big ${r.net > 0 ? 'up' : r.net < 0 ? 'down' : ''}">${signed(r.net)}</h2><p>${r.cash ? missed > r.cash ? `You cashed out for ${cr(r.cash)}. Holding on would have returned ${cr(missed)}.` : `Good call. You cashed out for ${cr(r.cash)}${missed ? `, and holding on would have returned only ${cr(missed)}` : ', and the bets lost'}.` : r.net > 0 ? 'You won on this race.' : r.net === 0 ? 'You broke even.' : r.gross ? 'Some of your bets came in.' : 'No luck this time.'}</p>` : '<p>You had no bets on this race.</p>'}</div>
+    ${r?.stake ? `<div class="sums"><div><span>Staked</span><b>${cr(r.stake)}</b></div><div><span>Returned</span><b>${cr(r.gross)}</b></div><div><span>Balance</span><b>${cr(r.bal)}</b></div></div><div class="ticket">${lines(mine, {order: g.last.order, cash: r.cash})}</div>` : ''}<h3>Official result · Race ${g.last.n}</h3>${result()}<h3>Standings</h3>${standings()}`, '']
   }
   if (s === 'hold') { const [h, q] = rejoin[g.hold]; return [watch(h, g.hold === 'paused' && host() ? 'Resume when everyone is ready.' : q) + '<h3>Standings</h3>' + standings(), g.hold === 'paused' && host() ? btn('resume', 'Resume', 'primary wide') : ''] }
   const list = E.ranking(g), top = list.filter(x => x.rank === 1), mine = list.find(x => x.p.id === myId)
@@ -242,7 +242,7 @@ function paint() {
   if (g.sid) syncSlip()
   // Redraw only when something on this phone's screen changes, so the card never jumps mid-tap.
   const online = g.players.map(p => status(g, p, t))
-  const key = JSON.stringify(wait && st === 'open' ? [g.sid, g.round, 'open'] : wait ? [g.sid, g.round, st, g.rev] : g.phase === 'race' ? [g.sid, g.round, 'race'] : [room, g.sid, g.rev, ['winnings', 'standings'].includes(s) ? 'reveal' : s, online, E.tvOn(g, t)])
+  const key = JSON.stringify(wait && st === 'open' ? [g.sid, g.round, 'open'] : wait ? [g.sid, g.round, st, g.rev] : g.phase === 'race' ? [g.sid, g.round, 'race', g.race.startAt, g.race.order] : [room, g.sid, g.rev, ['winnings', 'standings'].includes(s) ? 'reveal' : s, online, E.tvOn(g, t)])
   if (key !== drawn) {
     drawn = key
     const [html, foot] = screen(s), top = [g.sid, g.round, g.phase, st].join()

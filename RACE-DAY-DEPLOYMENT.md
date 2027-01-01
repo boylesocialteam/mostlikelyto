@@ -1,8 +1,21 @@
-# Race Day v9.12.0
+# Race Day v9.13.0
+
+## Install between meetings
+
+Use Update-Only over a complete v9.11.0 or v9.12.0 installation. Use Full for earlier builds or if unsure whether the 705 Jump recordings are installed. Merge the archive contents into the Game Night root, keeping the folder structure. Replace all matching files, including both HTML pages and tv/racing. Include racing/recent.js. Refresh the TV and phones and start a new room. Format 108 prevents older clients from interpreting a different draw. The audio packs are unchanged.
+
+## What changed
+
+- Who’s on what now resolves bet numbers to the current field before drawing saddlecloths.
+- Separate hoops on cards and 3D textures. The 45 horses sharing the emerald and yellow jacket use the 20887.svg palette and sleeve bands. Existing cap variants are retained. These are design matches, not newly verified ownership records.
+- The host deals the meeting without replacement. The same room avoids the previous meeting, as does a fresh room on a host browser with the last field saved. Practice also remembers its last meeting. Grade weights apply to available runners. New hosts without saved history can still see horses from another room.
+- All runners keep the same forward speed once across the line. The phone shows all eight official positions. The result draw and payouts are unchanged.
+
+## Checks after upload
+
+Start a new room with two phones. Back different horses including a forecast. Check saddlecloths at the off, then compare the winner and fourth place by number with the TV result. Play again to check the new field. Run node --test tests/*.mjs from the full package for automated checks.
 
 ## Racing colours
-
-For an update from 9.11.0, merge the update files into the Game Night root, keeping the subfolders. From an earlier version use the full archive. Refresh the TV and phones between meetings. Room format 107 and the audio packs are unchanged.
 
 Each runner now uses a design selected by horse name. Phone racecards, betslips, results, TV overlays, parade and race textures use the same jacket, sleeve and cap definitions. Saddlecloth numbers remain the reliable way to distinguish stablemates with identical colours. The course inspection mode has no named runner of its own.
 
@@ -16,7 +29,7 @@ This is the complete Race Day package for Game Night v9.4 and later: phone contr
 
 ## Install
 
-Merge the contents of this archive into the Game Night root, keeping the folder structure and replacing matching files. Refresh the TV and every phone, then start a new room. Rooms made with an older version close, because the room format is now 107. `racing.html` and `racing-tv.html` must be served from the website, not opened as files.
+Merge the contents of this archive into the Game Night root, keeping the folder structure and replacing matching files. Refresh the TV and every phone, then start a new room. Rooms made with an older version close, because the room format is now 108. `racing.html` and `racing-tv.html` must be served from the website, not opened as files.
 
 ## New in v9.11.0
 

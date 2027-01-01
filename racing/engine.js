@@ -3,10 +3,10 @@
 // exactly one device's version is saved and everybody else reads it.
 import {openWallet, normalWallet, hold, release, settle, netWorth, held} from '../credits.js'
 import {checkSlip, payout, drawOrder, hits} from './bets.js'
-import {TYPES, SIMS, card, length, price} from './course/engine.js'
+import {TYPES, SIMS, dealMeeting, card, length, price} from './course/engine.js'
 import {fairOffer, cashWindowOpen} from './live.js?v=991'
 
-export const VERSION = 107
+export const VERSION = 108
 export const TIME = {intro: 7000, lead: 5000, reveal: 6500, winnings: 6500, table: 5000, skip: 3600, countdown: 10000}
 export const RESULTS = TIME.reveal + TIME.winnings + TIME.table
 export const AWAY = 35000, HOST_AWAY = 45000, TV_AWAY = 18000, EXPIRES = 21600000
@@ -19,7 +19,7 @@ export const typeOf = (opts, n) => n >= opts.rounds ? PLAN[opts.card][1] : PLAN[
 export const minutes = opts => { let s = 7; for (let n = 1; n <= opts.rounds; n++) s += TYPES[typeOf(opts, n)].sec + opts.secs * .8 + 32; return Math.round(s / 60) }
 // The race on now, or the next one up. The runners come from the id, so every device deals the same card.
 // The race's grade is part of its id, so it reaches the 3D course too.
-export const raceId = (g, n = g.round) => g.sid + '/' + Math.max(1, n) + '/G' + (g.opts.grade || 3)
+export const raceId = (g, n = g.round) => g.sid + '/' + Math.max(1, n) + (g.draws ? '/D'+g.draws[Math.max(1,n)-1] : '') + '/G' + (g.opts.grade || 3)
 export const cardOf = (g, n) => card(raceId(g, n), typeOf(g.opts, n))
 export const runnersOf = g => cardOf(g, g.round)
 // "Flat Sprint, Hurdles, Flat Mile and National."
@@ -203,6 +203,8 @@ export function act(g, id, a, v, t, sys = live) {
       need(tvOn(g, t), 'Open this room on a TV first. The races are run on the big screen.')
       need(g.players.filter(p => connected(p, t)).length >= 2, 'Two connected players are needed.')
       Object.assign(g, {sid: sys.uid(), match: g.match + 1, round: 0, bets: {}, history: [], sims: [], settled: '', hold: '', paused: false, endNext: false, phase: 'intro', deadline: t + TIME.intro})
+      const types=Array.from({length:g.opts.rounds},(_,i)=>typeOf(g.opts,i+1))
+      Object.assign(g,dealMeeting(g.sid,types,g.opts.grade||3,g.recent||[]))
       delete g.race; delete g.last
       for (const p of g.players) { p.wallet = openWallet(g.opts.start); p.from = 1; stats(p) }
     }

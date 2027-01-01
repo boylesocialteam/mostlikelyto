@@ -2,7 +2,7 @@
 // Phones use it to follow a race, and a TV that cannot draw 3D uses it as its picture.
 import {race, prepare, position, furlongs, distance, arrive} from './course/engine.js'
 let ready = '', serial = 0
-export function open(r) { const k = r.id + r.startAt; if (ready !== k || race.serial !== serial) { prepare(r.id, r.order, r.type, {sim: r.sim}); ready = k; serial = race.serial } }
+export function open(r) { const k = [r.id,r.startAt,r.type,r.sim,...r.order].join('|'); if (ready !== k || race.serial !== serial) { prepare(r.id, r.order, r.type, {sim: r.sim}); ready = k; serial = race.serial } }
 export function running(r, t) {
   open(r)
   const s = Math.max(0, (t - r.startAt) / 1000), list = race.field.map(h => ({n: h.i + 1, name: h.name, x: position(h, s)})), over = s >= race.base

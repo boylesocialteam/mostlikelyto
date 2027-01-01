@@ -53,9 +53,32 @@ function dealt(by,grade,r){ // eight names, weighted by the grade
  while(used.size<8){let k=r()*100,i=0;while(i<3&&(k-=W[i])>=0)i++;enter(used,by[i][floor(r()*by[i].length)])}
  return used
 }
+// The host deals once. Store eight two-digit base-36 roster indices per race.
+// The compact draw travels in the race ID to the embedded course and to history.
+export function dealMeeting(seed,types,grade,previous=[]){
+ const used=new Set(),recent=new Set(previous),random=rng(hash(seed+'|fields'))
+ const draws=types.map(id=>{
+  const flat=TYPES[id].kind==='flat',pool=flat?FLAT:JUMP,groups=flat?FLAT_BY:JUMP_BY
+  const field=[]
+  for(let j=0;j<8;j++){
+   const special=field.some(n=>ONCE.test(n))
+   const eligible=n=>!used.has(n)&&(!special||!ONCE.test(n))
+   const lists=groups.map(group=>group.filter(n=>eligible(n)&&!recent.has(n)))
+   const weights=GRADES[grade].from.map((w,i)=>lists[i].length?w:0)
+   let total=weights.reduce((a,b)=>a+b),pick=random()*total
+   let choices=lists[weights.findIndex(w=>(pick-=w)<0)]
+   if(!choices) choices=lists.flat()
+   if(!choices.length) choices=pool.filter(eligible)
+   const name=choices[floor(random()*choices.length)]
+   field.push(name);used.add(name)
+  }
+  return field.map(n=>pool.indexOf(n).toString(36).padStart(2,'0')).join('')
+ })
+ return {draws,recent:[...used]}
+}
 export function card(key,id='mile'){
  const grade=gradeOf(key),Q=GRADES[grade]
- const Y=TYPES[id]||TYPES.mile,r=rng(hash(key+'|card|'+id)),pool=Y.kind==='flat'?FLAT:JUMP,used=Q?dealt(Y.kind==='flat'?FLAT_BY:JUMP_BY,grade,r):new Set()
+ const Y=TYPES[id]||TYPES.mile,r=rng(hash(key+'|card|'+id)),pool=Y.kind==='flat'?FLAT:JUMP,draw=/\/D([a-z0-9]{16})\/G/.exec(key),used=draw?new Set(draw[1].match(/../g).map(s=>pool[parseInt(s,36)])):Q?dealt(Y.kind==='flat'?FLAT_BY:JUMP_BY,grade,r):new Set()
  while(used.size<8)enter(used,pool[floor(r()*pool.length)])
  const odds=BOOKS[floor(r()*BOOKS.length)].slice().sort((a,b)=>price(a)-price(b))
  const going=meeting(key.split('/')[0]).going
@@ -93,7 +116,7 @@ export function prepare(key,finish,id='mile',{sim,runners:custom}={}){
 }
 export function position(h,t){
  const q=min(1,t/h.finish),v=(race.type.run+12)/h.finish;let d=0;for(let k=0;k<5;k++)d+=h.w[k]*sin((k+1)*PI*q);
- if(t>h.finish)d+=h.exit*1.4*(1-exp((h.finish-t)/1.4));   // carries its finishing speed past the post, then settles
+ if(t>h.finish)return 800+race.speed*(t-h.finish) // same run-out pace preserves the order across the line
  return race.start+v*t-12*(1-exp(-v*t/12))+d*smooth(t/3)
 }
 export function locate(t){

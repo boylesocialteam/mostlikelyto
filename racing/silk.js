@@ -1,4 +1,4 @@
-import {draw,baseColour,numberInk} from './course/colours.js?v=9120'
+import {draw,baseColour,numberInk} from './course/colours.js?v=9130'
 const made=new Map()
 export function silk(h,cap=true){
  const key=h.name+'|'+cap
