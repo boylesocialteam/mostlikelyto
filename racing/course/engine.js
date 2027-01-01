@@ -1,6 +1,6 @@
 // Race logic. The finishing order is fixed before the start and rendering can never alter it.
 // V2.3 added race types, distances and fences. V2.4 adds real horse names, varied prices and the numbered simulations in sims.js.
-import {runners} from './runners.js';import {script,hash,rng,SIMS} from './sims.js';import {ride} from './connections.js';import {FLAT,JUMP,FLAT_BY,JUMP_BY} from './horses.js';
+import {runners} from './runners.js';import {script,hash,rng,SIMS} from './sims.js';import {ride} from './connections.js?v=9110';import {FLAT,JUMP,FLAT_BY,JUMP_BY} from './horses.js?v=9110';
 const {sin,cos,exp,PI,min,max,floor}=Math,T=2*PI;
 const cl=x=>min(1,max(0,x));export const smooth=x=>cl(x)**2*(3-2*cl(x));export {SIMS};
 // sec = winning time. run = metres actually galloped on screen; f = the race's official distance in furlongs, used for every graphic.

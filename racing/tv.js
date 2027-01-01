@@ -4,7 +4,7 @@ const fixture=()=>meeting(g.sid,g.opts.card)
 import * as E from './engine.js?v=991'
 import {createClient, load} from './net.js?v=991'
 import {createPractice} from './practice.js?v=991'
-import {createScene} from './scene.js?v=9102'
+import {createScene} from './scene.js?v=9110'
 import {createSound, cues} from './sound.js'
 import {running, nth} from './follow.js'
 import {cover} from './cover.js'

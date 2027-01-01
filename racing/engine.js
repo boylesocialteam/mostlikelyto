@@ -6,7 +6,7 @@ import {checkSlip, payout, drawOrder, hits} from './bets.js'
 import {TYPES, SIMS, card, length, price} from './course/engine.js'
 import {fairOffer, cashWindowOpen} from './live.js?v=991'
 
-export const VERSION = 106
+export const VERSION = 107
 export const TIME = {intro: 7000, lead: 5000, reveal: 6500, winnings: 6500, table: 5000, skip: 3600, countdown: 10000}
 export const RESULTS = TIME.reveal + TIME.winnings + TIME.table
 export const AWAY = 35000, HOST_AWAY = 45000, TV_AWAY = 18000, EXPIRES = 21600000

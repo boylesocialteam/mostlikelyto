@@ -1,8 +1,30 @@
-# Race Day v9.10
+# Race Day v9.11.0
 
-New horse and jockey movement on the TV. The race engine, betting, cash-out, audio and room format are unchanged from v9.9.3.
+This is the complete Race Day package for Game Night v9.4 and later: phone controller, TV display, 3D course, artwork, sound effects and commentary. There is no build step.
 
-For v9.9.3, merge the update-only contents into the Game Night root, keeping the folder structure, then refresh the TV. Phones do not need updating and open rooms carry on. For v9.9, v9.9.1 or v9.9.2, install the updates up to v9.9.3 first.
+## Install
+
+Merge the contents of this archive into the Game Night root, keeping the folder structure and replacing matching files. Refresh the TV and every phone, then start a new room. Rooms made with an older version close, because the room format is now 107. `racing.html` and `racing-tv.html` must be served from the website, not opened as files.
+
+## New in v9.11.0
+
+The Jump roster now has 705 names. The 400 additions include 363 runners from 2026 results and 37 previous Aintree Grand National winners. See the last 400 rows of HORSES.csv for the names, trainers, jockeys and sources. The Flat roster remains at 317. The TV reads the Jump list from the race engine's roster and uses the same recorded name for both commentary speeds.
+
+Upload the changed files together between meetings. The room version has changed because older clients would draw different runners from the same race seed.
+
+## New in v9.10.2: names
+
+- At most one horse in a race has Phil, Louise, Chloe, Mick or Mary in its name. The list is `ONCE` in `racing/course/engine.js`.
+- The pages now tell every device which copy of the race engine to load, so a phone and the TV cannot show different runners from an old saved copy.
+
+If you change `racing/course/engine.js` or `racing/engine.js`, raise the number after `?v=` for that file in the `importmap` line of `racing.html`, `racing-tv.html` and, for the course engine, `tv/racing/index.html`.
+
+## New in v9.10.1: jockey and whip
+
+- The jockey sits upright and centred at the walk instead of swaying from side to side.
+- The whip rests outside the horse's shoulder and stays in the hand that uses it.
+
+## New in v9.10: movement
 
 - **Walk:** rebuilt. The back stays level, the neck does the nodding, and each hoof stays on its spot while it is on the ground. Each horse carries its head and tail a little differently.
 - **Gallop:** hooves no longer slide under the horse. Each horse has its own knee action, reach and head carriage, and stretches out in the drive to the line.
