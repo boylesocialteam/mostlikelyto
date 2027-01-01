@@ -1,5 +1,5 @@
 // Offline practice. The same rules engine with computer players, no network.
-import {previousField,rememberField} from './recent.js?v=9130'
+import {previousField,rememberField} from './recent.js?v=9140'
 import * as E from './engine.js?v=991'
 import {price} from './course/engine.js'
 import {cashValue, LAG, cashWindowOpen} from './live.js?v=991'

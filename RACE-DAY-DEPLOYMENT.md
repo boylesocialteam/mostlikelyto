@@ -1,10 +1,24 @@
-# Race Day v9.13.0
+# Race Day v9.14.0
 
 ## Install between meetings
 
-Use Update-Only over a complete v9.11.0 or v9.12.0 installation. Use Full for earlier builds or if unsure whether the 705 Jump recordings are installed. Merge the archive contents into the Game Night root, keeping the folder structure. Replace all matching files, including both HTML pages and tv/racing. Include racing/recent.js. Refresh the TV and phones and start a new room. Format 108 prevents older clients from interpreting a different draw. The audio packs are unchanged.
+Use Update-Only on a complete v9.13.0 installation. For earlier versions use Full. Merge the contents into the Game Night root with the directories intact. Include the two new files tv/racing/start.js and tv/racing/atmosphere.js. Refresh the TV and every phone, then create a new room. Room format 109 keeps previous movement code out of the meeting. No commentary packs have changed.
 
-## What changed
+## Broadcast and sound
+
+Aerial meeting opener, numbered stalls on the Flat, walk-up tape starts over jumps, a live race clock and a longer freeze for finishes under 80 ms. The late leader graphic shows active straight win selections. The Horses and crowd slider controls starts, track effects, crowd reactions and applause. Existing recorded commentary remains available separately.
+
+## Simulation
+
+Running styles are generated for play and stay consistent by name. They are not verified historical accounts. Movement varies with racing room and occasional losses of momentum at fences. The same race script and position functions run on the TV and phone. Win selection, payouts and the overall timetable are unchanged. Live cash-out quotes may change with on-course positions.
+
+## Preview and verify
+
+Serve the files over HTTP and open racing-tv.html. Choose Preview with computer players to see a Flat start and then Jump races. Test a new multiplayer room after upload, including mute and rejoining a race. Run node --test tests/*.mjs from the package root.
+
+## Earlier changes
+
+
 
 - Who’s on what now resolves bet numbers to the current field before drawing saddlecloths.
 - Separate hoops on cards and 3D textures. The 45 horses sharing the emerald and yellow jacket use the 20887.svg palette and sleeve bands. Existing cap variants are retained. These are design matches, not newly verified ownership records.
@@ -29,7 +43,7 @@ This is the complete Race Day package for Game Night v9.4 and later: phone contr
 
 ## Install
 
-Merge the contents of this archive into the Game Night root, keeping the folder structure and replacing matching files. Refresh the TV and every phone, then start a new room. Rooms made with an older version close, because the room format is now 108. `racing.html` and `racing-tv.html` must be served from the website, not opened as files.
+Merge the contents of this archive into the Game Night root, keeping the folder structure and replacing matching files. Refresh the TV and every phone, then start a new room. Rooms made with an older version close, because the room format is now 109. `racing.html` and `racing-tv.html` must be served from the website, not opened as files.
 
 ## New in v9.11.0
 

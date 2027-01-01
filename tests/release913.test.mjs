@@ -52,7 +52,7 @@ test('every programme, grade and length deals two disjoint meetings and survives
 test('all 6000 simulations preserve official order at finish and through TV run-out',()=>{
  const app=read('tv/racing/app.js')
  const tv=vm.runInNewContext(app.slice(app.indexOf('function Si(i,e)'),app.indexOf('function Vc(i)'))+';Si',
- {ae:race,Gc:Math.min,zc:Math.PI,Em:Math.sin,Mm:Math.exp,js:x=>Math.min(1,x)})
+ {linePosition:position,ae:race,Gc:Math.min,zc:Math.PI,Em:Math.sin,Mm:Math.exp,js:x=>Math.min(1,x)})
  const order=[4,7,8,1,5,3,6,2]
  for(const type of Object.keys(TYPES))for(let sim=1;sim<=1000;sim++){
   const id='test/'+sim+'/G3',r={id,type,sim,order,startAt:0}

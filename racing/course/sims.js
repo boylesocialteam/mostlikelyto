@@ -25,7 +25,7 @@ export function script(id,type,n){
   if(pace==='duel'){const a=r()<.5?0:back;set(a,u(6,9),u(-1,1.5),u(-1.6,1.6));set(other,w[a][0]+u(-1,1),u(-1,1.5),-w[a][2])}
   if(pace==='runaway'){set(back,u(11,14),u(2.5,5),u(-1,1.5));if(r()<.5)set(0,u(-6,-1),u(-5,-2))}
   if(pace==='crawl')for(const q of w)for(let k=0;k<5;k++)q[k]*=.42;
-  if(pace==='strong gallop'){const o=[...w.keys()].sort(()=>r()-.5);o.forEach((i,k)=>{w[i][0]=(3.5-k)*3.1+u(-1,1)})}
+  if(pace==='strong gallop'){const o=[...w.keys()];for(let i=o.length-1;i>0;i--){const j=floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}o.forEach((i,k)=>{w[i][0]=(3.5-k)*3.1+u(-1,1)})}
   if(pace==='mid-race move')set(back,u(-3,2),u(-1,1),u(-6,-4.5));
   for(const q of w)for(let k=0;k<5;k++)q[k]*=S;
   // the winning distances open up late, as they do in life, instead of growing steadily from the start (sine series of q - q^3)

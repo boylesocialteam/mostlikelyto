@@ -142,3 +142,19 @@ body.idle .tools-tv button:not(.wanted){opacity:0}body.idle .tools-tv:focus-with
 .tracker94 .pin{width:1.52em;height:1.52em;margin-left:-.32em;border:1px solid #fff}
 .tracker94 .cloth{font-size:1em;width:1.45em;height:1.45em}
 .tracker94 .cashed{order:9;margin:0;padding:.45em .65em;background:var(--gold);color:#0a1531;font:800 1em/1.2 var(--cond)}
+
+/* Keep the timing graphic and backers on different baselines. */
+#over .backers{top:14%}
+#over .title-card.closing{animation-duration:2.25s}
+#challenge{position:absolute;left:2.94%;top:15%;width:23%;color:white;background:#071632ed;border-left:.27em solid #ffcb40;display:grid;padding:.48em .78em .64em;font:600 calc(var(--u)*1.23)/1.18 var(--cond);animation:storyIn .34s ease-out both}
+#challenge[hidden]{display:none}
+#challenge small{font-size:.91em;text-transform:uppercase;color:#ffce57;letter-spacing:.065em}
+#challenge b{font-size:1.55em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#challenge span{color:#d7e6ff;overflow-wrap:anywhere}
+@keyframes storyIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+#over .opener{animation:opening914 7s both}
+@keyframes opening914{0%,10%{opacity:0}23%,91%{opacity:1}100%{opacity:0}}
+.cut914{position:absolute;inset:0;overflow:hidden}
+.cut914:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0649ca 0 20%,#071d4c 20% 72%,#1765f6 72% 95%,#ffca4b 95%);animation:raceCut .53s cubic-bezier(.55,.12,.45,.89) both}
+@keyframes raceCut{from{transform:translateX(-117%) skewX(-16deg)}to{transform:translateX(117%) skewX(-16deg)}}
+@media(prefers-reduced-motion:reduce){.cut914{display:none}#over .opener,#challenge{animation:none}}

@@ -2,10 +2,10 @@
 // It runs a moment behind the TV and only shows what the TV has already shown.
 import {LAG, moment, livePrice, lengths, cashValue, cashWindowOpen} from './live.js?v=991'
 import {race, furlongs, distance} from './course/engine.js'
-import {baseColour,numberInk} from './course/colours.js?v=9130'
+import {baseColour,numberInk} from './course/colours.js?v=9140'
 import {payout, hits, returned} from './bets.js'
 import {nth} from './follow.js'
-import {$, cr, signed, odds, esc, pin, named, silk, cloth} from './ui.js?v=9130'
+import {$, cr, signed, odds, esc, pin, named, silk, cloth} from './ui.js?v=9140'
 import * as E from './engine.js?v=991'
 import {groups, betName} from './slip.js?v=991'
 

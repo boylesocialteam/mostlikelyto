@@ -1,8 +1,8 @@
 // Race logic. The finishing order is fixed before the start and rendering can never alter it.
 // V2.3 added race types, distances and fences. V2.4 adds real horse names, varied prices and the numbered simulations in sims.js.
-import {runners} from './runners.js';import {script,hash,rng,SIMS} from './sims.js';import {ride} from './connections.js?v=9110';import {FLAT,JUMP,FLAT_BY,JUMP_BY} from './horses.js?v=9110';
+import {runners} from './runners.js';import {script,hash,rng,SIMS} from './sims.js?v=9140';import {ride} from './connections.js?v=9110';import {FLAT,JUMP,FLAT_BY,JUMP_BY} from './horses.js?v=9110';
 const {sin,cos,exp,PI,min,max,floor}=Math,T=2*PI;
-const cl=x=>min(1,max(0,x));export const smooth=x=>cl(x)**2*(3-2*cl(x));export {SIMS};
+const cl=x=>min(1,max(0,x));export const smooth=x=>cl(x)**2*(3-2*cl(x));export {SIMS,script};
 // sec = winning time. run = metres actually galloped on screen; f = the race's official distance in furlongs, used for every graphic.
 export const TYPES={
  sprint:{name:'KINGSWOOD DASH',label:'Flat Sprint',kind:'flat',dist:'5F',f:5,sec:30,run:520,round:false,jumps:[],gap:.85},
@@ -95,7 +95,8 @@ export function card(key,id='mile'){
     form+=!flat&&r()<.04+.035*grade*(1.15-jumping)?'PFU'[floor(r()*3)]:place>9?'0':String(max(1,place))
    }
   }
-  const h={number:i+1,name,speed,stamina,jumping,consistency,surface,form}
+  const style=hash('running-style|'+name)%5
+  const h={number:i+1,name,style,styleName:['Front runner','Prominent','Midfield','Held up','Late closer'][style],speed,stamina,jumping,consistency,surface,form}
   h.rating=rating(h,Y,going)
   h.note=!flat&&jumping>.78?'Jumps well':long&&stamina>.74?'Stayer':!long&&speed>.74?'Speed':grounds[surface]===going?'Ground suits':consistency>.75?'Consistent':''
   return h
@@ -114,15 +115,39 @@ export function prepare(key,finish,id='mile',{sim,runners:custom}={}){
  let sec=Y.sec;race.results.forEach((h,i)=>{sec+=S.gaps[i];h.finish=sec;h.w=S.waves[i];h.d=S.draw[i];let s=0;for(let k=0;k<5;k++)s+=h.w[k]*(k+1)*PI*cos((k+1)*PI);h.exit=s/sec});
  race.replayAt=sec+1.25;race.resultsAt=race.replayAt+5.2;race.plan=null;
 }
-export function position(h,t){
+const defaultRace=race
+// Per-horse tendencies are simulated. All offsets vanish before the line.
+export function movement(h,t,course){
+ const q=min(1,t/h.finish),x=PI*q
+ const early=(2-h.style)*1.65*sin(x)*(1+.45*cos(x))
+ const drive=h.style===4?1.65*sin(2*x)*sin(x):0
+ let shift=(early+drive)*smooth(t/4)
+ // One occasional imperfect landing costs momentum, followed by gradual recovery.
+ if(course.type.jumps.length && h.lane < .28){
+  const jumps=course.type.jumps
+  const fence=jumps[floor(h.phase/T*jumps.length)]
+  const delta=t-(fence-course.start+12)*h.finish/(course.type.run+12)
+  if(delta>0&&delta<5)shift-=(1.3-.5*h.jumping)*smooth(delta/1.35)*(1-smooth((delta-1.35)/3.65))
+ }
+ return shift*smooth((h.finish-t)/3)
+}
+export function position(h,t,race=defaultRace){
  const q=min(1,t/h.finish),v=(race.type.run+12)/h.finish;let d=0;for(let k=0;k<5;k++)d+=h.w[k]*sin((k+1)*PI*q);
  if(t>h.finish)return 800+race.speed*(t-h.finish) // same run-out pace preserves the order across the line
- return race.start+v*t-12*(1-exp(-v*t/12))+d*smooth(t/3)
+ return race.start+v*t-12*(1-exp(-v*t/12))+d*smooth(t/3)+movement(h,t,race)
 }
-export function locate(t){
+export function locate(t,race=defaultRace){
  // on the round course the field moves across to save ground on the inside rail
  const k=race.type.round?smooth(t/9):0;
- for(let h of race.field){h.x=position(h,t);const z=(h.d-3.5)*1.32;h.z=z+(1.7+(h.d-3.5)*1.06-z)*k+.16*sin(t*.73+h.phase)}
+ for(const h of race.field)h.x=position(h,t,race)
+ // Move into space when clear. Fade back to the lane before drawing alongside.
+ for(const h of race.field){
+  const lane=h.d-3.5,move=smooth((t-1)/5)
+  let gap=12
+  for(const other of race.field)if(other!==h&&Math.abs(h.d-other.d)===1)gap=min(gap,Math.abs(h.x-other.x))
+  const room=smooth((gap-3)/7)
+  h.z=lane*(1.32-.23*k)+1.7*k+move*(.09*sin(.73*t+h.phase)+room*(.42*sin(.32*t+h.phase)-lane*.13))
+ }
  race.order=race.field.slice().sort((a,b)=>b.x-a.x)
 }
 // moment a runner's nose reaches a point on the course

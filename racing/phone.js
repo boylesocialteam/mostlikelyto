@@ -2,17 +2,17 @@
 import {meeting} from './course/engine.js'
 const fixture=()=>meeting(g.sid,g.opts.card)
 import * as E from './engine.js?v=991'
-import {createClient, load, store, tabStore, tabLoad, myId} from './net.js?v=9130'
-import {createPractice} from './practice.js?v=9130'
+import {createClient, load, store, tabStore, tabLoad, myId} from './net.js?v=9140'
+import {createPractice} from './practice.js?v=9140'
 import {nth} from './follow.js'
 import {checkSlip, returned, bestReturn} from './bets.js'
 import {details} from './form.js?v=991'
-import * as Live from './inplay.js?v=9130'
+import * as Live from './inplay.js?v=9140'
 import {KINDS, keyOf, cost, rowsOf, groups, forecastOdds, priceOf, full, placed, cameIn, betName, terms} from './slip.js?v=991'
 import {price, GRADES, TYPES} from './course/engine.js'
 import {cover} from './cover.js'
 import {crown} from './shared.js'
-import {$, cr, signed, odds, placeOdds, btn, title, named, status, summary, raceType, raceName, kindOf, raceLine, rejoin, say, network, modal, rules, esc, pin, symbols, colour, silk, cloth} from './ui.js?v=9130'
+import {$, cr, signed, odds, placeOdds, btn, title, named, status, summary, raceType, raceName, kindOf, raceLine, rejoin, say, network, modal, rules, esc, pin, symbols, colour, silk, cloth} from './ui.js?v=9140'
 
 const live = location.protocol.startsWith('http')
 const STAKES = [5, 10, 25, 50, 100, 500]
@@ -76,7 +76,7 @@ function card() {
 }
 function detail(n) {
   const r = runners()[n - 1], d = about()[n - 1]
-  return `<p>${esc(d.text)}</p><div class="bars">${d.bars.map(([k, v]) => `<span>${k}</span><i aria-label="${v} out of 5">${'<b></b>'.repeat(v)}${'<b class="off"></b>'.repeat(5 - v)}</i>`).join('')}</div>
+  return `<p><b>${r.styleName}</b> · ${esc(d.text)}</p><div class="bars">${d.bars.map(([k, v]) => `<span>${k}</span><i aria-label="${v} out of 5">${'<b></b>'.repeat(v)}${'<b class="off"></b>'.repeat(5 - v)}</i>`).join('')}</div>
   <div class="lastfive"><span>Last five</span>${[...r.form].map(x => `<b class="${x === '1' ? 'one' : '23'.includes(x) ? 'near' : ''}">${x}</b>`).join('')}</div>
   <div class="quick">${Object.entries(KINDS).map(([k, l]) => `<button type="button" class="box" data-quick="${k}${n}"><small>${l}</small><b>${k === 'p' ? placeOdds(r.odds) : odds(r.odds)}</b></button>`).join('')}</div>`
 }

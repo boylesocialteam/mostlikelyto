@@ -1,4 +1,4 @@
-import {kit} from './wardrobe.js?v=9130'
+import {kit} from './wardrobe.js?v=9140'
 const T=Math.PI*2,INK='#151c2e'
 export const outfit=h=>kit[h?.name]||['394565.ffffff.sash','ffffff','394565']
 export const baseColour=h=>'#'+outfit(h)[0].split('.')[0].replace('#','')

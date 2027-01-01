@@ -1,6 +1,6 @@
 // Small helpers shared by the phone and TV pages.
 import {esc, pin, symbols, colour} from './shared.js'
-import {silk, cloth} from './silk.js?v=9130'
+import {silk, cloth} from './silk.js?v=9140'
 import {FRACTION, PLACES} from './bets.js'
 import {TYPES} from './course/engine.js'
 import * as E from './engine.js?v=991'
