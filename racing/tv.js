@@ -1,10 +1,12 @@
 // TV page. Creates or shows a room, never takes a seat. The 3D racecourse fills the screen.
+import {clockData} from './broadcast.js?v=9150'
+import {winnerCard} from './winners.js?v=9150'
 import {meeting} from './course/engine.js'
 const fixture=()=>meeting(g.sid,g.opts.card)
 import * as E from './engine.js?v=991'
 import {createClient, load} from './net.js?v=9140'
 import {createPractice} from './practice.js?v=9140'
-import {createScene} from './scene.js?v=9140'
+import {createScene} from './scene.js?v=9150'
 import {createSound, cues} from './sound.js'
 import {running, nth} from './follow.js'
 import {cover} from './cover.js'
@@ -142,7 +144,9 @@ function track(){
  f.list.forEach((h,i)=>{const row=box.querySelector(`[data-runner="${h.n}"]`);if(row){row.style.order=i;row.firstChild.textContent=nth(i)}})
 }
 function updatePlain() {
-  const f = running(g.race, now()); $('left').textContent = f.left; $('share').style.width = f.share * 100 + '%'
+  const t=now(),f=running(g.race,t)
+  const data=clockData(raceType(g),(t-g.race.startAt)/1000,f.list[0].x)
+  $('left').textContent=[data.time,data.distance,data.label?data.jumps+' '+data.label:''].filter(Boolean).join(' · '); $('share').style.width = f.share * 100 + '%'
   f.list.forEach((h, i) => { const r = $('over').querySelector(`.spot[data-n="${h.n}"]`); r.style.setProperty('--i', i); r.querySelector('.pos').textContent = i + 1 })
 }
 
@@ -212,6 +216,7 @@ function view(s) {
   if (s === 'skipped') return `<div class="banner pop"><small>${raceLine(g)}</small><h2>No bets on this race</h2><p>Nobody was charged</p></div>`
   // The scene shows its own result card. This is only for a screen without it.
   if (s === 'reveal') return scene?.state === 'ready' ? '<div class="cut914"></div>' : `<section class="plain"><header><b>Official result</b><span>${raceName(raceType(g))}</span></header><div class="order">${g.last.order.map((n, i) => `<div class="spot" style="--i:${i}"><b class="pos">${i + 1}</b>${cloth(runners()[n-1])}${silk(runners()[n-1])}<span class="who">${esc(runners()[n - 1].name)}</span><strong>${odds(runners()[n - 1].odds)}</strong></div>`).join('')}</div></section>`
+  if (s === 'connections') return winnerCard(g)
   if (s === 'winnings') return board()
   if (s === 'hold') { const [h, p] = rejoin[g.hold]; return `<div class="banner pop"><small>${g.round < g.opts.rounds ? 'Next up: race ' + (g.round + 1) + ' of ' + g.opts.rounds : ''}</small><h2>${h}</h2><p>${p}</p></div>` }
   return ending()
@@ -241,8 +246,9 @@ function picture(s) {
 }
 function paint() {
   if (!g) return
-  const s = E.stage(g, now()), at = SCENE[s] ?? s
+  const s = E.stage(g, now()), at = s==='reveal' && now()-g.last.at>=E.TIME.official ? 'connections' : SCENE[s] ?? s
   picture(s); audioControls()
+  scene?.api()?.winnerReturn?.(at==='connections' ? now()-g.last.at-E.TIME.official : null)
   const moment = [g.sid, g.round, s].join('/')
   if (moment !== heard) { if (heard !== null) for (const [name, o] of cues(g, s)) sound.play(name, o); heard = moment; if (at !== 'betting') { down = null; beat = 0 } }
   // Live scenes are updated in place. The rest are redrawn when the room changes.

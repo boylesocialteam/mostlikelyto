@@ -6,8 +6,8 @@ import {checkSlip, payout, drawOrder, hits} from './bets.js'
 import {TYPES, SIMS, dealMeeting, card, length, price} from './course/engine.js'
 import {fairOffer, cashWindowOpen} from './live.js?v=991'
 
-export const VERSION = 109
-export const TIME = {intro: 7000, lead: 5000, reveal: 6500, winnings: 6500, table: 5000, skip: 3600, countdown: 10000}
+export const VERSION = 110
+export const TIME = {intro: 7000, lead: 5000, official: 6500, reveal: 12500, winnings: 6500, table: 5000, skip: 3600, countdown: 10000}
 export const RESULTS = TIME.reveal + TIME.winnings + TIME.table
 export const AWAY = 35000, HOST_AWAY = 45000, TV_AWAY = 18000, EXPIRES = 21600000
 export const CHOICES = {start: [500, 1000, 2500, 5000, 10000], rounds: [3, 4, 6, 8, 10], secs: [30, 45, 60, 90], card: ['mixed', 'flat', 'jumps', 'quick'], grade: [1, 2, 3, 4, 5]}
@@ -16,7 +16,7 @@ export const CARDS = {mixed: 'Mixed card', flat: 'Flat racing', jumps: 'Jump rac
 // The race programme. Every meeting builds to a feature race.
 const PLAN = {mixed: [['sprint', 'hurdles', 'mile', 'chase', 'stayers'], 'national'], flat: [['sprint', 'mile'], 'stayers'], jumps: [['hurdles', 'chase'], 'national'], quick: [['sprint', 'mile'], 'mile']}
 export const typeOf = (opts, n) => n >= opts.rounds ? PLAN[opts.card][1] : PLAN[opts.card][0][(Math.max(1, n) - 1) % PLAN[opts.card][0].length]
-export const minutes = opts => { let s = 7; for (let n = 1; n <= opts.rounds; n++) s += TYPES[typeOf(opts, n)].sec + opts.secs * .8 + 32; return Math.round(s / 60) }
+export const minutes = opts => { let s = 7; for (let n = 1; n <= opts.rounds; n++) s += TYPES[typeOf(opts, n)].sec + opts.secs * .8 + 38; return Math.round(s / 60) }
 // The race on now, or the next one up. The runners come from the id, so every device deals the same card.
 // The race's grade is part of its id, so it reaches the 3D course too.
 export const raceId = (g, n = g.round) => g.sid + '/' + Math.max(1, n) + (g.draws ? '/D'+g.draws[Math.max(1,n)-1] : '') + '/G' + (g.opts.grade || 3)

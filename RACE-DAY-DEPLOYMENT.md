@@ -1,16 +1,22 @@
-# Race Day v9.14.0
+# Race Day v9.15.0
 
 ## Install between meetings
 
-Use Update-Only on a complete v9.13.0 installation. For earlier versions use Full. Merge the contents into the Game Night root with the directories intact. Include the two new files tv/racing/start.js and tv/racing/atmosphere.js. Refresh the TV and every phone, then create a new room. Room format 109 keeps previous movement code out of the meeting. No commentary packs have changed.
+Apply Update-Only to a complete v9.14.0 installation. Use Full for earlier versions. Merge into the Game Night root with all folders intact. Refresh every phone and the TV and start a fresh room using room format 110.
 
-## Broadcast and sound
+## Broadcast
+
+The winner returns to the parade ring for six seconds after the official result. The trainer and jockey figures cover the current meeting including this race. Each runner counts as a start. Top three includes wins. Skipped races do not count.
+
+The live clock shows race time, distance to go and remaining obstacles over jumps. Distance follows the leader and switches to yards inside the final furlong. No commentary files have changed.
+
+## Previous features from v9.14.0
 
 Aerial meeting opener, numbered stalls on the Flat, walk-up tape starts over jumps, a live race clock and a longer freeze for finishes under 80 ms. The late leader graphic shows active straight win selections. The Horses and crowd slider controls starts, track effects, crowd reactions and applause. Existing recorded commentary remains available separately.
 
 ## Simulation
 
-Running styles are generated for play and stay consistent by name. They are not verified historical accounts. Movement varies with racing room and occasional losses of momentum at fences. The same race script and position functions run on the TV and phone. Win selection, payouts and the overall timetable are unchanged. Live cash-out quotes may change with on-course positions.
+Running styles are generated for play and stay consistent by name. They are not verified historical accounts. Movement varies with racing room and occasional losses of momentum at fences. The same race script and position functions run on the TV and phone. Win selection and payouts are unchanged. Live cash-out quotes may change with on-course positions.
 
 ## Preview and verify
 
@@ -43,7 +49,7 @@ This is the complete Race Day package for Game Night v9.4 and later: phone contr
 
 ## Install
 
-Merge the contents of this archive into the Game Night root, keeping the folder structure and replacing matching files. Refresh the TV and every phone, then start a new room. Rooms made with an older version close, because the room format is now 109. `racing.html` and `racing-tv.html` must be served from the website, not opened as files.
+Merge the contents of this archive into the Game Night root, keeping the folder structure and replacing matching files. Refresh the TV and every phone, then start a new room. Rooms made with an older version close, because the room format is now 110. `racing.html` and `racing-tv.html` must be served from the website, not opened as files.
 
 ## New in v9.11.0
 

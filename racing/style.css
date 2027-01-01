@@ -158,3 +158,22 @@ body.idle .tools-tv button:not(.wanted){opacity:0}body.idle .tools-tv:focus-with
 .cut914:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0649ca 0 20%,#071d4c 20% 72%,#1765f6 72% 95%,#ffca4b 95%);animation:raceCut .53s cubic-bezier(.55,.12,.45,.89) both}
 @keyframes raceCut{from{transform:translateX(-117%) skewX(-16deg)}to{transform:translateX(117%) skewX(-16deg)}}
 @media(prefers-reduced-motion:reduce){.cut914{display:none}#over .opener,#challenge{animation:none}}
+
+.connections915{position:absolute;left:3%;top:50%;transform:translateY(-50%);width:39%;background:#0b1938f7;color:white;font:700 calc(var(--u)*1.52)/1.08 var(--cond);box-shadow:0 .4em 1.5em #0004}
+.connections915 header,.connections915 .victor{display:flex;align-items:center;gap:.65em}
+.connections915 header{padding:.6em .78em;background:linear-gradient(110deg,#185dea,#0e3da7);text-transform:uppercase;letter-spacing:.035em;font-weight:800;font-size:1.14em}
+.connections915 header span{margin-left:auto;color:#ffdc76;font-size:.84em}
+.connections915 .victor{padding:.73em .86em;background:#f6f8ff;color:#0a1838;border-bottom:.2em solid #ffc843}
+#over .connections915 .silk{height:calc(var(--u)*4.9);flex:none}
+.connections915 b{display:block;font-size:1.17em;overflow-wrap:anywhere}
+.connections915 .victor b{font-size:1.64em}
+.connections915 small{display:block;color:#a8c6ff;text-transform:uppercase;letter-spacing:.06em;font-size:.8em;margin-bottom:.18em}
+.connections915 .victor small{color:#174ec2;font-weight:800}
+.connections915 .headings,.connections915 .person{display:grid;grid-template-columns:1fr repeat(3,15%);align-items:center;padding:.68em .92em;gap:.12em;text-align:center}
+.connections915 .headings{background:#07142f;color:#bfd3f8;padding-top:.42em;padding-bottom:.42em}
+.connections915 .headings span{font-size:.81em;text-transform:uppercase;letter-spacing:.03em}
+.connections915 .person+.person{border-top:1px solid #ffffff38}
+.connections915 .person strong{font-size:1.6em;font-variant-numeric:tabular-nums}
+.connections915 .person strong:nth-child(3){color:#ffd15b}
+.connections915 .headings span:first-child,.connections915 .person div{text-align:left}
+.no3d .connections915{left:50%;transform:translate(-50%,-50%)}
